@@ -1,0 +1,115 @@
+@import "tailwindcss";
+
+:root {
+  /* Exact Brand Palette */
+  --deep-teal: #092a2a;
+  --deep-teal-elevated: #0e3838;
+  --slate-blue: #294b56;
+  --ocean-blue: #0876a9;
+  --ocean-blue-hover: #065d87;
+  --deep-red: #a90000;
+
+  /* Supporting Neutrals */
+  --bg-warm-white: #f8f9f8;
+  --bg-surface: #f1f4f4;
+  --text-primary: #092a2a;
+  --text-secondary: #294b56;
+}
+
+@layer base {
+  html {
+    font-family: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    background-color: var(--bg-warm-white);
+    color: var(--text-primary);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    overflow-x: hidden;
+  }
+}
+
+.font-serif-editorial {
+  font-family: "Instrument Serif", Georgia, Cambria, "Times New Roman", serif;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Floating Glass Navigation */
+.glass-nav-top {
+  background: rgba(9, 42, 42, 0.28);
+  -webkit-backdrop-filter: blur(18px) saturate(1.35);
+  backdrop-filter: blur(18px) saturate(1.35);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+.glass-nav-scrolled {
+  background: rgba(248, 249, 248, 0.88);
+  -webkit-backdrop-filter: blur(22px) saturate(1.4);
+  backdrop-filter: blur(22px) saturate(1.4);
+  border: 1px solid rgba(41, 75, 86, 0.16);
+  box-shadow: 0 12px 32px -12px rgba(9, 42, 42, 0.16);
+}
+
+/* Hero Floating Glass Widgets */
+.hero-glass-panel {
+  background: rgba(9, 42, 42, 0.42);
+  -webkit-backdrop-filter: blur(22px) saturate(1.35);
+  backdrop-filter: blur(22px) saturate(1.35);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow:
+    0 20px 44px -16px rgba(9, 42, 42, 0.45),
+    0 1px 0 0 rgba(255, 255, 255, 0.22) inset;
+}
+
+.hero-glass-dock {
+  background: rgba(9, 42, 42, 0.56);
+  -webkit-backdrop-filter: blur(24px) saturate(1.4);
+  backdrop-filter: blur(24px) saturate(1.4);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow:
+    0 24px 48px -18px rgba(9, 42, 42, 0.55),
+    0 1px 0 0 rgba(255, 255, 255, 0.18) inset;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass-nav-top,
+  .hero-glass-panel,
+  .hero-glass-dock {
+    background: rgba(9, 42, 42, 0.94);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .glass-nav-scrolled {
+    background: #f8f9f8;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* Subtle custom scrollbar inside interactive ERP previews */
+.erp-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.erp-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.erp-scroll::-webkit-scrollbar-thumb {
+  background: rgba(41, 75, 86, 0.28);
+  border-radius: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
