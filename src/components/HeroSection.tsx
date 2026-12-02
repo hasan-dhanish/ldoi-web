@@ -90,64 +90,67 @@ export const HeroSection: React.FC<HeroSectionProps> = () => {
 
       {/* Main Centerpiece: 2-Line Headline + Symmetrically Aligned Floating Glass Widgets */}
       <div className="relative z-10 max-w-7xl w-full mx-auto mt-10 sm:mt-14 mb-auto py-4 grid grid-cols-1 lg:grid-cols-12 items-center gap-6">
-        {/* Left Floating Glass Widget: Cumulative Grade (Tilted inward on Z/Y axis) */}
+        {/* Left Architectural Card: Cumulative Grade (Crisp, no opacity-blur pop) */}
         <motion.div
-          initial={prefersReducedMotion ? false : { opacity: 0, x: -24, y: 12 }}
-          animate={{ opacity: 1, x: 0, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
+          initial={prefersReducedMotion ? false : { y: 16 }}
+          animate={{ y: 0 }}
+          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
           className="hidden lg:block lg:col-span-3"
           style={{ perspective: '900px' }}
         >
           <div
-            className="hero-glass-panel rounded-2xl p-4 text-white space-y-3 max-w-[245px] transition-transform duration-300 hover:rotate-0"
+            className="rounded-2xl p-4 bg-[#F8F9F8]/95 text-[#092A2A] border border-white/90 shadow-[0_24px_48px_-14px_rgba(9,42,42,0.55)] space-y-3 max-w-[248px] transition-transform duration-300 hover:rotate-0"
             style={{
-              transform: 'rotateY(25deg) rotateZ(3deg)',
+              transform: 'rotateY(22deg) rotateZ(2.5deg)',
             }}
           >
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-white/85 text-[12px] font-medium">
-                <Award className="w-3.5 h-3.5 text-[#2DD4BF]" />
+              <div className="flex items-center gap-2 text-[#294B56] text-[12px] font-semibold">
+                <span className="w-6 h-6 rounded-md bg-[#0F766E]/12 text-[#0F766E] flex items-center justify-center">
+                  <Award className="w-3.5 h-3.5" />
+                </span>
                 <span>Cumulative Grade</span>
               </div>
-              <span className="text-[10px] uppercase tracking-wider text-white/55">
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-[#294B56]/70">
                 Term 2
               </span>
             </div>
 
-            <div className="flex items-baseline gap-2.5">
-              <span className="text-3xl font-bold tracking-tight tabular-nums">
+            <div className="flex items-baseline justify-between">
+              <span className="text-3xl font-extrabold tracking-tight text-[#092A2A] tabular-nums">
                 8.84
               </span>
-              <span className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-[#2DD4BF]">
+              <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-md bg-[#0F766E]/12 text-[11px] font-bold text-[#0F766E]">
                 <TrendingUp className="w-3 h-3" />
                 +0.42
               </span>
             </div>
 
-            {/* Mini SVG Line Chart in Popping Teal Green */}
+            {/* Crisp SVG Line Chart in Deep Teal Green */}
             <svg
-              viewBox="0 0 200 46"
+              viewBox="0 0 200 44"
               className="w-full h-11 overflow-visible"
               aria-hidden="true"
             >
               <defs>
                 <linearGradient id="heroTealFill" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#14B8A6" stopOpacity="0.45" />
-                  <stop offset="100%" stopColor="#14B8A6" stopOpacity="0" />
+                  <stop offset="0%" stopColor="#0F766E" stopOpacity="0.24" />
+                  <stop offset="100%" stopColor="#0F766E" stopOpacity="0" />
                 </linearGradient>
               </defs>
+              <line x1="0" y1="42" x2="200" y2="42" stroke="#CBD5E1" strokeWidth="1" />
               <path
-                d="M0 36 C28 34, 44 25, 72 27 C100 29, 118 17, 146 15 C168 13, 184 8, 200 6 L200 46 L0 46 Z"
+                d="M0 36 C28 34, 44 25, 72 27 C100 29, 118 17, 146 15 C168 13, 184 8, 200 6 L200 42 L0 42 Z"
                 fill="url(#heroTealFill)"
               />
               <path
                 d="M0 36 C28 34, 44 25, 72 27 C100 29, 118 17, 146 15 C168 13, 184 8, 200 6"
                 fill="none"
-                stroke="#2DD4BF"
-                strokeWidth="2.2"
+                stroke="#0F766E"
+                strokeWidth="2.4"
                 strokeLinecap="round"
               />
-              <circle cx="200" cy="6" r="3" fill="#ffffff" />
+              <circle cx="200" cy="6" r="3.5" fill="#0F766E" stroke="#F8F9F8" strokeWidth="1.5" />
             </svg>
           </div>
         </motion.div>
@@ -169,40 +172,42 @@ export const HeroSection: React.FC<HeroSectionProps> = () => {
           </h1>
         </motion.div>
 
-        {/* Right Floating Glass Widget: Today's Attendance (Tilted inward on Z/Y axis) */}
+        {/* Right Architectural Card: Today's Attendance (Crisp, no opacity-blur pop) */}
         <motion.div
-          initial={prefersReducedMotion ? false : { opacity: 0, x: 24, y: 12 }}
-          animate={{ opacity: 1, x: 0, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.35, ease: [0.22, 1, 0.36, 1] }}
+          initial={prefersReducedMotion ? false : { y: 16 }}
+          animate={{ y: 0 }}
+          transition={{ duration: 0.6, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
           className="hidden lg:flex lg:col-span-3 justify-end"
           style={{ perspective: '900px' }}
         >
           <div
-            className="hero-glass-panel rounded-2xl p-4 text-white space-y-3 w-full max-w-[245px] transition-transform duration-300 hover:rotate-0"
+            className="rounded-2xl p-4 bg-[#F8F9F8]/95 text-[#092A2A] border border-white/90 shadow-[0_24px_48px_-14px_rgba(9,42,42,0.55)] space-y-3 w-full max-w-[248px] transition-transform duration-300 hover:rotate-0"
             style={{
-              transform: 'rotateY(-25deg) rotateZ(-3deg)',
+              transform: 'rotateY(-22deg) rotateZ(-2.5deg)',
             }}
           >
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-white/85 text-[12px] font-medium">
-                <CalendarCheck2 className="w-3.5 h-3.5 text-[#2DD4BF]" />
+              <div className="flex items-center gap-2 text-[#294B56] text-[12px] font-semibold">
+                <span className="w-6 h-6 rounded-md bg-[#0F766E]/12 text-[#0F766E] flex items-center justify-center">
+                  <CalendarCheck2 className="w-3.5 h-3.5" />
+                </span>
                 <span>Today&apos;s Attendance</span>
               </div>
               <span className="w-2 h-2 rounded-sm bg-[#A90000]" title="Live indicator" />
             </div>
 
-            <div className="flex items-baseline gap-2.5">
-              <span className="text-3xl font-bold tracking-tight tabular-nums">
+            <div className="flex items-baseline justify-between">
+              <span className="text-3xl font-extrabold tracking-tight text-[#092A2A] tabular-nums">
                 96.4%
               </span>
-              <span className="text-[11px] font-semibold text-[#2DD4BF]">
+              <span className="px-2 py-0.5 rounded-md bg-[#0F766E]/12 text-[11px] font-bold text-[#0F766E]">
                 +0.5%
               </span>
             </div>
 
             {/* Thinner Varied HTML/CSS Mini Bar Chart */}
             <div
-              className="h-11 flex items-end justify-between gap-1.5 pt-1"
+              className="h-11 flex items-end justify-between gap-1.5 pt-1 border-b border-slate-200 pb-0.5"
               aria-hidden="true"
             >
               {ATTENDANCE_BARS.map((height, i) => (
@@ -213,10 +218,10 @@ export const HeroSection: React.FC<HeroSectionProps> = () => {
                     height: `${height}%`,
                     background:
                       i === ATTENDANCE_BARS.length - 1
-                        ? '#2DD4BF'
+                        ? '#0F766E'
                         : i % 3 === 0
-                        ? 'rgba(45, 212, 191, 0.48)'
-                        : 'rgba(255, 255, 255, 0.36)',
+                        ? '#14B8A6'
+                        : '#CBD5E1',
                   }}
                 />
               ))}
@@ -227,9 +232,9 @@ export const HeroSection: React.FC<HeroSectionProps> = () => {
 
       {/* Bottom Floating Glass Feature Navigation (Icon + Title only, no explanations) */}
       <motion.div
-        initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.65, delay: 0.4, ease: [0.22, 1, 0.36, 1] }}
+        initial={prefersReducedMotion ? false : { y: 16 }}
+        animate={{ y: 0 }}
+        transition={{ duration: 0.6, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
         className="relative z-10 max-w-6xl w-full mx-auto"
       >
         <div className="hero-glass-dock rounded-2xl p-2 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-1.5">
