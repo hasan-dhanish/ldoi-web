@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Menu, X, ArrowRight } from 'lucide-react';
 
 interface TopNavProps {
@@ -15,18 +15,6 @@ const NAV_LINKS = [
 
 export const TopNav: React.FC<TopNavProps> = ({ onOpenDemoModal }) => {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [isScrolled, setIsScrolled] = useState(false);
-
-  useEffect(() => {
-    const onScroll = () => setIsScrolled(window.scrollY > 120);
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
-  const navSurfaceClass = isScrolled
-    ? 'glass-nav-top is-scrolled'
-    : 'glass-nav-top';
 
   return (
     <header className="fixed top-5 inset-x-0 z-50 px-5 sm:px-8 pointer-events-none">
@@ -34,7 +22,7 @@ export const TopNav: React.FC<TopNavProps> = ({ onOpenDemoModal }) => {
         {/* Top Left: Glassmorphic Typographic Wordmark */}
         <a
           href="#top"
-          className={`pointer-events-auto ${navSurfaceClass} flex items-baseline gap-2 px-3.5 py-2 rounded-2xl text-[#F8FAFC] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D9FF43]`}
+          className="pointer-events-auto glass-nav-top flex items-baseline gap-2 px-3.5 py-2 rounded-2xl text-[#F8FAFC] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D9FF43]"
         >
           <span className="text-[19px] font-bold tracking-tight">LDOI</span>
           <span className="text-[11px] font-medium tracking-wide uppercase text-white/75">
@@ -45,7 +33,7 @@ export const TopNav: React.FC<TopNavProps> = ({ onOpenDemoModal }) => {
         {/* Top Center: Consistent Glassmorphic Round-Ended Menu Bar */}
         <nav
           aria-label="Primary Navigation"
-          className={`hidden md:flex pointer-events-auto ${navSurfaceClass} items-center gap-1 rounded-2xl px-3 py-1.5 text-white`}
+          className="hidden md:flex pointer-events-auto glass-nav-top items-center gap-1 rounded-2xl px-3 py-1.5 text-white"
         >
           {NAV_LINKS.map((link, idx) => (
             <React.Fragment key={link.label}>
@@ -70,7 +58,7 @@ export const TopNav: React.FC<TopNavProps> = ({ onOpenDemoModal }) => {
           <button
             type="button"
             onClick={onOpenDemoModal}
-            className={`group relative overflow-hidden ${navSurfaceClass} inline-flex items-center gap-2.5 pl-4 pr-2 py-1.5 rounded-2xl text-[13px] font-semibold text-[#F8FAFC] transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D9FF43]`}
+            className="group relative overflow-hidden glass-nav-top inline-flex items-center gap-2.5 pl-4 pr-2 py-1.5 rounded-2xl text-[13px] font-semibold text-[#F8FAFC] transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D9FF43]"
           >
             {/* Expanding circle centered on the arrow badge */}
             <span
@@ -93,7 +81,7 @@ export const TopNav: React.FC<TopNavProps> = ({ onOpenDemoModal }) => {
           onClick={() => setMobileOpen((prev) => !prev)}
           aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
           aria-expanded={mobileOpen}
-          className={`md:hidden pointer-events-auto ${navSurfaceClass} p-2 rounded-xl text-white transition-colors cursor-pointer`}
+          className="md:hidden pointer-events-auto glass-nav-top p-2 rounded-xl text-white transition-colors cursor-pointer"
         >
           {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
         </button>

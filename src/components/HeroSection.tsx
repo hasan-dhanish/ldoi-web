@@ -287,15 +287,6 @@ export const HeroSection: React.FC<HeroSectionProps> = () => {
             className="w-full h-full object-cover object-center"
           />
         </motion.div>
-
-        {/* Soft Neutral Readability Scrim (keeps colors vivid while lifting headline contrast) */}
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              'radial-gradient(ellipse 58% 40% at 50% 44%, rgba(9, 9, 11, 0.22) 0%, transparent 100%), linear-gradient(180deg, rgba(9, 9, 11, 0.14) 0%, rgba(9, 9, 11, 0.04) 45%, rgba(9, 9, 11, 0.30) 100%)',
-          }}
-        />
       </div>
 
       {/* Main Centerpiece: Individually Interactive 3D Cards + Parallax Headline */}
@@ -555,13 +546,13 @@ export const HeroSection: React.FC<HeroSectionProps> = () => {
         </div>
       </div>
 
-      {/* Soft Forest Green Bottom Fade into Section 2 */}
+      {/* Subtle Bottom Edge Vignette */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-0 inset-x-0 h-24"
+        className="pointer-events-none absolute bottom-0 inset-x-0 h-28"
         style={{
           background:
-            'linear-gradient(180deg, rgba(9, 9, 11, 0) 0%, rgba(9, 9, 11, 0.72) 55%, #09090B 100%)',
+            'linear-gradient(180deg, rgba(9, 9, 11, 0) 0%, rgba(9, 9, 11, 0.29) 60%, rgba(9, 9, 11, 0.39) 100%)',
         }}
       />
     </section>

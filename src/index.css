@@ -46,20 +46,15 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Floating Glass Navigation - deep smoked glass */
+/* Floating Glass Navigation - translucent smoked glass */
 .glass-nav-top {
-  background: rgba(8, 21, 16, 0.58);
-  -webkit-backdrop-filter: blur(20px) saturate(1.4);
-  backdrop-filter: blur(20px) saturate(1.4);
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  box-shadow: 0 12px 32px -12px rgba(9, 9, 11, 0.48);
-  transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
-}
-
-.glass-nav-top.is-scrolled {
-  background: rgba(9, 9, 11, 0.86);
-  border-color: rgba(255, 255, 255, 0.16);
-  box-shadow: 0 14px 36px -12px rgba(9, 9, 11, 0.55);
+  background: rgba(8, 21, 16, 0.34);
+  -webkit-backdrop-filter: blur(20px) saturate(1.5);
+  backdrop-filter: blur(20px) saturate(1.5);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow:
+    0 12px 32px -12px rgba(9, 9, 11, 0.42),
+    0 1px 0 0 rgba(255, 255, 255, 0.2) inset;
 }
 
 .glass-nav-scrolled {
@@ -160,4 +155,9 @@
 .animate-marquee-right {
   animation: marquee-right 54s linear infinite;
   will-change: transform;
+}
+
+.animate-marquee-left:hover,
+.animate-marquee-right:hover {
+  animation-play-state: paused;
 }
