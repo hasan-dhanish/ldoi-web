@@ -1,5 +1,18 @@
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import {
+  Users,
+  UserCog,
+  CalendarCheck2,
+  CalendarClock,
+  FileSpreadsheet,
+  Receipt,
+  MessageSquare,
+  Bus,
+  BookOpen,
+  PackageCheck,
+  LineChart,
+} from 'lucide-react';
 import { ContainerScroll } from './ui/container-scroll-animation';
 import { SchoolErpDemo } from './SchoolErpDemo';
 import type { ErpModuleId } from '../types/erp';
@@ -14,6 +27,119 @@ const LOOPING_MODULES = [
   'Parent Updates.',
   'Library & Transport.',
 ];
+
+interface RollingFeature {
+  title: string;
+  description: string;
+  tag: string;
+  icon: React.ReactNode;
+}
+
+const FEATURE_ROW_1: RollingFeature[] = [
+  {
+    title: 'Student Information Management',
+    description:
+      'Complete digital profiles covering admissions, guardian contacts, medical notes, and document archives.',
+    tag: 'Core Registry',
+    icon: <Users className="w-4 h-4" />,
+  },
+  {
+    title: 'Teacher & Staff Management',
+    description:
+      'Faculty directories, subject allocations, leave tracking, and payroll-ready attendance logs.',
+    tag: 'Faculty',
+    icon: <UserCog className="w-4 h-4" />,
+  },
+  {
+    title: 'Attendance Management',
+    description:
+      'Fast classroom roll calls with instant parent alerts and RFID or biometric terminal sync.',
+    tag: 'Live Sync',
+    icon: <CalendarCheck2 className="w-4 h-4" />,
+  },
+  {
+    title: 'Timetable Management',
+    description:
+      'Conflict-free class scheduling, room assignments, and substitute teacher coverage in seconds.',
+    tag: 'Scheduling',
+    icon: <CalendarClock className="w-4 h-4" />,
+  },
+  {
+    title: 'Examination Management',
+    description:
+      'Structured exam calendars, gradebook entry, grading scales, and printable report cards.',
+    tag: 'Academics',
+    icon: <FileSpreadsheet className="w-4 h-4" />,
+  },
+  {
+    title: 'Fee & Payment Management',
+    description:
+      'Automated term invoicing, installment tracking, digital receipts, and overdue follow-ups.',
+    tag: 'Finance Engine',
+    icon: <Receipt className="w-4 h-4" />,
+  },
+];
+
+const FEATURE_ROW_2: RollingFeature[] = [
+  {
+    title: 'Parent Communication',
+    description:
+      'Direct announcements, attendance updates, and circular notices without scattered chat groups.',
+    tag: 'Messaging',
+    icon: <MessageSquare className="w-4 h-4" />,
+  },
+  {
+    title: 'Transport Management',
+    description:
+      'Route mapping, bus stop rosters, driver logs, and vehicle maintenance reminders.',
+    tag: 'Fleet & GPS',
+    icon: <Bus className="w-4 h-4" />,
+  },
+  {
+    title: 'Library Management',
+    description:
+      'Book cataloguing, barcode issue and return tracking, and automated overdue return notices.',
+    tag: 'Catalog',
+    icon: <BookOpen className="w-4 h-4" />,
+  },
+  {
+    title: 'Inventory Management',
+    description:
+      'Track lab equipment, uniforms, stationery stock levels, and vendor purchase orders.',
+    tag: 'Assets',
+    icon: <PackageCheck className="w-4 h-4" />,
+  },
+  {
+    title: 'Reports & Analytics',
+    description:
+      'Executive summaries across attendance trends, fee collection status, and academic performance.',
+    tag: 'Leadership Insights',
+    icon: <LineChart className="w-4 h-4" />,
+  },
+];
+
+const FeatureMarqueeCard: React.FC<{ feature: RollingFeature }> = ({
+  feature,
+}) => (
+  <div className="w-[270px] sm:w-[300px] shrink-0 rounded-2xl p-4 bg-[#09090B]/55 backdrop-blur-md border border-white/10 shadow-[0_16px_32px_-12px_rgba(0,0,0,0.45)] flex flex-col justify-between gap-2.5">
+    <div className="flex items-center justify-between gap-2">
+      <div className="w-8 h-8 rounded-lg bg-[#064E3B]/80 border border-[#10B981]/30 text-[#D9FF43] flex items-center justify-center shrink-0">
+        {feature.icon}
+      </div>
+      <span className="text-[10px] font-semibold uppercase tracking-wider text-[#10B981]/90 bg-[#10B981]/10 border border-[#10B981]/20 px-2 py-0.5 rounded-full">
+        {feature.tag}
+      </span>
+    </div>
+    <div className="space-y-1">
+      <h3 className="text-[13px] font-semibold text-[#F8FAFC] leading-snug truncate">
+        {feature.title}
+      </h3>
+      <p className="text-[11px] text-white/60 leading-relaxed line-clamp-2">
+        {feature.description}
+      </p>
+    </div>
+  </div>
+);
 
 export const LaptopShowcaseSection: React.FC = () => {
   const [activeModule, setActiveModule] = useState<ErpModuleId>('overview');
@@ -30,12 +156,13 @@ export const LaptopShowcaseSection: React.FC = () => {
 
   return (
     <section
-      id="erp-preview"
+      id="features"
       className="relative px-4 sm:px-8 text-[#F8FAFC] overflow-hidden"
       style={{
         background: 'linear-gradient(180deg, #09090B 0%, #064E3B 100%)',
       }}
     >
+      <span id="erp-preview" className="sr-only" aria-hidden="true" />
       {/* Abstract Architectural Background Layer */}
       <div
         aria-hidden="true"
@@ -131,6 +258,50 @@ export const LaptopShowcaseSection: React.FC = () => {
           <circle cx="1195" cy="310" r="3.5" fill="#D9FF43" fillOpacity="0.45" />
           <circle cx="1065" cy="645" r="2.5" fill="#10B981" fillOpacity="0.4" />
         </svg>
+      </div>
+
+      {/* Rolling Feature Cards Marquee Layer Behind Tablet */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none select-none absolute inset-x-0 top-[24%] bottom-6 z-[2] flex flex-col justify-center gap-5 overflow-hidden"
+        style={{
+          maskImage:
+            'linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%)',
+          WebkitMaskImage:
+            'linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%)',
+        }}
+      >
+        {/* Row 1: Scrolls Left */}
+        <div className="flex w-max gap-4 animate-marquee-left opacity-80">
+          {[...FEATURE_ROW_1, ...FEATURE_ROW_1].map((feature, idx) => (
+            <FeatureMarqueeCard
+              key={`row1-${feature.title}-${idx}`}
+              feature={feature}
+            />
+          ))}
+        </div>
+
+        {/* Row 2: Scrolls Right */}
+        <div className="flex w-max gap-4 animate-marquee-right opacity-80">
+          {[...FEATURE_ROW_2, ...FEATURE_ROW_2].map((feature, idx) => (
+            <FeatureMarqueeCard
+              key={`row2-${feature.title}-${idx}`}
+              feature={feature}
+            />
+          ))}
+        </div>
+
+        {/* Row 3: Scrolls Left (All 11 modules) */}
+        <div className="hidden sm:flex w-max gap-4 animate-marquee-left opacity-70">
+          {[...FEATURE_ROW_1, ...FEATURE_ROW_2, ...FEATURE_ROW_1, ...FEATURE_ROW_2].map(
+            (feature, idx) => (
+              <FeatureMarqueeCard
+                key={`row3-${feature.title}-${idx}`}
+                feature={feature}
+              />
+            )
+          )}
+        </div>
       </div>
 
       <div className="relative z-10">

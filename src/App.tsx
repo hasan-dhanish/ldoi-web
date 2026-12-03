@@ -2,7 +2,6 @@ import { TopNav } from './components/TopNav';
 import { HeroSection } from './components/HeroSection';
 import { LaptopShowcaseSection } from './components/LaptopShowcaseSection';
 import { IntroductionSection } from './components/IntroductionSection';
-import { FeaturesSection } from './components/FeaturesSection';
 import { PortalsSection } from './components/PortalsSection';
 import { HowItWorksSection } from './components/HowItWorksSection';
 import { FinalCtaSection } from './components/FinalCtaSection';
@@ -23,7 +22,6 @@ export function App() {
         <HeroSection />
         <LaptopShowcaseSection />
         <IntroductionSection />
-        <FeaturesSection />
         <PortalsSection />
         <HowItWorksSection />
         <FinalCtaSection />
