@@ -10,9 +10,9 @@ import {
   AlertCircle,
   CalendarDays,
   Receipt,
+  UserCheck,
+  Cpu,
 } from 'lucide-react';
-import { SchoolErpDemo } from './SchoolErpDemo';
-import type { ErpModuleId } from '../types/erp';
 
 type PortalId = 'admin' | 'teacher' | 'parent' | 'student';
 
@@ -60,9 +60,9 @@ const PORTALS: {
 export const PortalsSection: React.FC = () => {
   const prefersReducedMotion = useReducedMotion();
   const [activePortal, setActivePortal] = useState<PortalId>('admin');
-  const [adminModule, setAdminModule] = useState<ErpModuleId>('overview');
 
-  const currentPortal = PORTALS.find((p) => p.id === activePortal) ?? PORTALS[0];
+  const currentPortal =
+    PORTALS.find((p) => p.id === activePortal) ?? PORTALS[0];
 
   return (
     <section
@@ -121,7 +121,7 @@ export const PortalsSection: React.FC = () => {
                   </div>
                   <span
                     className={`text-[11px] font-medium ${
-                      active ? 'text-[#38BDF8]' : 'text-[#294B56]'
+                      active ? 'text-[#2DD4BF]' : 'text-[#294B56]'
                     }`}
                   >
                     {portal.tagline}
@@ -140,7 +140,7 @@ export const PortalsSection: React.FC = () => {
           })}
         </div>
 
-        {/* Portal Preview Frame */}
+        {/* Portal Preview Frame (Static HTML/CSS role mockups, separate from Section 2 Interactive ERP) */}
         <motion.div
           key={activePortal}
           initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
@@ -151,10 +151,9 @@ export const PortalsSection: React.FC = () => {
           {/* Portal Header Bar */}
           <div className="px-5 py-3.5 bg-[#092A2A] text-white flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
-              <span className="w-2.5 h-2.5 rounded-sm bg-[#0876A9]" />
-              <span className="text-sm font-semibold">{currentPortal.name}</span>
-              <span className="text-xs text-white/60">
-                Interactive HTML/CSS Preview
+              <span className="w-2.5 h-2.5 rounded-sm bg-[#2DD4BF]" />
+              <span className="text-sm font-semibold">
+                {currentPortal.name}
               </span>
             </div>
             <span className="text-[11px] font-medium px-2.5 py-1 rounded-md bg-white/10 text-white/90">
@@ -162,16 +161,86 @@ export const PortalsSection: React.FC = () => {
             </span>
           </div>
 
-          {/* Portal Content */}
+          {/* Administrator Portal Mockup */}
           {activePortal === 'admin' && (
-            <div className="h-[520px]">
-              <SchoolErpDemo
-                activeModule={adminModule}
-                onSelectModule={setAdminModule}
-              />
+            <div className="p-6 sm:p-8 bg-[#F8F9F8] grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <div className="lg:col-span-7 bg-white rounded-xl border border-[#294B56]/15 p-5 space-y-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h3 className="text-base font-bold text-[#092A2A]">
+                      Campus Operations Summary
+                    </h3>
+                    <p className="text-xs text-[#294B56]">
+                      Oakridge Academy · Term 2 Administration Desk
+                    </p>
+                  </div>
+                  <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-[#CCFBF1] text-[#092A2A]">
+                    All Systems Active
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div className="p-3.5 rounded-lg bg-[#F1F4F4] space-y-1">
+                    <div className="flex items-center gap-1.5 text-xs font-medium text-[#294B56]">
+                      <UserCheck className="w-3.5 h-3.5 text-[#0876A9]" />
+                      <span>Daily Roll</span>
+                    </div>
+                    <div className="text-lg font-bold text-[#092A2A] tabular-nums">
+                      96.4%
+                    </div>
+                  </div>
+                  <div className="p-3.5 rounded-lg bg-[#F1F4F4] space-y-1">
+                    <div className="flex items-center gap-1.5 text-xs font-medium text-[#294B56]">
+                      <Receipt className="w-3.5 h-3.5 text-[#0F766E]" />
+                      <span>Fee Invoices</span>
+                    </div>
+                    <div className="text-lg font-bold text-[#092A2A] tabular-nums">
+                      94.2% Cleared
+                    </div>
+                  </div>
+                  <div className="p-3.5 rounded-lg bg-[#F1F4F4] space-y-1">
+                    <div className="flex items-center gap-1.5 text-xs font-medium text-[#294B56]">
+                      <Cpu className="w-3.5 h-3.5 text-[#092A2A]" />
+                      <span>Gate Hardware</span>
+                    </div>
+                    <div className="text-lg font-bold text-[#092A2A] tabular-nums">
+                      RFID Synced
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="lg:col-span-5 bg-white rounded-xl border border-[#294B56]/15 p-5 space-y-3">
+                <h3 className="text-base font-bold text-[#092A2A]">
+                  Pending Approvals
+                </h3>
+                <div className="p-3.5 rounded-lg bg-[#F1F4F4] flex items-center justify-between">
+                  <div>
+                    <div className="text-sm font-semibold text-[#092A2A]">
+                      New Admissions Batch (Grade 6)
+                    </div>
+                    <div className="text-xs text-[#294B56]">
+                      14 student dossiers ready for review
+                    </div>
+                  </div>
+                  <CheckCircle2 className="w-4 h-4 text-[#0F766E]" />
+                </div>
+                <div className="p-3.5 rounded-lg bg-[#A90000]/8 border border-[#A90000]/20 flex items-center justify-between">
+                  <div>
+                    <div className="text-sm font-semibold text-[#092A2A]">
+                      Fee Reminder Dispatch
+                    </div>
+                    <div className="text-xs text-[#A90000]">
+                      Scheduled for Term 2 overdue accounts
+                    </div>
+                  </div>
+                  <AlertCircle className="w-4 h-4 text-[#A90000]" />
+                </div>
+              </div>
             </div>
           )}
 
+          {/* Teacher Portal Mockup */}
           {activePortal === 'teacher' && (
             <div className="p-6 sm:p-8 bg-[#F8F9F8] grid grid-cols-1 lg:grid-cols-12 gap-6">
               <div className="lg:col-span-7 bg-white rounded-xl border border-[#294B56]/15 p-5 space-y-4">
@@ -190,11 +259,32 @@ export const PortalsSection: React.FC = () => {
                 </div>
                 <div className="divide-y divide-slate-100 border border-slate-200 rounded-lg">
                   {[
-                    { cls: 'Grade 9-A', topic: 'Linear Equations', time: '08:15 AM', room: 'Room 201', done: true },
-                    { cls: 'Grade 10-A', topic: 'Quadratic Functions', time: '09:30 AM', room: 'Room 302', done: false },
-                    { cls: 'Grade 11-B', topic: 'Differential Calculus', time: '11:15 AM', room: 'Room 401', done: false },
+                    {
+                      cls: 'Grade 9-A',
+                      topic: 'Linear Equations',
+                      time: '08:15 AM',
+                      room: 'Room 201',
+                      done: true,
+                    },
+                    {
+                      cls: 'Grade 10-A',
+                      topic: 'Quadratic Functions',
+                      time: '09:30 AM',
+                      room: 'Room 302',
+                      done: false,
+                    },
+                    {
+                      cls: 'Grade 11-B',
+                      topic: 'Differential Calculus',
+                      time: '11:15 AM',
+                      room: 'Room 401',
+                      done: false,
+                    },
                   ].map((item) => (
-                    <div key={item.cls} className="px-4 py-3 flex items-center justify-between gap-3">
+                    <div
+                      key={item.cls}
+                      className="px-4 py-3 flex items-center justify-between gap-3"
+                    >
                       <div>
                         <div className="text-sm font-semibold text-[#092A2A]">
                           {item.cls} · {item.topic}
@@ -249,6 +339,7 @@ export const PortalsSection: React.FC = () => {
             </div>
           )}
 
+          {/* Parent Portal Mockup */}
           {activePortal === 'parent' && (
             <div className="p-6 sm:p-8 bg-[#F8F9F8] grid grid-cols-1 md:grid-cols-3 gap-5">
               <div className="bg-white rounded-xl border border-[#294B56]/15 p-5 space-y-3">
@@ -277,7 +368,8 @@ export const PortalsSection: React.FC = () => {
                   Term 2 Tuition — Paid
                 </div>
                 <p className="text-xs text-[#294B56]">
-                  Invoice #INV-4021 settled. Digital receipt available for download.
+                  Invoice #INV-4021 settled. Digital receipt available for
+                  download.
                 </p>
               </div>
 
@@ -298,6 +390,7 @@ export const PortalsSection: React.FC = () => {
             </div>
           )}
 
+          {/* Student Portal Mockup */}
           {activePortal === 'student' && (
             <div className="p-6 sm:p-8 bg-[#F8F9F8] grid grid-cols-1 lg:grid-cols-12 gap-6">
               <div className="lg:col-span-7 bg-white rounded-xl border border-[#294B56]/15 p-5 space-y-4">
@@ -306,12 +399,31 @@ export const PortalsSection: React.FC = () => {
                 </h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {[
-                    { period: '08:15 - 09:00', subject: 'Applied Mathematics', room: 'Room 302' },
-                    { period: '09:05 - 09:50', subject: 'Chemistry Lab', room: 'Lab 01' },
-                    { period: '10:05 - 10:50', subject: 'History & Civics', room: 'Room 305' },
-                    { period: '10:55 - 11:40', subject: 'Biology', room: 'Bio Lab' },
+                    {
+                      period: '08:15 - 09:00',
+                      subject: 'Applied Mathematics',
+                      room: 'Room 302',
+                    },
+                    {
+                      period: '09:05 - 09:50',
+                      subject: 'Chemistry Lab',
+                      room: 'Lab 01',
+                    },
+                    {
+                      period: '10:05 - 10:50',
+                      subject: 'History & Civics',
+                      room: 'Room 305',
+                    },
+                    {
+                      period: '10:55 - 11:40',
+                      subject: 'Biology',
+                      room: 'Bio Lab',
+                    },
                   ].map((slot) => (
-                    <div key={slot.period} className="p-3.5 rounded-lg bg-[#F1F4F4] border border-[#294B56]/10">
+                    <div
+                      key={slot.period}
+                      className="p-3.5 rounded-lg bg-[#F1F4F4] border border-[#294B56]/10"
+                    >
                       <div className="text-[11px] font-semibold text-[#0876A9]">
                         {slot.period}
                       </div>

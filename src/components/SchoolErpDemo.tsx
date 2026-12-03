@@ -17,6 +17,11 @@ import {
   BookOpen,
   Building2,
   ChevronRight,
+  Award,
+  TrendingUp,
+  CreditCard,
+  Bell,
+  CheckCheck,
 } from 'lucide-react';
 import {
   INITIAL_STUDENTS,
@@ -36,20 +41,31 @@ interface SchoolErpDemoProps {
   onSelectModule: (moduleId: ErpModuleId) => void;
 }
 
+const ERP_ATTENDANCE_BARS = [42, 76, 58, 88, 64, 94, 52, 82, 71, 91, 67, 96];
+
 export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
   activeModule,
   onSelectModule,
 }) => {
   const [students, setStudents] = useState<StudentRecord[]>(INITIAL_STUDENTS);
-  const [selectedGrade, setSelectedGrade] = useState<'All' | 'Grade 10-A' | 'Grade 10-B'>('All');
+  const [selectedGrade, setSelectedGrade] = useState<
+    'All' | 'Grade 10-A' | 'Grade 10-B'
+  >('All');
   const [searchQuery, setSearchQuery] = useState('');
 
   const [invoices, setInvoices] = useState<FeeInvoice[]>(INITIAL_INVOICES);
   const [feeFilter, setFeeFilter] = useState<'all' | FeeStatus>('all');
+  const [feeSearch, setFeeSearch] = useState('');
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
-  const [timetableGrade, setTimetableGrade] = useState<'Grade 9' | 'Grade 10' | 'Grade 11'>('Grade 10');
-  const [hardwareNodes, setHardwareNodes] = useState<HardwareNode[]>(INITIAL_HARDWARE);
+  const [timetableGrade, setTimetableGrade] = useState<
+    'Grade 9' | 'Grade 10' | 'Grade 11'
+  >('Grade 10');
+  const [timetableDay, setTimetableDay] = useState<
+    'Mon' | 'Tue' | 'Wed' | 'Thu' | 'Fri'
+  >('Thu');
+  const [hardwareNodes, setHardwareNodes] =
+    useState<HardwareNode[]>(INITIAL_HARDWARE);
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -58,41 +74,55 @@ export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
     }, 2400);
   };
 
-  // Live computed tallies from interactive state (no static fake metrics)
+  // Live computed tallies from interactive state
   const attendanceCounts = useMemo(() => {
     const present = students.filter((s) => s.status === 'present').length;
     const late = students.filter((s) => s.status === 'late').length;
     const absent = students.filter((s) => s.status === 'absent').length;
-    return { present, late, absent, total: students.length };
+    const rate =
+      students.length > 0
+        ? (((present + late) / students.length) * 100).toFixed(1)
+        : '0.0';
+    return { present, late, absent, total: students.length, rate };
   }, [students]);
 
   const feeSummary = useMemo(() => {
     const collected = invoices
       .filter((i) => i.status === 'paid')
       .reduce((acc, i) => acc + i.amount, 0);
-    const outstanding = invoices
-      .filter((i) => i.status !== 'paid')
-      .reduce((acc, i) => acc + i.amount, 0);
+    const total = invoices.reduce((acc, i) => acc + i.amount, 0);
+    const outstanding = total - collected;
     const overdueCount = invoices.filter((i) => i.status === 'overdue').length;
-    return { collected, outstanding, overdueCount };
+    const collectionPct =
+      total > 0 ? ((collected / total) * 100).toFixed(1) : '0.0';
+    return { collected, outstanding, total, overdueCount, collectionPct };
   }, [invoices]);
 
   const filteredStudents = useMemo(() => {
     return students.filter((s) => {
-      const matchesGrade = selectedGrade === 'All' || s.grade === selectedGrade;
+      const matchesGrade =
+        selectedGrade === 'All' || s.grade === selectedGrade;
       const q = searchQuery.trim().toLowerCase();
       const matchesQuery =
         !q ||
         s.name.toLowerCase().includes(q) ||
-        s.rollNo.toLowerCase().includes(q);
+        s.rollNo.toLowerCase().includes(q) ||
+        s.guardian.toLowerCase().includes(q);
       return matchesGrade && matchesQuery;
     });
   }, [students, selectedGrade, searchQuery]);
 
   const filteredInvoices = useMemo(() => {
-    if (feeFilter === 'all') return invoices;
-    return invoices.filter((inv) => inv.status === feeFilter);
-  }, [invoices, feeFilter]);
+    return invoices.filter((inv) => {
+      const matchesStatus = feeFilter === 'all' || inv.status === feeFilter;
+      const q = feeSearch.trim().toLowerCase();
+      const matchesQuery =
+        !q ||
+        inv.studentName.toLowerCase().includes(q) ||
+        inv.id.toLowerCase().includes(q);
+      return matchesStatus && matchesQuery;
+    });
+  }, [invoices, feeFilter, feeSearch]);
 
   const handleAttendanceChange = (id: string, nextStatus: AttendanceStatus) => {
     setStudents((prev) =>
@@ -114,11 +144,28 @@ export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
     showToast('Attendance register updated');
   };
 
+  const handleMarkAllPresent = () => {
+    setStudents((prev) =>
+      prev.map((s) =>
+        selectedGrade === 'All' || s.grade === selectedGrade
+          ? { ...s, status: 'present', checkInTime: '08:02 AM' }
+          : s
+      )
+    );
+    showToast(
+      selectedGrade === 'All'
+        ? 'All students marked Present'
+        : `${selectedGrade} marked Present`
+    );
+  };
+
   const handleRecordPayment = (invoiceId: string) => {
     setInvoices((prev) =>
-      prev.map((inv) => (inv.id === invoiceId ? { ...inv, status: 'paid' } : inv))
+      prev.map((inv) =>
+        inv.id === invoiceId ? { ...inv, status: 'paid' } : inv
+      )
     );
-    showToast(`Marked ${invoiceId} as paid`);
+    showToast(`Marked ${invoiceId} as Paid`);
   };
 
   const handleToggleHardware = (nodeId: string) => {
@@ -133,45 +180,73 @@ export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
           : node
       )
     );
-    showToast('Hardware node state updated');
+    showToast('Hardware node updated');
   };
 
-  const sidebarItems: { id: ErpModuleId; label: string; icon: React.ReactNode }[] = [
-    { id: 'overview', label: 'Overview', icon: <LayoutGrid className="w-4 h-4" /> },
-    { id: 'attendance', label: 'Attendance', icon: <UserCheck className="w-4 h-4" /> },
-    { id: 'fees', label: 'Fee Ledger', icon: <Receipt className="w-4 h-4" /> },
-    { id: 'timetable', label: 'Timetable', icon: <CalendarDays className="w-4 h-4" /> },
-    { id: 'hardware', label: 'Hardware', icon: <Cpu className="w-4 h-4" /> },
+  const sidebarItems: {
+    id: ErpModuleId;
+    label: string;
+    icon: React.ReactNode;
+    badge?: string;
+  }[] = [
+    {
+      id: 'overview',
+      label: 'Overview',
+      icon: <LayoutGrid className="w-4 h-4" />,
+    },
+    {
+      id: 'attendance',
+      label: 'Attendance',
+      icon: <UserCheck className="w-4 h-4" />,
+      badge: `${attendanceCounts.present}/${attendanceCounts.total}`,
+    },
+    {
+      id: 'fees',
+      label: 'Fee Ledger',
+      icon: <Receipt className="w-4 h-4" />,
+      badge:
+        feeSummary.overdueCount > 0 ? `${feeSummary.overdueCount}` : undefined,
+    },
+    {
+      id: 'timetable',
+      label: 'Timetable',
+      icon: <CalendarDays className="w-4 h-4" />,
+    },
+    {
+      id: 'hardware',
+      label: 'Hardware',
+      icon: <Cpu className="w-4 h-4" />,
+    },
   ];
 
   return (
     <div className="w-full h-full bg-[#F8FAFC] text-slate-900 flex flex-col select-none overflow-hidden text-left">
-      {/* macOS App Titlebar */}
+      {/* Window Titlebar */}
       <div className="h-9 bg-slate-100 border-b border-slate-200 px-3.5 flex items-center justify-between shrink-0">
-        <div className="flex items-center gap-2">
-          <div className="flex items-center gap-1.5" aria-hidden="true">
-            <span className="w-2.5 h-2.5 rounded-sm bg-[#991B1B]/75 inline-block" />
+        <div className="flex items-center gap-2 min-w-0">
+          <div className="flex items-center gap-1.5 shrink-0" aria-hidden="true">
+            <span className="w-2.5 h-2.5 rounded-sm bg-[#A90000]/80 inline-block" />
             <span className="w-2.5 h-2.5 rounded-sm bg-slate-400/80 inline-block" />
-            <span className="w-2.5 h-2.5 rounded-sm bg-[#0F4C5C]/80 inline-block" />
+            <span className="w-2.5 h-2.5 rounded-sm bg-[#0F766E]/85 inline-block" />
           </div>
-          <div className="h-3.5 w-px bg-slate-300 mx-1" />
-          <div className="flex items-center gap-1.5 text-[11px] font-medium text-slate-700 truncate">
-            <Building2 className="w-3.5 h-3.5 text-[#0F4C5C] shrink-0" />
+          <div className="h-3.5 w-px bg-slate-300 mx-1 shrink-0" />
+          <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-800 truncate">
+            <Building2 className="w-3.5 h-3.5 text-[#092A2A] shrink-0" />
             <span className="sm:hidden truncate">LDOI School ERP</span>
             <span className="hidden sm:inline truncate">
-              LDOI School ERP: Interactive Sample
+              LDOI School ERP: Oakridge Academy
             </span>
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
           {toastMessage && (
-            <span className="text-[11px] font-medium text-[#0F4C5C] bg-[#E6F0F2] border border-[#0F4C5C]/20 px-2 py-0.5 rounded-md">
+            <span className="text-[11px] font-medium text-[#092A2A] bg-[#CCFBF1] border border-[#0F766E]/25 px-2 py-0.5 rounded-md">
               {toastMessage}
             </span>
           )}
-          <span className="hidden sm:inline-block text-[10px] font-medium uppercase tracking-wider text-slate-500 bg-slate-200/70 px-2 py-0.5 rounded-md">
-            Term 2 Session
+          <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-600 bg-slate-200/75 px-2 py-0.5 rounded-md">
+            Term 2 · Live
           </span>
         </div>
       </div>
@@ -191,142 +266,297 @@ export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
                   key={item.id}
                   type="button"
                   onClick={() => onSelectModule(item.id)}
-                  className={`w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-[12px] font-medium transition-colors cursor-pointer ${
+                  className={`w-full flex items-center justify-between gap-1.5 px-2 sm:px-2.5 py-2 rounded-lg text-[11px] sm:text-[12px] font-medium transition-colors cursor-pointer ${
                     active
-                      ? 'bg-[#0F4C5C] text-white shadow-xs'
-                      : 'text-slate-700 hover:bg-slate-200/70 hover:text-[#0F4C5C]'
+                      ? 'bg-[#092A2A] text-white shadow-xs'
+                      : 'text-slate-700 hover:bg-slate-200/70 hover:text-[#092A2A]'
                   }`}
                 >
-                  {item.icon}
-                  <span className="truncate">{item.label}</span>
+                  <span className="flex items-center gap-2 min-w-0">
+                    <span className="shrink-0">{item.icon}</span>
+                    <span className="truncate">{item.label}</span>
+                  </span>
+                  {item.badge && (
+                    <span
+                      className={`hidden sm:inline-block text-[10px] font-semibold px-1.5 py-0.5 rounded-sm tabular-nums ${
+                        active
+                          ? 'bg-white/15 text-[#2DD4BF]'
+                          : 'bg-slate-200 text-slate-600'
+                      }`}
+                    >
+                      {item.badge}
+                    </span>
+                  )}
                 </button>
               );
             })}
           </div>
 
           {/* Bottom Sidebar Campus Node Status */}
-          <div className="bg-white/90 border border-slate-200 rounded-lg p-2.5 space-y-1.5">
+          <div className="bg-white/90 border border-slate-200 rounded-lg p-2 sm:p-2.5 space-y-1">
             <div className="flex items-center justify-between text-[11px] font-semibold text-slate-700">
-              <span>Campus Sync</span>
-              <Radio className="w-3.5 h-3.5 text-[#0F4C5C]" />
+              <span className="truncate">Campus Sync</span>
+              <Radio className="w-3.5 h-3.5 text-[#0F766E] shrink-0" />
             </div>
             <p className="text-[10px] text-slate-500 leading-snug">
-              {hardwareNodes.filter((n) => n.online).length} of {hardwareNodes.length} local nodes active
+              {hardwareNodes.filter((n) => n.online).length}/{hardwareNodes.length}{' '}
+              nodes active
             </p>
           </div>
         </aside>
 
         {/* Active Module Content */}
-        <main className="flex-1 p-3.5 sm:p-4 overflow-y-auto erp-scroll bg-white">
+        <main className="flex-1 p-3 sm:p-4 overflow-y-auto erp-scroll bg-white">
           {activeModule === 'overview' && (
             <div className="space-y-4">
+              {/* Top Greeting & Quick Action */}
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h2 className="text-[15px] font-semibold text-slate-900 tracking-tight">
-                    Principal&apos;s Workspace
+                  <h2 className="text-[15px] font-bold text-[#092A2A] tracking-tight">
+                    Principal&apos;s Command Desk
                   </h2>
                   <p className="text-[11px] text-slate-500">
-                    Click any module on the left or test attendance and billing actions below.
+                    Live metrics synced across Attendance, Fee Ledger, and
+                    Hardware.
                   </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => onSelectModule('attendance')}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-[#1B6CA8] hover:bg-[#15578A] text-white transition-colors cursor-pointer"
-                >
-                  <span>Open Attendance</span>
-                  <ChevronRight className="w-3.5 h-3.5" />
-                </button>
-              </div>
-
-              {/* Live Sample Summary Cards */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                  <div className="flex items-center justify-between text-slate-500 text-[11px] font-medium mb-1">
-                    <span>Sample Roll Present</span>
-                    <UserCheck className="w-3.5 h-3.5 text-[#0F4C5C]" />
-                  </div>
-                  <div className="text-lg font-semibold text-slate-900 tabular-nums">
-                    {attendanceCounts.present} / {attendanceCounts.total}
-                  </div>
-                  <div className="text-[10px] text-slate-500 mt-0.5">
-                    {attendanceCounts.late} late, {attendanceCounts.absent} absent
-                  </div>
-                </div>
-
-                <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                  <div className="flex items-center justify-between text-slate-500 text-[11px] font-medium mb-1">
-                    <span>Sample Fees Cleared</span>
-                    <Receipt className="w-3.5 h-3.5 text-[#1B6CA8]" />
-                  </div>
-                  <div className="text-lg font-semibold text-slate-900 tabular-nums">
-                    ₹{feeSummary.collected.toLocaleString('en-IN')}
-                  </div>
-                  <div className="text-[10px] text-slate-500 mt-0.5">
-                    ₹{feeSummary.outstanding.toLocaleString('en-IN')} pending
-                  </div>
-                </div>
-
-                <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                  <div className="flex items-center justify-between text-slate-500 text-[11px] font-medium mb-1">
-                    <span>Overdue Notices</span>
-                    <AlertCircle className="w-3.5 h-3.5 text-[#991B1B]" />
-                  </div>
-                  <div className="text-lg font-semibold text-slate-900 tabular-nums">
-                    {feeSummary.overdueCount}
-                  </div>
-                  <div className="text-[10px] text-slate-500 mt-0.5">
-                    Flagged in Fee Ledger
-                  </div>
-                </div>
-              </div>
-
-              {/* Quick Module Launchers */}
-              <div className="border border-slate-200 rounded-xl p-3 bg-slate-50/70 space-y-2.5">
-                <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                  Interactive Workflows
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div className="flex items-center gap-1.5">
                   <button
                     type="button"
                     onClick={() => onSelectModule('attendance')}
-                    className="flex items-center justify-between p-2.5 rounded-lg bg-white border border-slate-200 hover:border-[#1B6CA8] text-left transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-[#092A2A] hover:bg-[#0F766E] text-white transition-colors cursor-pointer"
                   >
-                    <div className="flex items-center gap-2.5">
-                      <div className="w-7 h-7 rounded-md bg-[#E6F0F2] text-[#0F4C5C] flex items-center justify-center">
-                        <UserCheck className="w-4 h-4" />
-                      </div>
-                      <div>
-                        <div className="text-[12px] font-semibold text-slate-900">
-                          Mark Class Attendance
-                        </div>
-                        <div className="text-[10px] text-slate-500">
-                          Toggle Present, Late, or Absent live
-                        </div>
-                      </div>
-                    </div>
-                    <ChevronRight className="w-4 h-4 text-slate-400" />
+                    <span>Take Roll</span>
+                    <ChevronRight className="w-3.5 h-3.5" />
                   </button>
-
                   <button
                     type="button"
                     onClick={() => onSelectModule('fees')}
-                    className="flex items-center justify-between p-2.5 rounded-lg bg-white border border-slate-200 hover:border-[#1B6CA8] text-left transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-[#092A2A] transition-colors cursor-pointer"
                   >
-                    <div className="flex items-center gap-2.5">
-                      <div className="w-7 h-7 rounded-md bg-[#E8F2FA] text-[#1B6CA8] flex items-center justify-center">
-                        <Receipt className="w-4 h-4" />
-                      </div>
-                      <div>
-                        <div className="text-[12px] font-semibold text-slate-900">
-                          Settle Fee Invoices
-                        </div>
-                        <div className="text-[10px] text-slate-500">
-                          Record pending tuition payments
-                        </div>
-                      </div>
+                    <span>Fee Ledger</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* 4 Phase Cards Echoing the Hero Page (Deep Teal Glass/Surface + Teal Green Pop) */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2.5">
+                {/* Card 1: Cumulative Grade */}
+                <div className="rounded-xl p-3 bg-[#092A2A] text-white border border-white/10 flex flex-col justify-between gap-2 shadow-sm">
+                  <div className="flex items-center justify-between">
+                    <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-white/80">
+                      <Award className="w-3.5 h-3.5 text-[#2DD4BF]" />
+                      Cumulative Grade
+                    </span>
+                    <span className="text-[9px] uppercase tracking-wider text-white/50">
+                      Term 2
+                    </span>
+                  </div>
+                  <div className="flex items-baseline gap-2">
+                    <span className="text-xl font-bold tabular-nums">8.84</span>
+                    <span className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-[#2DD4BF]">
+                      <TrendingUp className="w-3 h-3" />
+                      +0.42
+                    </span>
+                  </div>
+                  <svg viewBox="0 0 180 28" className="w-full h-6" aria-hidden="true">
+                    <path
+                      d="M0 24 C28 22, 48 16, 75 18 C104 20, 125 10, 150 8 C164 7, 172 5, 180 3"
+                      fill="none"
+                      stroke="#2DD4BF"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                    />
+                    <circle cx="180" cy="3" r="2.5" fill="#ffffff" />
+                  </svg>
+                </div>
+
+                {/* Card 2: Today's Attendance (Live) */}
+                <button
+                  type="button"
+                  onClick={() => onSelectModule('attendance')}
+                  className="rounded-xl p-3 bg-[#092A2A] text-white border border-white/10 hover:border-[#2DD4BF]/40 flex flex-col justify-between gap-2 shadow-sm text-left transition-colors cursor-pointer"
+                >
+                  <div className="flex items-center justify-between w-full">
+                    <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-white/80">
+                      <UserCheck className="w-3.5 h-3.5 text-[#2DD4BF]" />
+                      Today&apos;s Attendance
+                    </span>
+                    <span className="text-[9px] text-[#2DD4BF] font-semibold">
+                      {attendanceCounts.present}/{attendanceCounts.total}
+                    </span>
+                  </div>
+                  <div className="flex items-baseline gap-2">
+                    <span className="text-xl font-bold tabular-nums">
+                      {attendanceCounts.rate}%
+                    </span>
+                    <span className="text-[10px] text-white/65">
+                      {attendanceCounts.absent} absent
+                    </span>
+                  </div>
+                  <div className="h-6 flex items-end justify-between gap-1" aria-hidden="true">
+                    {ERP_ATTENDANCE_BARS.map((height, i) => (
+                      <div
+                        key={i}
+                        className="w-1.5 rounded-t-sm"
+                        style={{
+                          height: `${height}%`,
+                          background:
+                            i === ERP_ATTENDANCE_BARS.length - 1
+                              ? '#2DD4BF'
+                              : i % 3 === 0
+                              ? 'rgba(45, 212, 191, 0.5)'
+                              : 'rgba(255, 255, 255, 0.35)',
+                        }}
+                      />
+                    ))}
+                  </div>
+                </button>
+
+                {/* Card 3: Fee Collection (Live) */}
+                <button
+                  type="button"
+                  onClick={() => onSelectModule('fees')}
+                  className="rounded-xl p-3 bg-[#092A2A] text-white border border-white/10 hover:border-[#2DD4BF]/40 flex flex-col justify-between gap-2 shadow-sm text-left transition-colors cursor-pointer"
+                >
+                  <div className="flex items-center justify-between w-full">
+                    <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-white/80">
+                      <CreditCard className="w-3.5 h-3.5 text-[#2DD4BF]" />
+                      Fee Collection
+                    </span>
+                    <span className="text-[9px] uppercase tracking-wider text-white/50">
+                      Term 2
+                    </span>
+                  </div>
+                  <div className="flex items-baseline gap-2">
+                    <span className="text-xl font-bold tabular-nums">
+                      {feeSummary.collectionPct}%
+                    </span>
+                    <span className="text-[10px] text-[#2DD4BF] font-semibold">
+                      ₹{feeSummary.collected.toLocaleString('en-IN')}
+                    </span>
+                  </div>
+                  <div className="space-y-1">
+                    <div className="h-1.5 w-full rounded-sm bg-white/15 overflow-hidden">
+                      <div
+                        className="h-full bg-[#2DD4BF] rounded-sm transition-all duration-300"
+                        style={{ width: `${feeSummary.collectionPct}%` }}
+                      />
                     </div>
-                    <ChevronRight className="w-4 h-4 text-slate-400" />
+                    <div className="text-[9px] text-white/60">
+                      {feeSummary.overdueCount} overdue notice(s)
+                    </div>
+                  </div>
+                </button>
+
+                {/* Card 4: Active Classes */}
+                <button
+                  type="button"
+                  onClick={() => onSelectModule('timetable')}
+                  className="rounded-xl p-3 bg-[#092A2A] text-white border border-white/10 hover:border-[#2DD4BF]/40 flex flex-col justify-between gap-2 shadow-sm text-left transition-colors cursor-pointer"
+                >
+                  <div className="flex items-center justify-between w-full">
+                    <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-white/80">
+                      <Clock className="w-3.5 h-3.5 text-[#2DD4BF]" />
+                      Active Classes
+                    </span>
+                    <span className="text-[9px] uppercase tracking-wider text-[#2DD4BF]">
+                      Live
+                    </span>
+                  </div>
+                  <div className="flex items-baseline gap-1.5">
+                    <span className="text-xl font-bold tabular-nums">38/38</span>
+                    <span className="text-[10px] text-white/65">Rooms</span>
+                  </div>
+                  <div className="grid grid-cols-3 gap-1">
+                    {['08:15', '09:05', '10:05'].map((time, idx) => (
+                      <div
+                        key={time}
+                        className={`py-0.5 rounded-sm text-center text-[9px] font-medium tabular-nums border ${
+                          idx === 1
+                            ? 'bg-[#14B8A6]/25 border-[#2DD4BF]/40 text-[#2DD4BF]'
+                            : 'bg-white/10 border-white/10 text-white/75'
+                        }`}
+                      >
+                        {time}
+                      </div>
+                    ))}
+                  </div>
+                </button>
+              </div>
+
+              {/* Lower Split: Campus Feed & Actionable Alerts */}
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-3">
+                <div className="lg:col-span-7 border border-slate-200 rounded-xl p-3 bg-slate-50/70 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                      Live Campus Feed
+                    </span>
+                    <span className="text-[10px] text-[#0F766E] font-medium">
+                      Synced with RFID &amp; Faculty
+                    </span>
+                  </div>
+                  <div className="divide-y divide-slate-200/70 bg-white rounded-lg border border-slate-200">
+                    <div className="px-3 py-2 flex items-center justify-between gap-2 text-[11px]">
+                      <div className="flex items-center gap-2">
+                        <Bell className="w-3.5 h-3.5 text-[#0876A9]" />
+                        <span className="font-medium text-slate-800">
+                          Main Gate RFID Turnstile synced morning arrivals
+                        </span>
+                      </div>
+                      <span className="text-[10px] text-slate-400 shrink-0">
+                        08:10 AM
+                      </span>
+                    </div>
+                    <div className="px-3 py-2 flex items-center justify-between gap-2 text-[11px]">
+                      <div className="flex items-center gap-2">
+                        <CheckCircle2 className="w-3.5 h-3.5 text-[#0F766E]" />
+                        <span className="font-medium text-slate-800">
+                          Grade 10-A Chemistry Lab moved to Lab 01
+                        </span>
+                      </div>
+                      <span className="text-[10px] text-slate-400 shrink-0">
+                        08:45 AM
+                      </span>
+                    </div>
+                    <div className="px-3 py-2 flex items-center justify-between gap-2 text-[11px]">
+                      <div className="flex items-center gap-2">
+                        <AlertCircle className="w-3.5 h-3.5 text-[#A90000]" />
+                        <span className="font-medium text-slate-800">
+                          {feeSummary.overdueCount > 0
+                            ? `${feeSummary.overdueCount} tuition invoice(s) marked overdue`
+                            : 'All Term 2 overdue notices cleared'}
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => onSelectModule('fees')}
+                        className="text-[10px] font-semibold text-[#0876A9] hover:underline cursor-pointer shrink-0"
+                      >
+                        Review
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="lg:col-span-5 border border-slate-200 rounded-xl p-3 bg-slate-50/70 flex flex-col justify-between gap-2">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                    Next Bell Period
+                  </span>
+                  <div className="p-2.5 rounded-lg bg-white border border-slate-200 space-y-1">
+                    <div className="text-[12px] font-bold text-[#092A2A]">
+                      Period 2 · 09:05 - 09:50
+                    </div>
+                    <div className="text-[11px] text-slate-600">
+                      Grade 10 Chemistry · M. Rao (Lab 01)
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onSelectModule('timetable')}
+                    className="w-full py-1.5 rounded-lg text-[11px] font-semibold bg-white border border-slate-200 hover:border-[#0F766E] text-[#092A2A] transition-colors cursor-pointer"
+                  >
+                    View Full Timetable
                   </button>
                 </div>
               </div>
@@ -337,15 +567,24 @@ export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
             <div className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h2 className="text-[15px] font-semibold text-slate-900">
+                  <h2 className="text-[15px] font-bold text-[#092A2A]">
                     Daily Attendance Register
                   </h2>
                   <p className="text-[11px] text-slate-500">
-                    Present: {attendanceCounts.present} | Late: {attendanceCounts.late} | Absent: {attendanceCounts.absent}
+                    Present: {attendanceCounts.present} · Late:{' '}
+                    {attendanceCounts.late} · Absent: {attendanceCounts.absent}
                   </p>
                 </div>
 
-                <div className="flex items-center gap-1.5">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={handleMarkAllPresent}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold bg-[#0F766E] hover:bg-[#0D625B] text-white transition-colors cursor-pointer"
+                  >
+                    <CheckCheck className="w-3.5 h-3.5" />
+                    <span>Mark All Present</span>
+                  </button>
                   {(['All', 'Grade 10-A', 'Grade 10-B'] as const).map((grade) => (
                     <button
                       key={grade}
@@ -353,7 +592,7 @@ export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
                       onClick={() => setSelectedGrade(grade)}
                       className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors cursor-pointer ${
                         selectedGrade === grade
-                          ? 'bg-[#0F4C5C] text-white'
+                          ? 'bg-[#092A2A] text-white'
                           : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                       }`}
                     >
@@ -370,8 +609,8 @@ export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Filter by student name or roll number..."
-                  className="w-full pl-8 pr-3 py-1.5 text-[12px] bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:border-[#1B6CA8]"
+                  placeholder="Search by student, roll number, or guardian..."
+                  className="w-full pl-8 pr-3 py-1.5 text-[12px] bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:border-[#0876A9]"
                 />
               </div>
 
@@ -390,8 +629,9 @@ export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
                         <div className="text-[12px] font-semibold text-slate-900 truncate">
                           {student.name}
                         </div>
-                        <div className="text-[10px] text-slate-500 tabular-nums">
-                          {student.rollNo} · {student.grade} · {student.checkInTime}
+                        <div className="text-[10px] text-slate-500 tabular-nums truncate">
+                          {student.rollNo} · {student.grade} · Guardian:{' '}
+                          {student.guardian} · {student.checkInTime}
                         </div>
                       </div>
                     </div>
@@ -399,10 +639,12 @@ export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
                     <div className="flex items-center gap-1">
                       <button
                         type="button"
-                        onClick={() => handleAttendanceChange(student.id, 'present')}
+                        onClick={() =>
+                          handleAttendanceChange(student.id, 'present')
+                        }
                         className={`px-2 py-1 rounded-md text-[10px] font-medium transition-colors cursor-pointer ${
                           student.status === 'present'
-                            ? 'bg-[#0F4C5C] text-white'
+                            ? 'bg-[#092A2A] text-white'
                             : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                         }`}
                       >
@@ -410,10 +652,12 @@ export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
                       </button>
                       <button
                         type="button"
-                        onClick={() => handleAttendanceChange(student.id, 'late')}
+                        onClick={() =>
+                          handleAttendanceChange(student.id, 'late')
+                        }
                         className={`px-2 py-1 rounded-md text-[10px] font-medium transition-colors cursor-pointer ${
                           student.status === 'late'
-                            ? 'bg-[#1B6CA8] text-white'
+                            ? 'bg-[#0876A9] text-white'
                             : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                         }`}
                       >
@@ -421,10 +665,12 @@ export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
                       </button>
                       <button
                         type="button"
-                        onClick={() => handleAttendanceChange(student.id, 'absent')}
+                        onClick={() =>
+                          handleAttendanceChange(student.id, 'absent')
+                        }
                         className={`px-2 py-1 rounded-md text-[10px] font-medium transition-colors cursor-pointer ${
                           student.status === 'absent'
-                            ? 'bg-[#991B1B] text-white'
+                            ? 'bg-[#A90000] text-white'
                             : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                         }`}
                       >
@@ -441,30 +687,45 @@ export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
             <div className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h2 className="text-[15px] font-semibold text-slate-900">
+                  <h2 className="text-[15px] font-bold text-[#092A2A]">
                     Fee &amp; Billing Ledger
                   </h2>
                   <p className="text-[11px] text-slate-500">
-                    Click Record Payment on any pending or overdue invoice to settle it.
+                    Collected: ₹{feeSummary.collected.toLocaleString('en-IN')} ·
+                    Outstanding: ₹
+                    {feeSummary.outstanding.toLocaleString('en-IN')}
                   </p>
                 </div>
 
                 <div className="flex items-center gap-1">
-                  {(['all', 'paid', 'pending', 'overdue'] as const).map((status) => (
-                    <button
-                      key={status}
-                      type="button"
-                      onClick={() => setFeeFilter(status)}
-                      className={`px-2.5 py-1 rounded-md text-[11px] font-medium capitalize transition-colors cursor-pointer ${
-                        feeFilter === status
-                          ? 'bg-[#1B6CA8] text-white'
-                          : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                      }`}
-                    >
-                      {status}
-                    </button>
-                  ))}
+                  {(['all', 'paid', 'pending', 'overdue'] as const).map(
+                    (status) => (
+                      <button
+                        key={status}
+                        type="button"
+                        onClick={() => setFeeFilter(status)}
+                        className={`px-2.5 py-1 rounded-md text-[11px] font-medium capitalize transition-colors cursor-pointer ${
+                          feeFilter === status
+                            ? 'bg-[#092A2A] text-white'
+                            : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                        }`}
+                      >
+                        {status}
+                      </button>
+                    )
+                  )}
                 </div>
+              </div>
+
+              <div className="relative">
+                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  value={feeSearch}
+                  onChange={(e) => setFeeSearch(e.target.value)}
+                  placeholder="Search invoice ID or student name..."
+                  className="w-full pl-8 pr-3 py-1.5 text-[12px] bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:border-[#0876A9]"
+                />
               </div>
 
               <div className="border border-slate-200 rounded-xl divide-y divide-slate-100 overflow-hidden">
@@ -493,8 +754,8 @@ export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
                       </span>
 
                       {inv.status === 'paid' ? (
-                        <span className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-medium bg-[#E6F0F2] text-[#0F4C5C]">
-                          <CheckCircle2 className="w-3 h-3" />
+                        <span className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-medium bg-[#CCFBF1] text-[#092A2A]">
+                          <CheckCircle2 className="w-3 h-3 text-[#0F766E]" />
                           Paid
                         </span>
                       ) : (
@@ -502,8 +763,8 @@ export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
                           <span
                             className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-medium ${
                               inv.status === 'overdue'
-                                ? 'bg-[#FEE2E2] text-[#991B1B]'
-                                : 'bg-[#E8F2FA] text-[#1B6CA8]'
+                                ? 'bg-[#FEE2E2] text-[#A90000]'
+                                : 'bg-[#E8F2FA] text-[#0876A9]'
                             }`}
                           >
                             {inv.status === 'overdue' ? (
@@ -516,7 +777,7 @@ export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
                           <button
                             type="button"
                             onClick={() => handleRecordPayment(inv.id)}
-                            className="px-2.5 py-1 rounded-md text-[10px] font-medium bg-[#0F4C5C] hover:bg-[#0B3B49] text-white transition-colors cursor-pointer"
+                            className="px-2.5 py-1 rounded-md text-[10px] font-semibold bg-[#092A2A] hover:bg-[#0F766E] text-white transition-colors cursor-pointer"
                           >
                             Record Payment
                           </button>
@@ -533,45 +794,81 @@ export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
             <div className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h2 className="text-[15px] font-semibold text-slate-900">
+                  <h2 className="text-[15px] font-bold text-[#092A2A]">
                     Academic Timetable
                   </h2>
                   <p className="text-[11px] text-slate-500">
-                    Switch grades to inspect subject allocation and room scheduling.
+                    {timetableGrade} · {timetableDay} Schedule
                   </p>
                 </div>
 
-                <div className="flex items-center gap-1">
-                  {(['Grade 9', 'Grade 10', 'Grade 11'] as const).map((grade) => (
-                    <button
-                      key={grade}
-                      type="button"
-                      onClick={() => setTimetableGrade(grade)}
-                      className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors cursor-pointer ${
-                        timetableGrade === grade
-                          ? 'bg-[#0F4C5C] text-white'
-                          : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                      }`}
-                    >
-                      {grade}
-                    </button>
-                  ))}
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <div className="flex items-center gap-1 bg-slate-100 p-0.5 rounded-md">
+                    {(['Mon', 'Tue', 'Wed', 'Thu', 'Fri'] as const).map(
+                      (day) => (
+                        <button
+                          key={day}
+                          type="button"
+                          onClick={() => setTimetableDay(day)}
+                          className={`px-2 py-1 rounded-sm text-[10px] font-semibold transition-colors cursor-pointer ${
+                            timetableDay === day
+                              ? 'bg-white text-[#092A2A] shadow-2xs'
+                              : 'text-slate-500 hover:text-slate-800'
+                          }`}
+                        >
+                          {day}
+                        </button>
+                      )
+                    )}
+                  </div>
+
+                  {(['Grade 9', 'Grade 10', 'Grade 11'] as const).map(
+                    (grade) => (
+                      <button
+                        key={grade}
+                        type="button"
+                        onClick={() => setTimetableGrade(grade)}
+                        className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors cursor-pointer ${
+                          timetableGrade === grade
+                            ? 'bg-[#092A2A] text-white'
+                            : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                        }`}
+                      >
+                        {grade}
+                      </button>
+                    )
+                  )}
                 </div>
               </div>
 
               <div className="border border-slate-200 rounded-xl divide-y divide-slate-100 overflow-hidden">
-                {TIMETABLE_BY_GRADE[timetableGrade].map((slot) => (
+                {TIMETABLE_BY_GRADE[timetableGrade].map((slot, idx) => (
                   <div
                     key={slot.period}
-                    className="px-3 py-2.5 flex items-center justify-between gap-3 hover:bg-slate-50/80"
+                    className={`px-3 py-2.5 flex items-center justify-between gap-3 ${
+                      idx === 1 ? 'bg-[#CCFBF1]/35' : 'hover:bg-slate-50/80'
+                    }`}
                   >
                     <div className="flex items-center gap-2.5">
-                      <div className="w-7 h-7 rounded-md bg-[#E8F2FA] text-[#1B6CA8] flex items-center justify-center shrink-0">
+                      <div
+                        className={`w-7 h-7 rounded-md flex items-center justify-center shrink-0 ${
+                          idx === 1
+                            ? 'bg-[#092A2A] text-[#2DD4BF]'
+                            : 'bg-[#E8F2FA] text-[#0876A9]'
+                        }`}
+                      >
                         <BookOpen className="w-3.5 h-3.5" />
                       </div>
                       <div>
-                        <div className="text-[12px] font-semibold text-slate-900">
-                          {slot.subject}
+                        <div className="flex items-center gap-2">
+                          <span className="text-[12px] font-semibold text-slate-900">
+                            {slot.subject}
+                          </span>
+                          {idx === 1 && (
+                            <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-sm bg-[#0F766E] text-white">
+                              In Session
+                            </span>
+                          )}
                         </div>
                         <div className="text-[10px] text-slate-500">
                           {slot.period} · {slot.time}
@@ -583,7 +880,9 @@ export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
                       <div className="text-[11px] font-medium text-slate-800">
                         {slot.teacher}
                       </div>
-                      <div className="text-[10px] text-slate-500">{slot.room}</div>
+                      <div className="text-[10px] text-slate-500">
+                        {slot.room}
+                      </div>
                     </div>
                   </div>
                 ))}
@@ -594,11 +893,12 @@ export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
           {activeModule === 'hardware' && (
             <div className="space-y-3">
               <div>
-                <h2 className="text-[15px] font-semibold text-slate-900">
+                <h2 className="text-[15px] font-bold text-[#092A2A]">
                   Campus Hardware Integrations
                 </h2>
                 <p className="text-[11px] text-slate-500">
-                  LDOI connects directly to RFID gates, biometric readers, and campus controllers.
+                  LDOI connects directly to RFID gates, biometric readers, and
+                  campus controllers.
                 </p>
               </div>
 
@@ -620,12 +920,12 @@ export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
                       <span
                         className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-medium ${
                           node.online
-                            ? 'bg-[#E6F0F2] text-[#0F4C5C]'
-                            : 'bg-[#FEE2E2] text-[#991B1B]'
+                            ? 'bg-[#CCFBF1] text-[#092A2A]'
+                            : 'bg-[#FEE2E2] text-[#A90000]'
                         }`}
                       >
                         {node.online ? (
-                          <Wifi className="w-3 h-3" />
+                          <Wifi className="w-3 h-3 text-[#0F766E]" />
                         ) : (
                           <WifiOff className="w-3 h-3" />
                         )}
@@ -640,7 +940,7 @@ export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
                       <button
                         type="button"
                         onClick={() => handleToggleHardware(node.id)}
-                        className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-medium bg-white border border-slate-300 hover:border-[#1B6CA8] text-[#1B6CA8] transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-medium bg-white border border-slate-300 hover:border-[#0876A9] text-[#0876A9] transition-colors cursor-pointer"
                       >
                         <RefreshCw className="w-3 h-3" />
                         <span>{node.online ? 'Pause Node' : 'Reconnect'}</span>

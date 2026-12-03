@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   motion,
   useScroll,
@@ -38,6 +38,7 @@ const Floating3DCard: React.FC<Floating3DCardProps> = ({
 }) => {
   const cardRef = useRef<HTMLDivElement>(null);
   const prefersReducedMotion = useReducedMotion();
+  const [isHovered, setIsHovered] = useState(false);
 
   // Per-card local mouse state so only the hovered card reacts
   const localX = useMotionValue(0);
@@ -55,10 +56,15 @@ const Floating3DCard: React.FC<Floating3DCardProps> = ({
   );
   const rotateX = useTransform(smoothY, [-0.5, 0.5], [14, -14]);
 
-  const glareBg = useMotionTemplate`radial-gradient(circle at ${spotX}% ${spotY}%, rgba(45, 212, 191, 0.22) 0%, rgba(255, 255, 255, 0.12) 35%, transparent 70%)`;
+  const glareBg = useMotionTemplate`radial-gradient(circle at ${spotX}% ${spotY}%, rgba(45, 212, 191, 0.24) 0%, rgba(255, 255, 255, 0.12) 35%, transparent 70%)`;
+
+  const handlePointerEnter = () => {
+    setIsHovered(true);
+  };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (prefersReducedMotion || !cardRef.current) return;
+    setIsHovered(true);
     const rect = cardRef.current.getBoundingClientRect();
     const nx = (e.clientX - rect.left) / rect.width - 0.5;
     const ny = (e.clientY - rect.top) / rect.height - 0.5;
@@ -69,15 +75,15 @@ const Floating3DCard: React.FC<Floating3DCardProps> = ({
   };
 
   const handlePointerLeave = () => {
+    setIsHovered(false);
     localX.set(0);
     localY.set(0);
-    spotX.set(50);
-    spotY.set(50);
   };
 
   return (
     <motion.div
       ref={cardRef}
+      onPointerEnter={handlePointerEnter}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
       style={
@@ -94,11 +100,15 @@ const Floating3DCard: React.FC<Floating3DCardProps> = ({
       transition={{ type: 'spring', stiffness: 260, damping: 20 }}
       className="hero-glass-panel rounded-2xl p-4 text-white w-[245px] h-[152px] flex flex-col justify-between relative cursor-pointer shadow-[0_28px_55px_-14px_rgba(0,0,0,0.6),0_0_0_1px_rgba(255,255,255,0.22)_inset]"
     >
-      {/* Dynamic Per-Card Specular Spotlight */}
+      {/* Dynamic Per-Card Specular Spotlight (only visible while hovering) */}
       <motion.div
         aria-hidden="true"
-        style={prefersReducedMotion ? undefined : { background: glareBg }}
-        className="pointer-events-none absolute inset-0 rounded-2xl"
+        style={
+          prefersReducedMotion
+            ? undefined
+            : { background: glareBg, opacity: isHovered ? 1 : 0 }
+        }
+        className="pointer-events-none absolute inset-0 rounded-2xl transition-opacity duration-200"
       />
       {/* Content lifted in Z-space */}
       <div
@@ -121,49 +131,95 @@ export const HeroSection: React.FC<HeroSectionProps> = () => {
     offset: ['start start', 'end start'],
   });
 
-  const bgY = useTransform(scrollYProgress, [0, 1], [0, 140]);
-  const bgScale = useTransform(scrollYProgress, [0, 1], [1.05, 1.12]);
+  // Back Layer (Pure outdoor college campus): moves slower & settles
+  const bgY = useTransform(scrollYProgress, [0, 1], [0, 130]);
+  const bgScale = useTransform(scrollYProgress, [0, 1], [1.07, 1.03]);
+
+  // Front Layer (Library interior, student & transparent window frames): moves faster
+  const fgY = useTransform(scrollYProgress, [0, 1], [0, 20]);
+  const fgScale = useTransform(scrollYProgress, [0, 1], [1.04, 1.12]);
+
+  // Subtle mouse parallax separating foreground library from distant campus
+  const rawMouseX = useMotionValue(0);
+  const rawMouseY = useMotionValue(0);
+  const smoothMouseX = useSpring(rawMouseX, { stiffness: 90, damping: 22 });
+  const smoothMouseY = useSpring(rawMouseY, { stiffness: 90, damping: 22 });
+
+  const bgMouseX = useTransform(smoothMouseX, [-0.5, 0.5], [6, -6]);
+  const bgMouseY = useTransform(smoothMouseY, [-0.5, 0.5], [4, -4]);
+  const fgMouseX = useTransform(smoothMouseX, [-0.5, 0.5], [15, -15]);
+  const fgMouseY = useTransform(smoothMouseY, [-0.5, 0.5], [9, -9]);
+
   const headlineY = useTransform(scrollYProgress, [0, 1], [0, 55]);
   const headlineOpacity = useTransform(scrollYProgress, [0, 0.75], [1, 0.25]);
   const topCardParallaxY = useTransform(scrollYProgress, [0, 1], [0, -55]);
   const bottomCardParallaxY = useTransform(scrollYProgress, [0, 1], [0, -90]);
 
+  const handleHeroPointerMove = (e: React.PointerEvent<HTMLElement>) => {
+    if (prefersReducedMotion || !heroRef.current) return;
+    const rect = heroRef.current.getBoundingClientRect();
+    rawMouseX.set((e.clientX - rect.left) / rect.width - 0.5);
+    rawMouseY.set((e.clientY - rect.top) / rect.height - 0.5);
+  };
+
+  const handleHeroPointerLeave = () => {
+    rawMouseX.set(0);
+    rawMouseY.set(0);
+  };
+
   return (
     <section
       id="top"
       ref={heroRef}
+      onPointerMove={handleHeroPointerMove}
+      onPointerLeave={handleHeroPointerLeave}
       className="relative min-h-screen w-full overflow-hidden flex flex-col justify-between pt-28 pb-14 px-4 sm:px-8 bg-[#092A2A]"
     >
-      {/* Layer 1: Full-Screen Cinematic Campus Window Photography (Slow Parallax) */}
+      {/* 2-Layer Parallax Window Scene */}
       <div
         aria-hidden="true"
         className="absolute inset-0 overflow-hidden pointer-events-none"
       >
+        {/* Back Layer: Sunlit College Campus Exterior */}
         <motion.div
-          style={prefersReducedMotion ? undefined : { y: bgY, scale: bgScale }}
+          style={
+            prefersReducedMotion
+              ? undefined
+              : { y: bgY, scale: bgScale, x: bgMouseX, translateY: bgMouseY }
+          }
           className="absolute inset-0 scale-105 will-change-transform"
         >
           <img
-            src="images/hero-campus.jpg"
-            alt="View from inside a modern school library looking out at a sunlit contemporary campus"
+            src="images/hero-campus-bg.jpg"
+            alt="Sunlit contemporary college campus exterior"
             className="w-full h-full object-cover object-center"
           />
-          {/* Subtle Deep Teal atmospheric scrims for crisp readability */}
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                'linear-gradient(180deg, rgba(9, 42, 42, 0.54) 0%, rgba(9, 42, 42, 0.28) 45%, rgba(9, 42, 42, 0.72) 82%, rgba(9, 42, 42, 0.92) 100%)',
-            }}
-          />
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                'radial-gradient(circle at 50% 40%, rgba(9, 42, 42, 0.36) 0%, transparent 65%)',
-            }}
+        </motion.div>
+
+        {/* Front Layer: Library Interior, Student & Window Frames (Transparent Panes) */}
+        <motion.div
+          style={
+            prefersReducedMotion
+              ? undefined
+              : { y: fgY, scale: fgScale, x: fgMouseX, translateY: fgMouseY }
+          }
+          className="absolute inset-0 scale-105 will-change-transform"
+        >
+          <img
+            src="images/hero-foreground.png"
+            alt="Library study desk, student, and architectural window frames"
+            className="w-full h-full object-cover object-center"
           />
         </motion.div>
+
+        {/* Soft Neutral Readability Scrim (keeps colors vivid while lifting headline contrast) */}
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'linear-gradient(180deg, rgba(6, 14, 16, 0.28) 0%, rgba(6, 14, 16, 0.10) 45%, rgba(9, 42, 42, 0.48) 100%)',
+          }}
+        />
       </div>
 
       {/* Main Centerpiece: Individually Interactive 3D Cards + Parallax Headline */}
@@ -268,7 +324,7 @@ export const HeroSection: React.FC<HeroSectionProps> = () => {
           transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
           className="lg:col-span-6 text-center lg:-mt-14"
         >
-          <h1 className="font-hero-display text-4xl sm:text-[46px] lg:text-[46px] xl:text-[54px] font-bold tracking-tight text-white leading-[1.08] drop-shadow-sm">
+          <h1 className="font-hero-display text-4xl sm:text-[46px] lg:text-[46px] xl:text-[54px] font-bold tracking-tight text-white leading-[1.08] drop-shadow-[0_2px_18px_rgba(0,0,0,0.45)]">
             <span className="block lg:whitespace-nowrap">
               Run Your Entire Campus,
             </span>
@@ -290,7 +346,6 @@ export const HeroSection: React.FC<HeroSectionProps> = () => {
                 <CalendarCheck2 className="w-3.5 h-3.5 text-[#2DD4BF]" />
                 <span>Today&apos;s Attendance</span>
               </div>
-              <span className="w-2 h-2 rounded-sm bg-[#A90000]" title="Live indicator" />
             </div>
 
             <div className="flex items-baseline gap-2.5">
@@ -303,13 +358,13 @@ export const HeroSection: React.FC<HeroSectionProps> = () => {
             </div>
 
             <div
-              className="h-10 flex items-end justify-between gap-1.5"
+              className="h-10 flex items-end justify-between gap-1"
               aria-hidden="true"
             >
               {ATTENDANCE_BARS.map((height, i) => (
                 <div
                   key={i}
-                  className="w-1.5 rounded-t-sm transition-all duration-300"
+                  className="w-2.5 rounded-t-sm transition-all duration-300"
                   style={{
                     height: `${height}%`,
                     background:
