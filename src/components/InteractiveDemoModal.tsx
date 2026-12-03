@@ -21,10 +21,10 @@ export const InteractiveDemoModal: React.FC<InteractiveDemoModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-label="Interactive LDOI School ERP Demo"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-[#092A2A]/75 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-[#09090B]/80 backdrop-blur-sm"
     >
-      <div className="w-full max-w-5xl h-[82vh] max-h-[680px] rounded-2xl overflow-hidden border border-white/20 shadow-2xl bg-white flex flex-col">
-        <div className="px-4 py-2.5 bg-[#092A2A] text-white flex items-center justify-between shrink-0">
+      <div className="w-full max-w-5xl h-[82vh] max-h-[680px] rounded-2xl overflow-hidden border border-white/15 shadow-2xl bg-[#F8FAFC] flex flex-col">
+        <div className="px-4 py-2.5 bg-[#09090B] text-[#F8FAFC] flex items-center justify-between shrink-0">
           <span className="text-xs font-semibold tracking-wide">
             LDOI School ERP — Interactive Product Walkthrough
           </span>

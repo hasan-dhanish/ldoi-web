@@ -22,7 +22,7 @@ export const TopNav: React.FC<TopNavProps> = ({ onOpenDemoModal }) => {
         {/* Top Left: Glassmorphic Typographic Wordmark */}
         <a
           href="#top"
-          className="pointer-events-auto glass-nav-top flex items-baseline gap-2 px-3.5 py-2 rounded-2xl text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2DD4BF]"
+          className="pointer-events-auto glass-nav-top flex items-baseline gap-2 px-3.5 py-2 rounded-2xl text-[#F8FAFC] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D9FF43]"
         >
           <span className="text-[19px] font-bold tracking-tight">LDOI</span>
           <span className="text-[11px] font-medium tracking-wide uppercase text-white/75">
@@ -58,10 +58,10 @@ export const TopNav: React.FC<TopNavProps> = ({ onOpenDemoModal }) => {
           <button
             type="button"
             onClick={onOpenDemoModal}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-[13px] font-semibold bg-[#0F766E] hover:bg-[#0D625B] text-white shadow-md border border-white/15 transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2DD4BF]"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-[13px] font-semibold bg-[#064E3B] hover:bg-[#053E2F] text-[#F8FAFC] shadow-md border border-[#10B981]/35 transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D9FF43]"
           >
             <span>Book a Demo</span>
-            <ArrowRight className="w-3.5 h-3.5" />
+            <ArrowRight className="w-3.5 h-3.5 text-[#D9FF43]" />
           </button>
         </div>
 
@@ -79,7 +79,7 @@ export const TopNav: React.FC<TopNavProps> = ({ onOpenDemoModal }) => {
 
       {/* Mobile Drawer */}
       {mobileOpen && (
-        <div className="md:hidden pointer-events-auto mx-auto max-w-7xl mt-2 rounded-2xl p-3 bg-[#092A2A]/95 backdrop-blur-xl border border-white/15 text-white shadow-2xl space-y-1">
+        <div className="md:hidden pointer-events-auto mx-auto max-w-7xl mt-2 rounded-2xl p-3 bg-[#09090B]/95 backdrop-blur-xl border border-white/15 text-[#F8FAFC] shadow-2xl space-y-1">
           {NAV_LINKS.map((link) => (
             <a
               key={link.label}
@@ -97,7 +97,7 @@ export const TopNav: React.FC<TopNavProps> = ({ onOpenDemoModal }) => {
                 setMobileOpen(false);
                 onOpenDemoModal();
               }}
-              className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold bg-[#0F766E] hover:bg-[#0D625B] text-white cursor-pointer"
+              className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold bg-[#064E3B] hover:bg-[#053E2F] text-[#F8FAFC] cursor-pointer"
             >
               <span>Book a Demo</span>
               <ArrowRight className="w-4 h-4" />

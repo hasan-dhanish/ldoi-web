@@ -169,7 +169,7 @@ export const WalkthroughModal: React.FC<WalkthroughModalProps> = ({
                       onClick={() => toggleFocus(opt)}
                       className={`px-3 py-2 rounded-lg text-[12px] font-medium text-left border transition-colors cursor-pointer ${
                         active
-                          ? 'bg-[#E8F2FA] border-[#1B6CA8] text-[#0F4C5C]'
+                          ? 'bg-[#E2E8F0] border-[#1B6CA8] text-[#0F4C5C]'
                           : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
                       }`}
                     >

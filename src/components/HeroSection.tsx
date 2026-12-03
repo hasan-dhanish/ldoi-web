@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   motion,
   useScroll,
@@ -28,12 +28,20 @@ const ATTENDANCE_BARS = [42, 76, 58, 88, 64, 94, 52, 82, 71, 91, 67, 96];
 interface Floating3DCardProps {
   baseRotateY: number;
   parallaxY: MotionValue<number>;
+  entryX: number;
+  entryY: number;
+  entryDelay?: number;
+  isReady: boolean;
   children: React.ReactNode;
 }
 
 const Floating3DCard: React.FC<Floating3DCardProps> = ({
   baseRotateY,
   parallaxY,
+  entryX,
+  entryY,
+  entryDelay = 0,
+  isReady,
   children,
 }) => {
   const cardRef = useRef<HTMLDivElement>(null);
@@ -56,7 +64,7 @@ const Floating3DCard: React.FC<Floating3DCardProps> = ({
   );
   const rotateX = useTransform(smoothY, [-0.5, 0.5], [14, -14]);
 
-  const glareBg = useMotionTemplate`radial-gradient(circle at ${spotX}% ${spotY}%, rgba(45, 212, 191, 0.24) 0%, rgba(255, 255, 255, 0.12) 35%, transparent 70%)`;
+  const glareBg = useMotionTemplate`radial-gradient(circle at ${spotX}% ${spotY}%, rgba(217, 255, 67, 0.22) 0%, rgba(248, 250, 252, 0.12) 35%, transparent 70%)`;
 
   const handlePointerEnter = () => {
     setIsHovered(true);
@@ -82,41 +90,84 @@ const Floating3DCard: React.FC<Floating3DCardProps> = ({
 
   return (
     <motion.div
-      ref={cardRef}
-      onPointerEnter={handlePointerEnter}
-      onPointerMove={handlePointerMove}
-      onPointerLeave={handlePointerLeave}
       style={
         prefersReducedMotion
-          ? { transform: `rotateY(${baseRotateY}deg)` }
-          : {
-              y: parallaxY,
+          ? undefined
+          : { y: parallaxY, transformStyle: 'preserve-3d' }
+      }
+    >
+      <motion.div
+        ref={cardRef}
+        onPointerEnter={handlePointerEnter}
+        onPointerMove={handlePointerMove}
+        onPointerLeave={handlePointerLeave}
+        initial={
+          prefersReducedMotion
+            ? false
+            : {
+              scale: 1.6,
+              x: entryX,
+              y: entryY,
+              z: 180,
+            }
+        }
+        animate={
+          isReady || prefersReducedMotion
+            ? {
+              scale: 1,
+              x: 0,
+              y: 0,
+              z: 0,
+            }
+            : {
+              scale: 1.6,
+              x: entryX,
+              y: entryY,
+              z: 180,
+            }
+        }
+        style={
+          prefersReducedMotion
+            ? { transform: `rotateY(${baseRotateY}deg)` }
+            : {
               rotateY,
               rotateX,
               transformStyle: 'preserve-3d',
             }
-      }
-      whileHover={prefersReducedMotion ? undefined : { scale: 1.05 }}
-      transition={{ type: 'spring', stiffness: 260, damping: 20 }}
-      className="hero-glass-panel rounded-2xl p-4 text-white w-[245px] h-[152px] flex flex-col justify-between relative cursor-pointer shadow-[0_28px_55px_-14px_rgba(0,0,0,0.6),0_0_0_1px_rgba(255,255,255,0.22)_inset]"
-    >
-      {/* Dynamic Per-Card Specular Spotlight (only visible while hovering) */}
-      <motion.div
-        aria-hidden="true"
-        style={
+        }
+        whileHover={
           prefersReducedMotion
             ? undefined
-            : { background: glareBg, opacity: isHovered ? 1 : 0 }
+            : {
+              scale: 1.05,
+              transition: { type: 'spring', stiffness: 280, damping: 22 },
+            }
         }
-        className="pointer-events-none absolute inset-0 rounded-2xl transition-opacity duration-200"
-      />
-      {/* Content lifted in Z-space */}
-      <div
-        className="relative z-10 h-full flex flex-col justify-between"
-        style={{ transform: 'translateZ(20px)' }}
+        transition={{
+          duration: 0.95,
+          delay: 0.85 + entryDelay,
+          ease: [0.16, 1, 0.3, 1],
+        }}
+        className="hero-glass-panel rounded-2xl p-4 text-white w-[245px] h-[152px] flex flex-col justify-between relative cursor-pointer shadow-[0_28px_55px_-14px_rgba(0,0,0,0.6),0_0_0_1px_rgba(255,255,255,0.22)_inset]"
       >
-        {children}
-      </div>
+        {/* Dynamic Per-Card Specular Spotlight (only visible while hovering) */}
+        <motion.div
+          aria-hidden="true"
+          style={
+            prefersReducedMotion
+              ? undefined
+              : { background: glareBg, opacity: isHovered ? 1 : 0 }
+          }
+          className="pointer-events-none absolute inset-0 rounded-2xl transition-opacity duration-200"
+        />
+        {/* Content lifted in Z-space */}
+        <div
+          className="relative z-10 h-full flex flex-col justify-between"
+          style={{ transform: 'translateZ(20px)' }}
+        >
+          {children}
+        </div>
+      </motion.div>
     </motion.div>
   );
 };
@@ -124,6 +175,15 @@ const Floating3DCard: React.FC<Floating3DCardProps> = ({
 export const HeroSection: React.FC<HeroSectionProps> = () => {
   const heroRef = useRef<HTMLElement>(null);
   const prefersReducedMotion = useReducedMotion();
+  const [loadedCount, setLoadedCount] = useState(0);
+  const [timedReady, setTimedReady] = useState(false);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setTimedReady(true), 450);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  const isSceneReady = Boolean(prefersReducedMotion) || loadedCount >= 2 || timedReady;
 
   // Multi-layer scroll parallax
   const { scrollYProgress } = useScroll({
@@ -173,7 +233,7 @@ export const HeroSection: React.FC<HeroSectionProps> = () => {
       ref={heroRef}
       onPointerMove={handleHeroPointerMove}
       onPointerLeave={handleHeroPointerLeave}
-      className="relative min-h-screen w-full overflow-hidden flex flex-col justify-between pt-28 pb-14 px-4 sm:px-8 bg-[#092A2A]"
+      className="relative min-h-screen w-full overflow-hidden flex flex-col justify-between pt-28 pb-14 px-4 sm:px-8 bg-[#09090B]"
     >
       {/* 2-Layer Parallax Window Scene */}
       <div
@@ -189,9 +249,17 @@ export const HeroSection: React.FC<HeroSectionProps> = () => {
           }
           className="absolute inset-0 scale-105 will-change-transform"
         >
-          <img
+          <motion.img
             src="images/hero-campus-bg.jpg"
             alt="Sunlit contemporary college campus exterior"
+            onLoad={() => setLoadedCount((c) => c + 1)}
+            initial={prefersReducedMotion ? false : { opacity: 0, scale: 1.04 }}
+            animate={
+              isSceneReady
+                ? { opacity: 1, scale: 1 }
+                : { opacity: 0, scale: 1.04 }
+            }
+            transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
             className="w-full h-full object-cover object-center"
           />
         </motion.div>
@@ -205,9 +273,17 @@ export const HeroSection: React.FC<HeroSectionProps> = () => {
           }
           className="absolute inset-0 scale-105 will-change-transform"
         >
-          <img
+          <motion.img
             src="images/hero-foreground.png"
             alt="Library study desk, student, and architectural window frames"
+            onLoad={() => setLoadedCount((c) => c + 1)}
+            initial={prefersReducedMotion ? false : { opacity: 0, scale: 1.03 }}
+            animate={
+              isSceneReady
+                ? { opacity: 1, scale: 1 }
+                : { opacity: 0, scale: 1.03 }
+            }
+            transition={{ duration: 0.75, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
             className="w-full h-full object-cover object-center"
           />
         </motion.div>
@@ -217,7 +293,7 @@ export const HeroSection: React.FC<HeroSectionProps> = () => {
           className="absolute inset-0"
           style={{
             background:
-              'linear-gradient(180deg, rgba(6, 14, 16, 0.28) 0%, rgba(6, 14, 16, 0.10) 45%, rgba(9, 42, 42, 0.48) 100%)',
+              'linear-gradient(180deg, rgba(9, 9, 11, 0.28) 0%, rgba(9, 9, 11, 0.10) 45%, rgba(9, 9, 11, 0.52) 100%)',
           }}
         />
       </div>
@@ -230,10 +306,17 @@ export const HeroSection: React.FC<HeroSectionProps> = () => {
           style={{ perspective: '1000px' }}
         >
           {/* Top-Left Card: Cumulative Grade */}
-          <Floating3DCard baseRotateY={18} parallaxY={topCardParallaxY}>
+          <Floating3DCard
+            baseRotateY={18}
+            parallaxY={topCardParallaxY}
+            entryX={-460}
+            entryY={-220}
+            entryDelay={0}
+            isReady={isSceneReady}
+          >
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 text-white/85 text-[12px] font-medium">
-                <Award className="w-3.5 h-3.5 text-[#2DD4BF]" />
+                <Award className="w-3.5 h-3.5 text-[#10B981]" />
                 <span>Cumulative Grade</span>
               </div>
               <span className="text-[10px] uppercase tracking-wider text-white/55">
@@ -245,7 +328,7 @@ export const HeroSection: React.FC<HeroSectionProps> = () => {
               <span className="text-3xl font-bold tracking-tight tabular-nums">
                 8.84
               </span>
-              <span className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-[#2DD4BF]">
+              <span className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-[#10B981]">
                 <TrendingUp className="w-3 h-3" />
                 +0.42
               </span>
@@ -258,8 +341,8 @@ export const HeroSection: React.FC<HeroSectionProps> = () => {
             >
               <defs>
                 <linearGradient id="heroTealFill" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#14B8A6" stopOpacity="0.45" />
-                  <stop offset="100%" stopColor="#14B8A6" stopOpacity="0" />
+                  <stop offset="0%" stopColor="#10B981" stopOpacity="0.5" />
+                  <stop offset="100%" stopColor="#10B981" stopOpacity="0" />
                 </linearGradient>
               </defs>
               <path
@@ -269,19 +352,26 @@ export const HeroSection: React.FC<HeroSectionProps> = () => {
               <path
                 d="M0 32 C28 30, 44 22, 72 24 C100 26, 118 15, 146 13 C168 11, 184 6, 200 4"
                 fill="none"
-                stroke="#2DD4BF"
+                stroke="#10B981"
                 strokeWidth="2.2"
                 strokeLinecap="round"
               />
-              <circle cx="200" cy="4" r="3" fill="#ffffff" />
+              <circle cx="200" cy="4" r="3" fill="#F8FAFC" />
             </svg>
           </Floating3DCard>
 
           {/* Bottom-Left Card: Fee Collection */}
-          <Floating3DCard baseRotateY={18} parallaxY={bottomCardParallaxY}>
+          <Floating3DCard
+            baseRotateY={18}
+            parallaxY={bottomCardParallaxY}
+            entryX={-480}
+            entryY={240}
+            entryDelay={0.08}
+            isReady={isSceneReady}
+          >
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 text-white/85 text-[12px] font-medium">
-                <CreditCard className="w-3.5 h-3.5 text-[#2DD4BF]" />
+                <CreditCard className="w-3.5 h-3.5 text-[#10B981]" />
                 <span>Fee Collection</span>
               </div>
               <span className="text-[10px] uppercase tracking-wider text-white/55">
@@ -293,16 +383,15 @@ export const HeroSection: React.FC<HeroSectionProps> = () => {
               <span className="text-3xl font-bold tracking-tight tabular-nums">
                 94.2%
               </span>
-              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#2DD4BF]">
+              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#10B981]">
                 <CheckCircle2 className="w-3 h-3" />
                 On Track
               </span>
             </div>
 
             <div className="space-y-1.5">
-              <div className="h-2 w-full rounded-sm bg-white/15 overflow-hidden flex gap-0.5">
-                <div className="h-full w-[78%] bg-[#2DD4BF] rounded-sm" />
-                <div className="h-full w-[16%] bg-[#14B8A6]/60 rounded-sm" />
+              <div className="h-2 w-full rounded-sm bg-white/15 overflow-hidden">
+                <div className="h-full w-[94.2%] bg-[#10B981] rounded-sm" />
               </div>
               <div className="flex justify-between text-[10px] text-white/60">
                 <span>Cleared</span>
@@ -319,17 +408,36 @@ export const HeroSection: React.FC<HeroSectionProps> = () => {
               ? undefined
               : { y: headlineY, opacity: headlineOpacity }
           }
-          initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
           className="lg:col-span-6 text-center lg:-mt-14"
         >
-          <h1 className="font-hero-display text-4xl sm:text-[46px] lg:text-[46px] xl:text-[54px] font-bold tracking-tight text-white leading-[1.08] drop-shadow-[0_2px_18px_rgba(0,0,0,0.45)]">
-            <span className="block lg:whitespace-nowrap">
-              Run Your Entire Campus,
+          <h1 className="font-hero-display text-4xl sm:text-[46px] lg:text-[46px] xl:text-[54px] font-bold tracking-tight text-[#F8FAFC] leading-[1.08] drop-shadow-[0_2px_18px_rgba(0,0,0,0.45)]">
+            <span className="block overflow-hidden pb-1">
+              <motion.span
+                initial={prefersReducedMotion ? false : { y: '110%', opacity: 0 }}
+                animate={
+                  isSceneReady
+                    ? { y: '0%', opacity: 1 }
+                    : { y: '110%', opacity: 0 }
+                }
+                transition={{ duration: 0.72, delay: 0.35, ease: [0.16, 1, 0.3, 1] }}
+                className="block lg:whitespace-nowrap"
+              >
+                Run Your Entire Campus,
+              </motion.span>
             </span>
-            <span className="font-serif-editorial italic font-normal text-[#2DD4BF] text-[1.16em] tracking-normal block mt-1 lg:whitespace-nowrap">
-              From One Clear Desk.
+            <span className="block overflow-hidden pb-2 mt-1">
+              <motion.span
+                initial={prefersReducedMotion ? false : { y: '110%', opacity: 0 }}
+                animate={
+                  isSceneReady
+                    ? { y: '0%', opacity: 1 }
+                    : { y: '110%', opacity: 0 }
+                }
+                transition={{ duration: 0.75, delay: 0.48, ease: [0.16, 1, 0.3, 1] }}
+                className="font-serif-editorial italic font-normal text-[#D9FF43] text-[1.16em] tracking-normal block lg:whitespace-nowrap"
+              >
+                From One Clear Desk.
+              </motion.span>
             </span>
           </h1>
         </motion.div>
@@ -340,10 +448,17 @@ export const HeroSection: React.FC<HeroSectionProps> = () => {
           style={{ perspective: '1000px' }}
         >
           {/* Top-Right Card: Today's Attendance */}
-          <Floating3DCard baseRotateY={-18} parallaxY={topCardParallaxY}>
+          <Floating3DCard
+            baseRotateY={-18}
+            parallaxY={topCardParallaxY}
+            entryX={460}
+            entryY={-220}
+            entryDelay={0.05}
+            isReady={isSceneReady}
+          >
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 text-white/85 text-[12px] font-medium">
-                <CalendarCheck2 className="w-3.5 h-3.5 text-[#2DD4BF]" />
+                <CalendarCheck2 className="w-3.5 h-3.5 text-[#10B981]" />
                 <span>Today&apos;s Attendance</span>
               </div>
             </div>
@@ -352,7 +467,7 @@ export const HeroSection: React.FC<HeroSectionProps> = () => {
               <span className="text-3xl font-bold tracking-tight tabular-nums">
                 96.4%
               </span>
-              <span className="text-[11px] font-semibold text-[#2DD4BF]">
+              <span className="text-[11px] font-semibold text-[#10B981]">
                 +0.5%
               </span>
             </div>
@@ -369,10 +484,10 @@ export const HeroSection: React.FC<HeroSectionProps> = () => {
                     height: `${height}%`,
                     background:
                       i === ATTENDANCE_BARS.length - 1
-                        ? '#2DD4BF'
+                        ? '#10B981'
                         : i % 3 === 0
-                        ? 'rgba(45, 212, 191, 0.48)'
-                        : 'rgba(255, 255, 255, 0.36)',
+                          ? 'rgba(16, 185, 129, 0.48)'
+                          : 'rgba(248, 250, 252, 0.36)',
                   }}
                 />
               ))}
@@ -380,13 +495,20 @@ export const HeroSection: React.FC<HeroSectionProps> = () => {
           </Floating3DCard>
 
           {/* Bottom-Right Card: Active Classes */}
-          <Floating3DCard baseRotateY={-18} parallaxY={bottomCardParallaxY}>
+          <Floating3DCard
+            baseRotateY={-18}
+            parallaxY={bottomCardParallaxY}
+            entryX={480}
+            entryY={240}
+            entryDelay={0.14}
+            isReady={isSceneReady}
+          >
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 text-white/85 text-[12px] font-medium">
-                <Clock className="w-3.5 h-3.5 text-[#2DD4BF]" />
+                <Clock className="w-3.5 h-3.5 text-[#10B981]" />
                 <span>Active Classes</span>
               </div>
-              <span className="text-[10px] uppercase tracking-wider text-[#2DD4BF]">
+              <span className="text-[10px] uppercase tracking-wider text-[#D9FF43]">
                 Live
               </span>
             </div>
@@ -404,11 +526,10 @@ export const HeroSection: React.FC<HeroSectionProps> = () => {
               {['08:15', '09:05', '10:05'].map((time, idx) => (
                 <div
                   key={time}
-                  className={`px-2 py-1 rounded-md text-center text-[10px] font-medium tabular-nums border ${
-                    idx === 1
-                      ? 'bg-[#14B8A6]/25 border-[#2DD4BF]/40 text-[#2DD4BF]'
-                      : 'bg-white/10 border-white/10 text-white/75'
-                  }`}
+                  className={`px-2 py-1 rounded-md text-center text-[10px] font-medium tabular-nums border ${idx === 1
+                    ? 'bg-[#10B981]/35 border-[#10B981]/45 text-[#F8FAFC]'
+                    : 'bg-white/10 border-white/10 text-white/75'
+                    }`}
                 >
                   {time}
                 </div>
@@ -418,13 +539,13 @@ export const HeroSection: React.FC<HeroSectionProps> = () => {
         </div>
       </div>
 
-      {/* Soft Deep Teal Bottom Fade into the Introduction Section */}
+      {/* Soft Forest Green Bottom Fade into Section 2 */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute bottom-0 inset-x-0 h-24"
         style={{
           background:
-            'linear-gradient(180deg, rgba(9, 42, 42, 0) 0%, rgba(9, 42, 42, 0.7) 55%, #092A2A 100%)',
+            'linear-gradient(180deg, rgba(9, 9, 11, 0) 0%, rgba(9, 9, 11, 0.72) 55%, #09090B 100%)',
         }}
       />
     </section>

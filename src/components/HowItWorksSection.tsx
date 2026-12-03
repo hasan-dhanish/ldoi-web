@@ -28,14 +28,14 @@ export const HowItWorksSection: React.FC = () => {
   return (
     <section
       id="how-it-works"
-      className="py-24 px-4 sm:px-8 bg-[#F1F4F4] border-t border-[#294B56]/10"
+      className="py-24 px-4 sm:px-8 bg-[#F8FAFC] border-t border-[#09090B]/10"
     >
       <div className="max-w-6xl mx-auto space-y-14">
         <div className="max-w-2xl space-y-3">
-          <span className="text-[12px] font-semibold uppercase tracking-widest text-[#0876A9]">
+          <span className="text-[12px] font-semibold uppercase tracking-widest text-[#10B981]">
             Implementation
           </span>
-          <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#092A2A]">
+          <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#09090B]">
             Designed for calm adoption from day one.
           </h2>
         </div>
@@ -52,20 +52,20 @@ export const HowItWorksSection: React.FC = () => {
                 delay: index * 0.1,
                 ease: [0.22, 1, 0.36, 1],
               }}
-              className="bg-white rounded-2xl p-7 border border-[#294B56]/15 shadow-xs flex flex-col justify-between gap-6"
+              className="bg-white rounded-2xl p-7 border border-[#E2E8F0] shadow-xs flex flex-col justify-between gap-6"
             >
               <div className="flex items-center justify-between">
-                <span className="font-serif-editorial text-5xl text-[#0876A9] leading-none">
+                <span className="font-serif-editorial text-5xl text-[#10B981] leading-none">
                   {step.number}
                 </span>
-                <span className="h-px flex-1 ml-4 bg-[#294B56]/15" />
+                <span className="h-px flex-1 ml-4 bg-[#52525B]/15" />
               </div>
 
               <div className="space-y-2.5">
-                <h3 className="text-xl font-bold text-[#092A2A]">
+                <h3 className="text-xl font-bold text-[#09090B]">
                   {step.number} — {step.title}
                 </h3>
-                <p className="text-[15px] text-[#294B56] leading-relaxed">
+                <p className="text-[15px] text-[#52525B] leading-relaxed">
                   {step.description}
                 </p>
               </div>

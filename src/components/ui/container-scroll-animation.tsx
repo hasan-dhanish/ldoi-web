@@ -11,7 +11,10 @@ export const ContainerScroll = ({
   titleComponent,
   children,
 }: {
-  titleComponent: string | React.ReactNode;
+  titleComponent:
+    | string
+    | React.ReactNode
+    | ((scrollYProgress: MotionValue<number>) => React.ReactNode);
   children: React.ReactNode;
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -35,28 +38,29 @@ export const ContainerScroll = ({
   }, []);
 
   const scaleDimensions = () => {
-    return isMobile ? [0.85, 0.96] : [1.05, 1];
+    return isMobile ? [0.88, 0.98] : [1.03, 1];
   };
 
-  const rotate = useTransform(scrollYProgress, [0, 1], [20, 0]);
+  const rotate = useTransform(scrollYProgress, [0, 1], [38, 0]);
   const scale = useTransform(scrollYProgress, [0, 1], scaleDimensions());
-  const translate = useTransform(scrollYProgress, [0, 1], [0, -70]);
+
+  const resolvedTitle =
+    typeof titleComponent === 'function'
+      ? titleComponent(scrollYProgress)
+      : titleComponent;
 
   return (
     <div
-      className="h-[42rem] md:h-[50rem] flex items-center justify-center relative p-2 md:p-10"
+      className="min-h-[100svh] md:h-[100svh] md:max-h-[920px] flex items-center justify-center relative px-2 pt-16 pb-5 md:px-8 md:pt-20 md:pb-6"
       ref={containerRef}
     >
       <div
-        className="py-6 md:py-16 w-full relative"
+        className="w-full relative"
         style={{
           perspective: '1000px',
         }}
       >
-        <Header
-          translate={prefersReducedMotion ? undefined : translate}
-          titleComponent={titleComponent}
-        />
+        <Header titleComponent={resolvedTitle} />
         <Card
           rotate={prefersReducedMotion ? undefined : rotate}
           scale={prefersReducedMotion ? undefined : scale}
@@ -102,9 +106,16 @@ export const Card = ({
         boxShadow:
           '0 2px 6px rgba(4, 18, 18, 0.25), 0 8px 18px rgba(4, 18, 18, 0.20), 0 20px 36px rgba(4, 18, 18, 0.16), 0 40px 64px rgba(4, 18, 18, 0.12), 0 64px 96px rgba(4, 18, 18, 0.08), 0 0 0 1px rgba(255, 255, 255, 0.08) inset',
       }}
-      className="max-w-5xl -mt-6 md:-mt-8 mx-auto h-[30rem] md:h-[36rem] w-full border-4 border-[#475569] p-2 md:p-4 bg-[#0B0F17] rounded-[30px]"
+      className="relative max-w-[960px] mx-auto h-[27rem] sm:h-[31rem] md:h-[calc(100svh-12.5rem)] md:min-h-[28rem] md:max-h-[38rem] w-full border-[3px] border-[#3B4958] p-3 md:p-4 bg-[#0B0F17] rounded-[32px]"
     >
-      <div className="h-full w-full overflow-hidden rounded-2xl bg-white">
+      {/* Subtle landscape tablet camera dot */}
+      <div
+        aria-hidden="true"
+        className="absolute top-1.5 left-1/2 -translate-x-1/2 flex items-center gap-1.5 pointer-events-none"
+      >
+        <span className="w-1.5 h-1.5 rounded-full bg-slate-700 ring-1 ring-slate-600/60" />
+      </div>
+      <div className="h-full w-full overflow-hidden rounded-[20px] bg-white ring-1 ring-white/10">
         {children}
       </div>
     </motion.div>

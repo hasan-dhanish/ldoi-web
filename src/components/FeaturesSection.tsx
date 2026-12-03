@@ -123,17 +123,17 @@ export const FeaturesSection: React.FC = () => {
   return (
     <section
       id="features"
-      className="py-24 px-4 sm:px-8 bg-[#F1F4F4] border-y border-[#294B56]/10"
+      className="py-24 px-4 sm:px-8 bg-[#F8FAFC] border-y border-[#E2E8F0]"
     >
       <div className="max-w-6xl mx-auto space-y-12">
         <div className="max-w-2xl space-y-3">
-          <span className="text-[12px] font-semibold uppercase tracking-widest text-[#0876A9]">
+          <span className="text-[12px] font-semibold uppercase tracking-widest text-[#10B981]">
             Core Capabilities
           </span>
-          <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#092A2A]">
+          <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#09090B]">
             Eleven integrated modules. Zero fragmented tools.
           </h2>
-          <p className="text-base text-[#294B56] leading-relaxed">
+          <p className="text-base text-[#52525B] leading-relaxed">
             Every department operates on the same source of truth, tailored to
             how modern schools actually run day to day.
           </p>
@@ -158,18 +158,18 @@ export const FeaturesSection: React.FC = () => {
                 }}
                 className={`${feature.spanClass} rounded-2xl p-6 border transition-all duration-200 hover:-translate-y-0.5 flex flex-col justify-between gap-5 ${
                   isTeal
-                    ? 'bg-[#092A2A] text-white border-[#092A2A] shadow-lg'
+                    ? 'bg-[#09090B] text-[#F8FAFC] border-[#09090B] shadow-lg'
                     : isSlate
-                    ? 'bg-[#294B56] text-white border-[#294B56] shadow-md'
-                    : 'bg-white text-[#092A2A] border-[#294B56]/15 hover:border-[#0876A9]/45 shadow-xs hover:shadow-md'
+                    ? 'bg-[#064E3B] text-[#F8FAFC] border-[#064E3B] shadow-md'
+                    : 'bg-white text-[#18181B] border-[#E2E8F0] hover:border-[#10B981]/60 shadow-xs hover:shadow-md'
                 }`}
               >
                 <div className="flex items-start justify-between gap-3">
                   <div
                     className={`w-10 h-10 rounded-xl flex items-center justify-center ${
                       isTeal || isSlate
-                        ? 'bg-white/12 text-[#38BDF8]'
-                        : 'bg-[#0876A9]/10 text-[#0876A9]'
+                        ? 'bg-[#F8FAFC]/15 text-[#D9FF43]'
+                        : 'bg-[#E2E8F0]/60 text-[#09090B]'
                     }`}
                   >
                     {feature.icon}
@@ -178,8 +178,8 @@ export const FeaturesSection: React.FC = () => {
                     <span
                       className={`text-[11px] font-semibold px-2.5 py-1 rounded-md ${
                         isTeal
-                          ? 'bg-[#0876A9] text-white'
-                          : 'bg-[#F1F4F4] text-[#294B56]'
+                          ? 'bg-[#10B981] text-[#F8FAFC]'
+                          : 'bg-[#F8FAFC] text-[#09090B] border border-[#E2E8F0]'
                       }`}
                     >
                       {feature.previewTag}
@@ -193,7 +193,7 @@ export const FeaturesSection: React.FC = () => {
                   </h3>
                   <p
                     className={`text-[14px] leading-relaxed ${
-                      isTeal || isSlate ? 'text-white/80' : 'text-[#294B56]'
+                      isTeal || isSlate ? 'text-[#F8FAFC]/85' : 'text-[#52525B]'
                     }`}
                   >
                     {feature.description}

@@ -227,11 +227,11 @@ export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
           <div className="flex items-center gap-1.5 shrink-0" aria-hidden="true">
             <span className="w-2.5 h-2.5 rounded-sm bg-[#A90000]/80 inline-block" />
             <span className="w-2.5 h-2.5 rounded-sm bg-slate-400/80 inline-block" />
-            <span className="w-2.5 h-2.5 rounded-sm bg-[#0F766E]/85 inline-block" />
+            <span className="w-2.5 h-2.5 rounded-sm bg-[#10B981]/85 inline-block" />
           </div>
           <div className="h-3.5 w-px bg-slate-300 mx-1 shrink-0" />
           <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-800 truncate">
-            <Building2 className="w-3.5 h-3.5 text-[#092A2A] shrink-0" />
+            <Building2 className="w-3.5 h-3.5 text-[#09090B] shrink-0" />
             <span className="sm:hidden truncate">LDOI School ERP</span>
             <span className="hidden sm:inline truncate">
               LDOI School ERP: Oakridge Academy
@@ -241,7 +241,7 @@ export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
 
         <div className="flex items-center gap-2 shrink-0">
           {toastMessage && (
-            <span className="text-[11px] font-medium text-[#092A2A] bg-[#CCFBF1] border border-[#0F766E]/25 px-2 py-0.5 rounded-md">
+            <span className="text-[11px] font-medium text-[#09090B] bg-[#E2E8F0] border border-[#10B981]/25 px-2 py-0.5 rounded-md">
               {toastMessage}
             </span>
           )}
@@ -268,8 +268,8 @@ export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
                   onClick={() => onSelectModule(item.id)}
                   className={`w-full flex items-center justify-between gap-1.5 px-2 sm:px-2.5 py-2 rounded-lg text-[11px] sm:text-[12px] font-medium transition-colors cursor-pointer ${
                     active
-                      ? 'bg-[#092A2A] text-white shadow-xs'
-                      : 'text-slate-700 hover:bg-slate-200/70 hover:text-[#092A2A]'
+                      ? 'bg-[#09090B] text-white shadow-xs'
+                      : 'text-slate-700 hover:bg-slate-200/70 hover:text-[#09090B]'
                   }`}
                 >
                   <span className="flex items-center gap-2 min-w-0">
@@ -280,7 +280,7 @@ export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
                     <span
                       className={`hidden sm:inline-block text-[10px] font-semibold px-1.5 py-0.5 rounded-sm tabular-nums ${
                         active
-                          ? 'bg-white/15 text-[#2DD4BF]'
+                          ? 'bg-white/15 text-[#10B981]'
                           : 'bg-slate-200 text-slate-600'
                       }`}
                     >
@@ -296,7 +296,7 @@ export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
           <div className="bg-white/90 border border-slate-200 rounded-lg p-2 sm:p-2.5 space-y-1">
             <div className="flex items-center justify-between text-[11px] font-semibold text-slate-700">
               <span className="truncate">Campus Sync</span>
-              <Radio className="w-3.5 h-3.5 text-[#0F766E] shrink-0" />
+              <Radio className="w-3.5 h-3.5 text-[#10B981] shrink-0" />
             </div>
             <p className="text-[10px] text-slate-500 leading-snug">
               {hardwareNodes.filter((n) => n.online).length}/{hardwareNodes.length}{' '}
@@ -312,7 +312,7 @@ export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
               {/* Top Greeting & Quick Action */}
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h2 className="text-[15px] font-bold text-[#092A2A] tracking-tight">
+                  <h2 className="text-[15px] font-bold text-[#09090B] tracking-tight">
                     Principal&apos;s Command Desk
                   </h2>
                   <p className="text-[11px] text-slate-500">
@@ -324,7 +324,7 @@ export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
                   <button
                     type="button"
                     onClick={() => onSelectModule('attendance')}
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-[#092A2A] hover:bg-[#0F766E] text-white transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-[#09090B] hover:bg-[#10B981] text-white transition-colors cursor-pointer"
                   >
                     <span>Take Roll</span>
                     <ChevronRight className="w-3.5 h-3.5" />
@@ -332,7 +332,7 @@ export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
                   <button
                     type="button"
                     onClick={() => onSelectModule('fees')}
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-[#092A2A] transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-[#09090B] transition-colors cursor-pointer"
                   >
                     <span>Fee Ledger</span>
                   </button>
@@ -342,10 +342,10 @@ export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
               {/* 4 Phase Cards Echoing the Hero Page (Deep Teal Glass/Surface + Teal Green Pop) */}
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2.5">
                 {/* Card 1: Cumulative Grade */}
-                <div className="rounded-xl p-3 bg-[#092A2A] text-white border border-white/10 flex flex-col justify-between gap-2 shadow-sm">
+                <div className="rounded-xl p-3 bg-[#09090B] text-white border border-white/10 flex flex-col justify-between gap-2 shadow-sm">
                   <div className="flex items-center justify-between">
                     <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-white/80">
-                      <Award className="w-3.5 h-3.5 text-[#2DD4BF]" />
+                      <Award className="w-3.5 h-3.5 text-[#10B981]" />
                       Cumulative Grade
                     </span>
                     <span className="text-[9px] uppercase tracking-wider text-white/50">
@@ -354,7 +354,7 @@ export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
                   </div>
                   <div className="flex items-baseline gap-2">
                     <span className="text-xl font-bold tabular-nums">8.84</span>
-                    <span className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-[#2DD4BF]">
+                    <span className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-[#10B981]">
                       <TrendingUp className="w-3 h-3" />
                       +0.42
                     </span>
@@ -363,7 +363,7 @@ export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
                     <path
                       d="M0 24 C28 22, 48 16, 75 18 C104 20, 125 10, 150 8 C164 7, 172 5, 180 3"
                       fill="none"
-                      stroke="#2DD4BF"
+                      stroke="#10B981"
                       strokeWidth="2"
                       strokeLinecap="round"
                     />
@@ -375,14 +375,14 @@ export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
                 <button
                   type="button"
                   onClick={() => onSelectModule('attendance')}
-                  className="rounded-xl p-3 bg-[#092A2A] text-white border border-white/10 hover:border-[#2DD4BF]/40 flex flex-col justify-between gap-2 shadow-sm text-left transition-colors cursor-pointer"
+                  className="rounded-xl p-3 bg-[#09090B] text-white border border-white/10 hover:border-[#10B981]/40 flex flex-col justify-between gap-2 shadow-sm text-left transition-colors cursor-pointer"
                 >
                   <div className="flex items-center justify-between w-full">
                     <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-white/80">
-                      <UserCheck className="w-3.5 h-3.5 text-[#2DD4BF]" />
+                      <UserCheck className="w-3.5 h-3.5 text-[#10B981]" />
                       Today&apos;s Attendance
                     </span>
-                    <span className="text-[9px] text-[#2DD4BF] font-semibold">
+                    <span className="text-[9px] text-[#10B981] font-semibold">
                       {attendanceCounts.present}/{attendanceCounts.total}
                     </span>
                   </div>
@@ -403,7 +403,7 @@ export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
                           height: `${height}%`,
                           background:
                             i === ERP_ATTENDANCE_BARS.length - 1
-                              ? '#2DD4BF'
+                              ? '#10B981'
                               : i % 3 === 0
                               ? 'rgba(45, 212, 191, 0.5)'
                               : 'rgba(255, 255, 255, 0.35)',
@@ -417,11 +417,11 @@ export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
                 <button
                   type="button"
                   onClick={() => onSelectModule('fees')}
-                  className="rounded-xl p-3 bg-[#092A2A] text-white border border-white/10 hover:border-[#2DD4BF]/40 flex flex-col justify-between gap-2 shadow-sm text-left transition-colors cursor-pointer"
+                  className="rounded-xl p-3 bg-[#09090B] text-white border border-white/10 hover:border-[#10B981]/40 flex flex-col justify-between gap-2 shadow-sm text-left transition-colors cursor-pointer"
                 >
                   <div className="flex items-center justify-between w-full">
                     <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-white/80">
-                      <CreditCard className="w-3.5 h-3.5 text-[#2DD4BF]" />
+                      <CreditCard className="w-3.5 h-3.5 text-[#10B981]" />
                       Fee Collection
                     </span>
                     <span className="text-[9px] uppercase tracking-wider text-white/50">
@@ -432,14 +432,14 @@ export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
                     <span className="text-xl font-bold tabular-nums">
                       {feeSummary.collectionPct}%
                     </span>
-                    <span className="text-[10px] text-[#2DD4BF] font-semibold">
+                    <span className="text-[10px] text-[#10B981] font-semibold">
                       ₹{feeSummary.collected.toLocaleString('en-IN')}
                     </span>
                   </div>
                   <div className="space-y-1">
                     <div className="h-1.5 w-full rounded-sm bg-white/15 overflow-hidden">
                       <div
-                        className="h-full bg-[#2DD4BF] rounded-sm transition-all duration-300"
+                        className="h-full bg-[#10B981] rounded-sm transition-all duration-300"
                         style={{ width: `${feeSummary.collectionPct}%` }}
                       />
                     </div>
@@ -453,14 +453,14 @@ export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
                 <button
                   type="button"
                   onClick={() => onSelectModule('timetable')}
-                  className="rounded-xl p-3 bg-[#092A2A] text-white border border-white/10 hover:border-[#2DD4BF]/40 flex flex-col justify-between gap-2 shadow-sm text-left transition-colors cursor-pointer"
+                  className="rounded-xl p-3 bg-[#09090B] text-white border border-white/10 hover:border-[#10B981]/40 flex flex-col justify-between gap-2 shadow-sm text-left transition-colors cursor-pointer"
                 >
                   <div className="flex items-center justify-between w-full">
                     <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-white/80">
-                      <Clock className="w-3.5 h-3.5 text-[#2DD4BF]" />
+                      <Clock className="w-3.5 h-3.5 text-[#10B981]" />
                       Active Classes
                     </span>
-                    <span className="text-[9px] uppercase tracking-wider text-[#2DD4BF]">
+                    <span className="text-[9px] uppercase tracking-wider text-[#10B981]">
                       Live
                     </span>
                   </div>
@@ -474,7 +474,7 @@ export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
                         key={time}
                         className={`py-0.5 rounded-sm text-center text-[9px] font-medium tabular-nums border ${
                           idx === 1
-                            ? 'bg-[#14B8A6]/25 border-[#2DD4BF]/40 text-[#2DD4BF]'
+                            ? 'bg-[#10B981]/25 border-[#10B981]/40 text-[#10B981]'
                             : 'bg-white/10 border-white/10 text-white/75'
                         }`}
                       >
@@ -492,14 +492,14 @@ export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
                     <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600">
                       Live Campus Feed
                     </span>
-                    <span className="text-[10px] text-[#0F766E] font-medium">
+                    <span className="text-[10px] text-[#10B981] font-medium">
                       Synced with RFID &amp; Faculty
                     </span>
                   </div>
                   <div className="divide-y divide-slate-200/70 bg-white rounded-lg border border-slate-200">
                     <div className="px-3 py-2 flex items-center justify-between gap-2 text-[11px]">
                       <div className="flex items-center gap-2">
-                        <Bell className="w-3.5 h-3.5 text-[#0876A9]" />
+                        <Bell className="w-3.5 h-3.5 text-[#10B981]" />
                         <span className="font-medium text-slate-800">
                           Main Gate RFID Turnstile synced morning arrivals
                         </span>
@@ -510,7 +510,7 @@ export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
                     </div>
                     <div className="px-3 py-2 flex items-center justify-between gap-2 text-[11px]">
                       <div className="flex items-center gap-2">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-[#0F766E]" />
+                        <CheckCircle2 className="w-3.5 h-3.5 text-[#10B981]" />
                         <span className="font-medium text-slate-800">
                           Grade 10-A Chemistry Lab moved to Lab 01
                         </span>
@@ -531,7 +531,7 @@ export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
                       <button
                         type="button"
                         onClick={() => onSelectModule('fees')}
-                        className="text-[10px] font-semibold text-[#0876A9] hover:underline cursor-pointer shrink-0"
+                        className="text-[10px] font-semibold text-[#10B981] hover:underline cursor-pointer shrink-0"
                       >
                         Review
                       </button>
@@ -544,7 +544,7 @@ export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
                     Next Bell Period
                   </span>
                   <div className="p-2.5 rounded-lg bg-white border border-slate-200 space-y-1">
-                    <div className="text-[12px] font-bold text-[#092A2A]">
+                    <div className="text-[12px] font-bold text-[#09090B]">
                       Period 2 · 09:05 - 09:50
                     </div>
                     <div className="text-[11px] text-slate-600">
@@ -554,7 +554,7 @@ export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
                   <button
                     type="button"
                     onClick={() => onSelectModule('timetable')}
-                    className="w-full py-1.5 rounded-lg text-[11px] font-semibold bg-white border border-slate-200 hover:border-[#0F766E] text-[#092A2A] transition-colors cursor-pointer"
+                    className="w-full py-1.5 rounded-lg text-[11px] font-semibold bg-white border border-slate-200 hover:border-[#10B981] text-[#09090B] transition-colors cursor-pointer"
                   >
                     View Full Timetable
                   </button>
@@ -567,7 +567,7 @@ export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
             <div className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h2 className="text-[15px] font-bold text-[#092A2A]">
+                  <h2 className="text-[15px] font-bold text-[#09090B]">
                     Daily Attendance Register
                   </h2>
                   <p className="text-[11px] text-slate-500">
@@ -580,7 +580,7 @@ export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
                   <button
                     type="button"
                     onClick={handleMarkAllPresent}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold bg-[#0F766E] hover:bg-[#0D625B] text-white transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold bg-[#10B981] hover:bg-[#059669] text-white transition-colors cursor-pointer"
                   >
                     <CheckCheck className="w-3.5 h-3.5" />
                     <span>Mark All Present</span>
@@ -592,7 +592,7 @@ export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
                       onClick={() => setSelectedGrade(grade)}
                       className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors cursor-pointer ${
                         selectedGrade === grade
-                          ? 'bg-[#092A2A] text-white'
+                          ? 'bg-[#09090B] text-white'
                           : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                       }`}
                     >
@@ -610,7 +610,7 @@ export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search by student, roll number, or guardian..."
-                  className="w-full pl-8 pr-3 py-1.5 text-[12px] bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:border-[#0876A9]"
+                  className="w-full pl-8 pr-3 py-1.5 text-[12px] bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:border-[#10B981]"
                 />
               </div>
 
@@ -644,7 +644,7 @@ export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
                         }
                         className={`px-2 py-1 rounded-md text-[10px] font-medium transition-colors cursor-pointer ${
                           student.status === 'present'
-                            ? 'bg-[#092A2A] text-white'
+                            ? 'bg-[#09090B] text-white'
                             : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                         }`}
                       >
@@ -657,7 +657,7 @@ export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
                         }
                         className={`px-2 py-1 rounded-md text-[10px] font-medium transition-colors cursor-pointer ${
                           student.status === 'late'
-                            ? 'bg-[#0876A9] text-white'
+                            ? 'bg-[#10B981] text-white'
                             : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                         }`}
                       >
@@ -687,7 +687,7 @@ export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
             <div className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h2 className="text-[15px] font-bold text-[#092A2A]">
+                  <h2 className="text-[15px] font-bold text-[#09090B]">
                     Fee &amp; Billing Ledger
                   </h2>
                   <p className="text-[11px] text-slate-500">
@@ -706,7 +706,7 @@ export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
                         onClick={() => setFeeFilter(status)}
                         className={`px-2.5 py-1 rounded-md text-[11px] font-medium capitalize transition-colors cursor-pointer ${
                           feeFilter === status
-                            ? 'bg-[#092A2A] text-white'
+                            ? 'bg-[#09090B] text-white'
                             : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                         }`}
                       >
@@ -724,7 +724,7 @@ export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
                   value={feeSearch}
                   onChange={(e) => setFeeSearch(e.target.value)}
                   placeholder="Search invoice ID or student name..."
-                  className="w-full pl-8 pr-3 py-1.5 text-[12px] bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:border-[#0876A9]"
+                  className="w-full pl-8 pr-3 py-1.5 text-[12px] bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:border-[#10B981]"
                 />
               </div>
 
@@ -754,8 +754,8 @@ export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
                       </span>
 
                       {inv.status === 'paid' ? (
-                        <span className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-medium bg-[#CCFBF1] text-[#092A2A]">
-                          <CheckCircle2 className="w-3 h-3 text-[#0F766E]" />
+                        <span className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-medium bg-[#E2E8F0] text-[#09090B]">
+                          <CheckCircle2 className="w-3 h-3 text-[#10B981]" />
                           Paid
                         </span>
                       ) : (
@@ -764,7 +764,7 @@ export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
                             className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-medium ${
                               inv.status === 'overdue'
                                 ? 'bg-[#FEE2E2] text-[#A90000]'
-                                : 'bg-[#E8F2FA] text-[#0876A9]'
+                                : 'bg-[#E2E8F0] text-[#10B981]'
                             }`}
                           >
                             {inv.status === 'overdue' ? (
@@ -777,7 +777,7 @@ export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
                           <button
                             type="button"
                             onClick={() => handleRecordPayment(inv.id)}
-                            className="px-2.5 py-1 rounded-md text-[10px] font-semibold bg-[#092A2A] hover:bg-[#0F766E] text-white transition-colors cursor-pointer"
+                            className="px-2.5 py-1 rounded-md text-[10px] font-semibold bg-[#09090B] hover:bg-[#10B981] text-white transition-colors cursor-pointer"
                           >
                             Record Payment
                           </button>
@@ -794,7 +794,7 @@ export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
             <div className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h2 className="text-[15px] font-bold text-[#092A2A]">
+                  <h2 className="text-[15px] font-bold text-[#09090B]">
                     Academic Timetable
                   </h2>
                   <p className="text-[11px] text-slate-500">
@@ -812,7 +812,7 @@ export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
                           onClick={() => setTimetableDay(day)}
                           className={`px-2 py-1 rounded-sm text-[10px] font-semibold transition-colors cursor-pointer ${
                             timetableDay === day
-                              ? 'bg-white text-[#092A2A] shadow-2xs'
+                              ? 'bg-white text-[#09090B] shadow-2xs'
                               : 'text-slate-500 hover:text-slate-800'
                           }`}
                         >
@@ -830,7 +830,7 @@ export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
                         onClick={() => setTimetableGrade(grade)}
                         className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors cursor-pointer ${
                           timetableGrade === grade
-                            ? 'bg-[#092A2A] text-white'
+                            ? 'bg-[#09090B] text-white'
                             : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                         }`}
                       >
@@ -846,15 +846,15 @@ export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
                   <div
                     key={slot.period}
                     className={`px-3 py-2.5 flex items-center justify-between gap-3 ${
-                      idx === 1 ? 'bg-[#CCFBF1]/35' : 'hover:bg-slate-50/80'
+                      idx === 1 ? 'bg-[#E2E8F0]/35' : 'hover:bg-slate-50/80'
                     }`}
                   >
                     <div className="flex items-center gap-2.5">
                       <div
                         className={`w-7 h-7 rounded-md flex items-center justify-center shrink-0 ${
                           idx === 1
-                            ? 'bg-[#092A2A] text-[#2DD4BF]'
-                            : 'bg-[#E8F2FA] text-[#0876A9]'
+                            ? 'bg-[#09090B] text-[#10B981]'
+                            : 'bg-[#E2E8F0] text-[#10B981]'
                         }`}
                       >
                         <BookOpen className="w-3.5 h-3.5" />
@@ -865,7 +865,7 @@ export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
                             {slot.subject}
                           </span>
                           {idx === 1 && (
-                            <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-sm bg-[#0F766E] text-white">
+                            <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-sm bg-[#10B981] text-white">
                               In Session
                             </span>
                           )}
@@ -893,7 +893,7 @@ export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
           {activeModule === 'hardware' && (
             <div className="space-y-3">
               <div>
-                <h2 className="text-[15px] font-bold text-[#092A2A]">
+                <h2 className="text-[15px] font-bold text-[#09090B]">
                   Campus Hardware Integrations
                 </h2>
                 <p className="text-[11px] text-slate-500">
@@ -920,12 +920,12 @@ export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
                       <span
                         className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-medium ${
                           node.online
-                            ? 'bg-[#CCFBF1] text-[#092A2A]'
+                            ? 'bg-[#E2E8F0] text-[#09090B]'
                             : 'bg-[#FEE2E2] text-[#A90000]'
                         }`}
                       >
                         {node.online ? (
-                          <Wifi className="w-3 h-3 text-[#0F766E]" />
+                          <Wifi className="w-3 h-3 text-[#10B981]" />
                         ) : (
                           <WifiOff className="w-3 h-3" />
                         )}
@@ -940,7 +940,7 @@ export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
                       <button
                         type="button"
                         onClick={() => handleToggleHardware(node.id)}
-                        className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-medium bg-white border border-slate-300 hover:border-[#0876A9] text-[#0876A9] transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-medium bg-white border border-slate-300 hover:border-[#10B981] text-[#10B981] transition-colors cursor-pointer"
                       >
                         <RefreshCw className="w-3 h-3" />
                         <span>{node.online ? 'Pause Node' : 'Reconnect'}</span>
