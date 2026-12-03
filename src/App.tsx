@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { TopNav } from './components/TopNav';
 import { HeroSection } from './components/HeroSection';
+import { LaptopShowcaseSection } from './components/LaptopShowcaseSection';
 import { IntroductionSection } from './components/IntroductionSection';
 import { FeaturesSection } from './components/FeaturesSection';
 import { PortalsSection } from './components/PortalsSection';
@@ -19,6 +20,7 @@ export function App() {
 
       <main className="flex-1">
         <HeroSection onWatchInteractiveDemo={() => setDemoModalOpen(true)} />
+        <LaptopShowcaseSection />
         <IntroductionSection
           onOpenInteractiveDemo={() => setDemoModalOpen(true)}
         />

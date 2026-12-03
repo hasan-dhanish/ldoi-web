@@ -36,16 +36,21 @@
   font-family: "Instrument Serif", Georgia, Cambria, "Times New Roman", serif;
 }
 
+.font-hero-display {
+  font-family: "Plus Jakarta Sans", "Manrope", -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-/* Floating Glass Navigation */
+/* Floating Glass Navigation - consistent dark-teal glass across all scroll positions */
 .glass-nav-top {
-  background: rgba(9, 42, 42, 0.28);
-  -webkit-backdrop-filter: blur(18px) saturate(1.35);
-  backdrop-filter: blur(18px) saturate(1.35);
-  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(9, 42, 42, 0.72);
+  -webkit-backdrop-filter: blur(20px) saturate(1.4);
+  backdrop-filter: blur(20px) saturate(1.4);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 12px 32px -12px rgba(9, 42, 42, 0.35);
 }
 
 .glass-nav-scrolled {

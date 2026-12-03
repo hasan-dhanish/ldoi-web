@@ -111,7 +111,7 @@ const FEATURES: FeatureItem[] = [
     description:
       'Clear executive summaries across attendance trends, fee collection status, and academic performance for school leadership.',
     icon: <LineChart className="w-5 h-5" />,
-    spanClass: 'lg:col-span-2',
+    spanClass: 'md:col-span-2 lg:col-span-4',
     tone: 'teal',
     previewTag: 'Leadership Insights',
   },

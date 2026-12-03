@@ -155,9 +155,12 @@ export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
             <span className="w-2.5 h-2.5 rounded-sm bg-[#0F4C5C]/80 inline-block" />
           </div>
           <div className="h-3.5 w-px bg-slate-300 mx-1" />
-          <div className="flex items-center gap-1.5 text-[11px] font-medium text-slate-700">
-            <Building2 className="w-3.5 h-3.5 text-[#0F4C5C]" />
-            <span>LDOI School ERP: Interactive Sample</span>
+          <div className="flex items-center gap-1.5 text-[11px] font-medium text-slate-700 truncate">
+            <Building2 className="w-3.5 h-3.5 text-[#0F4C5C] shrink-0" />
+            <span className="sm:hidden truncate">LDOI School ERP</span>
+            <span className="hidden sm:inline truncate">
+              LDOI School ERP: Interactive Sample
+            </span>
           </div>
         </div>
 
@@ -176,7 +179,7 @@ export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
       {/* Main App Workspace */}
       <div className="flex-1 flex min-h-0">
         {/* Sidebar */}
-        <aside className="w-36 sm:w-44 bg-[#EEF2F6] border-r border-slate-200/90 p-2.5 flex flex-col justify-between shrink-0">
+        <aside className="w-28 sm:w-44 bg-[#EEF2F6] border-r border-slate-200/90 p-2 sm:p-2.5 flex flex-col justify-between shrink-0">
           <div className="space-y-1">
             <div className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
               Modules
