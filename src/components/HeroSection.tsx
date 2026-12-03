@@ -293,7 +293,7 @@ export const HeroSection: React.FC<HeroSectionProps> = () => {
           className="absolute inset-0"
           style={{
             background:
-              'linear-gradient(180deg, rgba(9, 9, 11, 0.28) 0%, rgba(9, 9, 11, 0.10) 45%, rgba(9, 9, 11, 0.52) 100%)',
+              'radial-gradient(ellipse 58% 40% at 50% 44%, rgba(9, 9, 11, 0.22) 0%, transparent 100%), linear-gradient(180deg, rgba(9, 9, 11, 0.14) 0%, rgba(9, 9, 11, 0.04) 45%, rgba(9, 9, 11, 0.30) 100%)',
           }}
         />
       </div>
@@ -434,6 +434,31 @@ export const HeroSection: React.FC<HeroSectionProps> = () => {
               </motion.span>
             </span>
           </h1>
+
+          {/* Compact CTA for mobile/tablet where 3D side cards are hidden */}
+          <motion.div
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+            animate={
+              isSceneReady
+                ? { opacity: 1, y: 0 }
+                : { opacity: 0, y: 12 }
+            }
+            transition={{ duration: 0.6, delay: 0.65, ease: [0.16, 1, 0.3, 1] }}
+            className="mt-7 flex lg:hidden items-center justify-center gap-3 pointer-events-auto"
+          >
+            <a
+              href="#erp-preview"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#064E3B] hover:bg-[#053E2F] text-[#F8FAFC] text-sm font-semibold border border-[#10B981]/35 shadow-lg transition-colors"
+            >
+              <span>Explore Live Desk</span>
+            </a>
+            <a
+              href="#final-cta"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl hero-glass-panel text-[#F8FAFC] text-sm font-semibold transition-colors"
+            >
+              <span>Book a Demo</span>
+            </a>
+          </motion.div>
         </motion.div>
 
         {/* Right Column: 2 Identically Sized 3D Cards */}

@@ -137,9 +137,9 @@ export const LaptopShowcaseSection: React.FC = () => {
         <ContainerScroll
         titleComponent={
           <div className="pb-4 md:pb-6">
-            <h2 className="font-hero-display text-3xl sm:text-4xl lg:text-[46px] font-bold tracking-tight leading-[1.15] text-[#F8FAFC] flex flex-col sm:flex-row items-center sm:items-baseline justify-center gap-x-2.5 gap-y-1">
+            <h2 className="font-hero-display text-[26px] sm:text-4xl lg:text-[46px] font-bold tracking-tight leading-[1.15] text-[#F8FAFC] flex flex-col sm:flex-row items-center sm:items-baseline justify-center gap-x-2.5 gap-y-1">
               <span className="shrink-0 whitespace-nowrap">One desk for</span>
-              <span className="inline-grid overflow-hidden align-bottom pb-1 -mb-1 text-center sm:text-left">
+              <span className="inline-grid overflow-hidden align-bottom py-1 -my-1 max-w-full text-center sm:text-left">
                 {/* Invisible longest-phrase sizer locks horizontal position */}
                 <span
                   aria-hidden="true"
@@ -155,9 +155,9 @@ export const LaptopShowcaseSection: React.FC = () => {
                   <AnimatePresence mode="wait">
                     <motion.span
                       key={LOOPING_MODULES[phraseIndex]}
-                      initial={{ y: '100%', opacity: 0 }}
+                      initial={{ y: '80%', opacity: 0 }}
                       animate={{ y: '0%', opacity: 1 }}
-                      exit={{ y: '-100%', opacity: 0 }}
+                      exit={{ y: '-80%', opacity: 0 }}
                       transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
                       className="col-start-1 row-start-1 inline-block whitespace-nowrap font-serif-editorial italic font-normal text-[#D9FF43] text-[1.12em]"
                     >

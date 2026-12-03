@@ -32,7 +32,11 @@ export const FinalCtaSection: React.FC = () => {
   return (
     <section
       id="final-cta"
-      className="py-20 sm:py-28 px-4 sm:px-8 bg-[#F8FAFC] scroll-mt-20"
+      className="pt-16 sm:pt-24 pb-12 sm:pb-16 px-4 sm:px-8 scroll-mt-20"
+      style={{
+        background:
+          'linear-gradient(180deg, #F8FAFC 0%, #F8FAFC 42%, #09090B 42%, #09090B 100%)',
+      }}
     >
       <motion.div
         id="contact"
@@ -40,7 +44,7 @@ export const FinalCtaSection: React.FC = () => {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.2 }}
         transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-        className="max-w-5xl mx-auto rounded-3xl bg-[#09090B] text-[#F8FAFC] border border-white/10 shadow-2xl overflow-hidden p-8 sm:p-14 md:p-16"
+        className="max-w-5xl mx-auto rounded-3xl bg-[#09090B] text-[#F8FAFC] border border-white/15 shadow-2xl overflow-hidden p-8 sm:p-14 md:p-16"
         style={{
           backgroundImage:
             'radial-gradient(ellipse 85% 55% at 50% 0%, rgba(6, 78, 59, 0.55) 0%, rgba(9, 9, 11, 0) 70%)',
@@ -105,7 +109,7 @@ export const FinalCtaSection: React.FC = () => {
                 onChange={(e) => setContactName(e.target.value)}
                 placeholder="your name"
                 aria-label="Your name"
-                className="inline-block w-40 sm:w-52 bg-transparent border-b border-white/25 focus:border-[#D9FF43] focus:outline-none px-1 pb-0.5 font-serif-editorial italic font-normal text-[#D9FF43] placeholder:text-[#D9FF43]/45 transition-colors"
+                className="inline-block w-40 sm:w-52 bg-transparent border-b border-white/25 focus:border-[#D9FF43] focus:outline-none px-1 pb-0.5 font-serif-editorial italic font-normal text-[#D9FF43] placeholder:text-[#D9FF43]/65 transition-colors"
               />
               <span>,</span>
               <br className="hidden sm:inline" />
@@ -119,7 +123,7 @@ export const FinalCtaSection: React.FC = () => {
                 onChange={(e) => setSchoolName(e.target.value)}
                 placeholder="your school"
                 aria-label="Your school"
-                className="inline-block w-44 sm:w-56 bg-transparent border-b border-white/25 focus:border-[#D9FF43] focus:outline-none px-1 pb-0.5 font-serif-editorial italic font-normal text-[#D9FF43] placeholder:text-[#D9FF43]/45 transition-colors"
+                className="inline-block w-44 sm:w-56 bg-transparent border-b border-white/25 focus:border-[#D9FF43] focus:outline-none px-1 pb-0.5 font-serif-editorial italic font-normal text-[#D9FF43] placeholder:text-[#D9FF43]/65 transition-colors"
               />
               <span>. I&apos;m looking</span>
               <br className="hidden sm:inline" />

@@ -106,7 +106,7 @@ export const Card = ({
         boxShadow:
           '0 2px 6px rgba(4, 18, 18, 0.25), 0 8px 18px rgba(4, 18, 18, 0.20), 0 20px 36px rgba(4, 18, 18, 0.16), 0 40px 64px rgba(4, 18, 18, 0.12), 0 64px 96px rgba(4, 18, 18, 0.08), 0 0 0 1px rgba(255, 255, 255, 0.08) inset',
       }}
-      className="relative max-w-[960px] mx-auto h-[27rem] sm:h-[31rem] md:h-[calc(100svh-12.5rem)] md:min-h-[28rem] md:max-h-[38rem] w-full border-[3px] border-[#3B4958] p-3 md:p-4 bg-[#0B0F17] rounded-[32px]"
+      className="relative max-w-[960px] mx-auto min-h-[27rem] sm:h-[31rem] md:h-[calc(100svh-12.5rem)] md:min-h-[28rem] md:max-h-[38rem] w-full border-[3px] border-[#3B4958] p-3 md:p-4 bg-[#0B0F17] rounded-[32px]"
     >
       {/* Subtle landscape tablet camera dot */}
       <div

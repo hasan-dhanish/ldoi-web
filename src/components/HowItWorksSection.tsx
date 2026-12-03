@@ -63,7 +63,7 @@ export const HowItWorksSection: React.FC = () => {
 
               <div className="space-y-2.5">
                 <h3 className="text-xl font-bold text-[#09090B]">
-                  {step.number} — {step.title}
+                  {step.title}
                 </h3>
                 <p className="text-[15px] text-[#52525B] leading-relaxed">
                   {step.description}

@@ -251,11 +251,11 @@ export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
       </div>
 
       {/* Main App Workspace */}
-      <div className="flex-1 flex min-h-0">
-        {/* Sidebar */}
-        <aside className="w-28 sm:w-48 bg-[#F1F5F9]/85 border-r border-slate-200/80 p-2 sm:p-3 flex flex-col justify-between shrink-0">
-          <div className="space-y-1">
-            <div className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+      <div className="flex-1 flex flex-col sm:flex-row min-h-0">
+        {/* Sidebar (horizontal tab bar on mobile, vertical sidebar on sm+) */}
+        <aside className="w-full sm:w-48 bg-[#F1F5F9]/85 border-b sm:border-b-0 sm:border-r border-slate-200/80 p-2 sm:p-3 flex flex-row sm:flex-col justify-between shrink-0 overflow-x-auto sm:overflow-visible erp-scroll">
+          <div className="flex flex-row sm:flex-col gap-1 sm:gap-0 sm:space-y-1 shrink-0">
+            <div className="hidden sm:block px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
               Workspace
             </div>
             {sidebarItems.map((item) => {
@@ -265,17 +265,17 @@ export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
                   key={item.id}
                   type="button"
                   onClick={() => onSelectModule(item.id)}
-                  className={`w-full flex items-center justify-between gap-1.5 px-2.5 py-2 rounded-lg text-[11px] sm:text-[12px] font-medium transition-all cursor-pointer ${
+                  className={`w-auto sm:w-full shrink-0 whitespace-nowrap flex items-center justify-between gap-1.5 px-2.5 py-1.5 sm:py-2 rounded-lg text-[11px] sm:text-[12px] font-medium transition-all cursor-pointer ${
                     active
                       ? 'bg-[#064E3B] text-white shadow-sm'
                       : 'text-slate-600 hover:bg-white hover:text-[#18181B]'
                   }`}
                 >
-                  <span className="flex items-center gap-2 min-w-0">
+                  <span className="flex items-center gap-1.5 sm:gap-2 min-w-0">
                     <span className={active ? 'text-[#D9FF43] shrink-0' : 'shrink-0'}>
                       {item.icon}
                     </span>
-                    <span className="truncate">{item.label}</span>
+                    <span>{item.label}</span>
                   </span>
                   {item.badge && (
                     <span
@@ -294,7 +294,7 @@ export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
           </div>
 
           {/* Bottom Sidebar Campus Node Status */}
-          <div className="bg-white border border-slate-200/90 rounded-xl p-2.5 space-y-1.5 shadow-2xs">
+          <div className="hidden sm:block bg-white border border-slate-200/90 rounded-xl p-2.5 space-y-1.5 shadow-2xs">
             <div className="flex items-center justify-between text-[11px] font-semibold text-[#18181B]">
               <span className="truncate">Campus Sync</span>
               <Radio className="w-3.5 h-3.5 text-[#10B981] shrink-0" />
@@ -314,10 +314,10 @@ export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
           </div>
         </aside>
 
-        {/* Active Module Content */}
-        <main className="flex-1 p-3.5 sm:p-5 overflow-y-auto erp-scroll bg-[#F8FAFC]">
+        {/* Active Module Content (non-scrollable so page scroll never traps inside tablet) */}
+        <main className="flex-1 p-3 sm:p-4 overflow-hidden bg-[#F8FAFC]">
           {activeModule === 'overview' && (
-            <div className="space-y-4">
+            <div className="space-y-3">
               {/* Top Greeting & Quick Action */}
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
@@ -392,20 +392,22 @@ export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
                   }}
                 >
                   <div className="flex items-center justify-between gap-2 w-full">
-                    <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-white/85 truncate">
+                    <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-white/85">
                       <UserCheck className="w-3.5 h-3.5 text-[#10B981] shrink-0" />
-                      <span className="truncate">Today&apos;s Attendance</span>
-                    </span>
-                    <span className="text-[9px] text-[#D9FF43] bg-white/10 px-1.5 py-0.5 rounded font-semibold shrink-0 tabular-nums">
-                      {attendanceCounts.present}/{attendanceCounts.total}
+                      <span>Today&apos;s Attendance</span>
                     </span>
                   </div>
-                  <div className="flex items-baseline gap-2">
-                    <span className="text-xl font-bold tabular-nums">
-                      {attendanceCounts.rate}%
-                    </span>
-                    <span className="text-[10px] text-white/65">
-                      {attendanceCounts.absent} absent
+                  <div className="flex items-baseline justify-between gap-2 w-full">
+                    <div className="flex items-baseline gap-2">
+                      <span className="text-xl font-bold tabular-nums">
+                        {attendanceCounts.rate}%
+                      </span>
+                      <span className="text-[10px] text-white/65">
+                        {attendanceCounts.absent} absent
+                      </span>
+                    </div>
+                    <span className="text-[9px] text-[#D9FF43] bg-white/10 px-1.5 py-0.5 rounded font-semibold shrink-0 tabular-nums">
+                      {attendanceCounts.present}/{attendanceCounts.total}
                     </span>
                   </div>
                   <div className="h-6 flex items-end justify-between gap-1" aria-hidden="true">
@@ -644,10 +646,10 @@ export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
 
               {/* Student List */}
               <div className="border border-slate-200 rounded-xl divide-y divide-slate-100 overflow-hidden">
-                {filteredStudents.map((student) => (
+                {filteredStudents.slice(0, 5).map((student) => (
                   <div
                     key={student.id}
-                    className="px-3 py-2 flex flex-wrap items-center justify-between gap-2 hover:bg-slate-50/80"
+                    className="px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 hover:bg-slate-50/80"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       <div className="w-7 h-7 rounded-md bg-slate-100 border border-slate-200 text-slate-600 flex items-center justify-center shrink-0">
@@ -760,10 +762,10 @@ export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
               </div>
 
               <div className="border border-slate-200 rounded-xl divide-y divide-slate-100 overflow-hidden">
-                {filteredInvoices.map((inv) => (
+                {filteredInvoices.slice(0, 5).map((inv) => (
                   <div
                     key={inv.id}
-                    className="px-3 py-2.5 flex flex-wrap items-center justify-between gap-2 hover:bg-slate-50/80"
+                    className="px-3 py-2 flex flex-wrap items-center justify-between gap-2 hover:bg-slate-50/80"
                   >
                     <div>
                       <div className="flex items-center gap-2">

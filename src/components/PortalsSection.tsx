@@ -95,7 +95,11 @@ export const PortalsSection: React.FC = () => {
   return (
     <section
       id="portals"
-      className="py-24 sm:py-32 px-4 sm:px-8 bg-[#F8FAFC] text-[#18181B]"
+      className="py-24 sm:py-32 px-4 sm:px-8 bg-[#09090B] text-[#F8FAFC] relative overflow-hidden"
+      style={{
+        backgroundImage:
+          'radial-gradient(ellipse 70% 50% at 50% 0%, rgba(6, 78, 59, 0.32) 0%, rgba(9, 9, 11, 0) 70%)',
+      }}
     >
       <div className="max-w-6xl mx-auto space-y-12">
         {/* Header */}
@@ -104,21 +108,21 @@ export const PortalsSection: React.FC = () => {
             <span className="text-[12px] font-semibold uppercase tracking-widest text-[#10B981]">
               Connected Experiences
             </span>
-            <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#18181B]">
+            <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#F8FAFC]">
               Four dedicated portals.{' '}
-              <span className="font-serif-editorial italic font-normal text-[#064E3B]">
+              <span className="font-serif-editorial italic font-normal text-[#D9FF43]">
                 One unified database.
               </span>
             </h2>
           </div>
-          <p className="max-w-md text-sm sm:text-base text-[#52525B] leading-relaxed">
+          <p className="max-w-md text-sm sm:text-base text-white/70 leading-relaxed">
             Every stakeholder gets a purpose-built workspace powered by the same
             live school records.
           </p>
         </div>
 
         {/* Interactive 4-Portal Expanding Showcase */}
-        <div className="flex flex-col lg:flex-row gap-3.5 lg:h-[370px]">
+        <div className="flex flex-col lg:flex-row gap-3.5 lg:min-h-[370px]">
           {PORTALS.map((portal) => {
             const isActive = activePortal === portal.id;
 
@@ -136,16 +140,16 @@ export const PortalsSection: React.FC = () => {
                     setActivePortal(portal.id);
                   }
                 }}
-                className={`group relative rounded-2xl border overflow-hidden transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] cursor-pointer flex flex-col justify-between p-6 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#10B981] ${
+                className={`group relative rounded-2xl border overflow-hidden transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] cursor-pointer flex flex-col justify-between p-6 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D9FF43] ${
                   isActive
-                    ? 'lg:flex-[2.2] bg-[#09090B] text-[#F8FAFC] border-[#09090B] shadow-2xl'
-                    : 'lg:flex-1 bg-white text-[#18181B] border-[#E2E8F0] hover:border-[#10B981]/50 shadow-xs'
+                    ? 'lg:flex-[2.4] bg-[#064E3B] text-[#F8FAFC] border-[#10B981]/45 shadow-2xl'
+                    : 'lg:flex-1 bg-white/[0.04] text-[#F8FAFC] border-white/12 hover:bg-white/[0.08] hover:border-[#10B981]/45'
                 }`}
                 style={
                   isActive
                     ? {
                         backgroundImage:
-                          'radial-gradient(ellipse 90% 60% at 85% 0%, rgba(6, 78, 59, 0.55) 0%, rgba(9, 9, 11, 0) 70%)',
+                          'radial-gradient(ellipse 90% 60% at 85% 0%, rgba(16, 185, 129, 0.28) 0%, rgba(6, 78, 59, 0) 70%)',
                       }
                     : undefined
                 }
@@ -155,15 +159,15 @@ export const PortalsSection: React.FC = () => {
                   <div
                     className={`w-10 h-10 rounded-xl flex items-center justify-center transition-colors ${
                       isActive
-                        ? 'bg-[#064E3B] text-[#D9FF43] border border-[#10B981]/35'
-                        : 'bg-[#F1F5F9] text-[#064E3B]'
+                        ? 'bg-[#09090B]/45 text-[#D9FF43] border border-[#D9FF43]/25'
+                        : 'bg-white/[0.07] text-[#10B981] border border-white/10'
                     }`}
                   >
                     {portal.icon}
                   </div>
                   <span
                     className={`font-serif-editorial italic text-2xl leading-none ${
-                      isActive ? 'text-[#D9FF43]' : 'text-slate-300'
+                      isActive ? 'text-[#D9FF43]' : 'text-white/25'
                     }`}
                   >
                     {portal.number}
@@ -174,31 +178,31 @@ export const PortalsSection: React.FC = () => {
                 {isActive ? (
                   <div className="space-y-4 mt-6">
                     <div className="space-y-1.5">
-                      <div className="text-[11px] font-semibold uppercase tracking-wider text-[#10B981]">
+                      <div className="text-[11px] font-semibold uppercase tracking-wider text-[#D9FF43]">
                         {portal.tagline}
                       </div>
                       <h3 className="text-2xl font-bold tracking-tight text-[#F8FAFC]">
                         {portal.name}
                       </h3>
-                      <p className="text-sm text-white/75 leading-relaxed max-w-md">
+                      <p className="text-sm text-white/80 leading-relaxed max-w-md">
                         {portal.description}
                       </p>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
+                    <div className="flex flex-wrap gap-2 pt-1">
                       {portal.highlights.map((item) => (
                         <div
                           key={item}
-                          className="flex items-center gap-1.5 text-[11px] font-medium text-white/90 bg-white/[0.06] border border-white/10 rounded-lg px-2.5 py-2"
+                          className="flex items-center gap-1.5 text-[11px] font-medium text-white/90 bg-[#09090B]/35 border border-white/12 rounded-lg px-2.5 py-1.5"
                         >
-                          <CheckCircle2 className="w-3.5 h-3.5 text-[#10B981] shrink-0" />
-                          <span className="truncate">{item}</span>
+                          <CheckCircle2 className="w-3.5 h-3.5 text-[#D9FF43] shrink-0" />
+                          <span>{item}</span>
                         </div>
                       ))}
                     </div>
 
-                    <div className="pt-2 border-t border-white/10 flex items-center justify-between text-xs">
-                      <span className="text-white/55">{portal.metricLabel}</span>
+                    <div className="pt-2 border-t border-white/15 flex items-center justify-between text-xs">
+                      <span className="text-white/65">{portal.metricLabel}</span>
                       <span className="font-semibold text-[#D9FF43]">
                         {portal.metricValue}
                       </span>
@@ -210,12 +214,12 @@ export const PortalsSection: React.FC = () => {
                       {portal.tagline}
                     </div>
                     <div className="flex items-center justify-between gap-2">
-                      <h3 className="text-lg font-bold tracking-tight text-[#18181B]">
+                      <h3 className="text-lg font-bold tracking-tight text-[#F8FAFC]">
                         {portal.name}
                       </h3>
-                      <ArrowUpRight className="w-4 h-4 text-slate-400 group-hover:text-[#064E3B] transition-colors shrink-0" />
+                      <ArrowUpRight className="w-4 h-4 text-white/45 group-hover:text-[#D9FF43] transition-colors shrink-0" />
                     </div>
-                    <p className="text-xs text-[#52525B] line-clamp-2 leading-relaxed">
+                    <p className="text-xs text-white/60 line-clamp-2 leading-relaxed">
                       {portal.description}
                     </p>
                   </div>
