@@ -22,12 +22,14 @@ export const TopNav: React.FC<TopNavProps> = ({ onOpenDemoModal }) => {
         {/* Top Left: Glassmorphic Typographic Wordmark */}
         <a
           href="#top"
-          className="pointer-events-auto glass-nav-top flex items-baseline gap-2 px-3.5 py-2 rounded-2xl text-[#F8FAFC] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D9FF43]"
+          className="pointer-events-auto glass-nav-top flex items-center gap-2.5 px-3.5 py-1.5 rounded-2xl text-[#F8FAFC] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D9FF43]"
         >
+          <img
+            src="images/ldoi-logo.jpg"
+            alt="LDOI Logo"
+            className="w-6 h-6 rounded-lg object-cover ring-1 ring-white/15 shrink-0"
+          />
           <span className="text-[19px] font-bold tracking-tight">LDOI</span>
-          <span className="text-[11px] font-medium tracking-wide uppercase text-white/75">
-            School ERP
-          </span>
         </a>
 
         {/* Top Center: Consistent Glassmorphic Round-Ended Menu Bar */}

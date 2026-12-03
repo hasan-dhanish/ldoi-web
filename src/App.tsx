@@ -29,13 +29,20 @@ export function App() {
 
       <footer className="py-10 px-4 sm:px-8 bg-[#09090B] border-t border-white/10 text-white/75 text-sm">
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex items-baseline gap-2">
-            <span className="text-base font-bold text-white tracking-tight">
-              LDOI
-            </span>
-            <span className="text-xs text-white/60">
-              School ERP &amp; Connected Campus Systems
-            </span>
+          <div className="flex items-center gap-2.5">
+            <img
+              src="images/ldoi-logo.jpg"
+              alt="LDOI Logo"
+              className="w-6 h-6 rounded-lg object-cover ring-1 ring-white/15 shrink-0"
+            />
+            <div className="flex items-baseline gap-2">
+              <span className="text-base font-bold text-white tracking-tight">
+                LDOI
+              </span>
+              <span className="text-xs text-white/60">
+                School ERP &amp; Connected Campus Systems
+              </span>
+            </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-5 text-xs">
