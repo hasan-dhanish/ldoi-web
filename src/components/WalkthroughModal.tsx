@@ -1,50 +1,40 @@
 import React, { useState } from 'react';
-import { X, Building2, CheckCircle2, Send } from 'lucide-react';
+import { X, CheckCircle2, ChevronDown, ArrowRight } from 'lucide-react';
 
 interface WalkthroughModalProps {
   isOpen: boolean;
   onClose: () => void;
 }
 
+const NEED_OPTIONS = [
+  'a full campus ERP',
+  'attendance & RFID sync',
+  'fee & billing automation',
+  'a live principal walkthrough',
+];
+
 export const WalkthroughModal: React.FC<WalkthroughModalProps> = ({
   isOpen,
   onClose,
 }) => {
-  const [schoolName, setSchoolName] = useState('');
   const [contactName, setContactName] = useState('');
-  const [email, setEmail] = useState('');
-  const [selectedFocus, setSelectedFocus] = useState<string[]>([
-    'Attendance & Student Records',
-    'Fee & Billing Ledger',
-  ]);
+  const [schoolName, setSchoolName] = useState('');
+  const [selectedNeed, setSelectedNeed] = useState(NEED_OPTIONS[0]);
   const [submitted, setSubmitted] = useState(false);
 
   if (!isOpen) return null;
 
-  const focusOptions = [
-    'Attendance & Student Records',
-    'Fee & Billing Ledger',
-    'Timetable & Academics',
-    'RFID / Biometric Hardware',
-  ];
-
-  const toggleFocus = (option: string) => {
-    setSelectedFocus((prev) =>
-      prev.includes(option) ? prev.filter((item) => item !== option) : [...prev, option]
-    );
-  };
-
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!schoolName.trim() || !contactName.trim() || !email.trim()) return;
+    if (!contactName.trim() || !schoolName.trim()) return;
     setSubmitted(true);
   };
 
   const handleResetAndClose = () => {
     setSubmitted(false);
-    setSchoolName('');
     setContactName('');
-    setEmail('');
+    setSchoolName('');
+    setSelectedNeed(NEED_OPTIONS[0]);
     onClose();
   };
 
@@ -53,148 +43,167 @@ export const WalkthroughModal: React.FC<WalkthroughModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-labelledby="walkthrough-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-xs"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) handleResetAndClose();
+      }}
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-[#09090B]/75 backdrop-blur-md"
     >
-      <div className="w-full max-w-lg rounded-2xl bg-white border border-slate-200 shadow-2xl overflow-hidden">
-        {/* Sheet Header */}
-        <div className="px-5 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-[#0F4C5C] text-white flex items-center justify-center">
-              <Building2 className="w-4 h-4" />
+      <div
+        className="relative w-full max-w-2xl rounded-3xl bg-[#09090B] text-[#F8FAFC] border border-white/15 shadow-2xl overflow-hidden p-7 sm:p-11"
+        style={{
+          backgroundImage:
+            'radial-gradient(ellipse 85% 55% at 50% 0%, rgba(6, 78, 59, 0.55) 0%, rgba(9, 9, 11, 0) 70%)',
+        }}
+      >
+        {/* Close button */}
+        <button
+          type="button"
+          onClick={handleResetAndClose}
+          aria-label="Close contact dialog"
+          className="absolute top-5 right-5 p-2 rounded-xl text-white/60 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+        >
+          <X className="w-4 h-4" />
+        </button>
+
+        {submitted ? (
+          <div className="py-8 space-y-5">
+            <div className="w-11 h-11 rounded-2xl bg-[#064E3B] border border-[#10B981]/35 text-[#D9FF43] flex items-center justify-center">
+              <CheckCircle2 className="w-5 h-5" />
             </div>
-            <div>
+
+            <div className="space-y-2">
+              <p className="text-xs font-semibold uppercase tracking-widest text-[#10B981]">
+                Demo Scheduled
+              </p>
               <h2
                 id="walkthrough-modal-title"
-                className="text-[15px] font-semibold text-slate-900"
+                className="font-hero-display text-2xl sm:text-3xl font-bold tracking-tight text-[#F8FAFC]"
               >
-                Book a School Walkthrough
+                Thanks, {contactName}.{' '}
+                <span className="font-serif-editorial italic font-normal text-[#D9FF43]">
+                  We&apos;ll see {schoolName} soon.
+                </span>
               </h2>
-              <p className="text-[11px] text-slate-500">
-                Schedule an on-campus or live remote demonstration with LDOI.
+              <p className="text-sm text-white/70 max-w-md leading-relaxed">
+                Our campus onboarding team received your request for{' '}
+                <span className="text-white font-medium">{selectedNeed}</span>{' '}
+                and will reach out shortly with tailored walkthrough slots.
               </p>
             </div>
-          </div>
 
-          <button
-            type="button"
-            onClick={handleResetAndClose}
-            aria-label="Close modal"
-            className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-200/70 hover:text-slate-800 transition-colors cursor-pointer"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-
-        {/* Sheet Body */}
-        {submitted ? (
-          <div className="p-6 text-center space-y-4">
-            <div className="w-11 h-11 rounded-xl bg-[#E6F0F2] text-[#0F4C5C] flex items-center justify-center mx-auto">
-              <CheckCircle2 className="w-6 h-6" />
-            </div>
-            <div className="space-y-1.5">
-              <h3 className="text-lg font-semibold text-slate-900">
-                Walkthrough Request Prepared
-              </h3>
-              <p className="text-sm text-slate-600">
-                Thank you, {contactName}. Your inquiry for{' '}
-                <span className="font-medium text-slate-900">{schoolName}</span> has
-                been recorded for our school onboarding team.
-              </p>
-            </div>
             <button
               type="button"
               onClick={handleResetAndClose}
-              className="px-5 py-2 rounded-lg text-sm font-medium bg-[#0F4C5C] hover:bg-[#0B3B49] text-white transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-semibold bg-[#064E3B] hover:bg-[#053E2F] text-[#F8FAFC] border border-[#10B981]/35 transition-colors cursor-pointer"
             >
-              Return to Hero Page
+              <span>Back to LDOI</span>
+              <ArrowRight className="w-3.5 h-3.5 text-[#D9FF43]" />
             </button>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="p-5 space-y-4">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <label className="block space-y-1">
-                <span className="text-[12px] font-medium text-slate-700">
-                  School Name
+          <form onSubmit={handleSubmit} className="space-y-7">
+            {/* Eyebrow + Editorial 2-line Heading */}
+            <div className="space-y-3">
+              <p className="text-xs font-semibold tracking-wide text-[#10B981]">
+                Book a Demo
+              </p>
+              <h2
+                id="walkthrough-modal-title"
+                className="font-hero-display text-3xl sm:text-[40px] font-bold tracking-tight leading-[1.1] text-[#F8FAFC]"
+              >
+                Let&apos;s give your campus
+                <span className="block font-serif-editorial italic font-normal text-[#D9FF43] text-[1.08em] mt-0.5">
+                  its calm desk
                 </span>
-                <input
-                  type="text"
-                  required
-                  value={schoolName}
-                  onChange={(e) => setSchoolName(e.target.value)}
-                  placeholder="e.g. Oakridge Public School"
-                  className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:border-[#1B6CA8]"
-                />
-              </label>
-
-              <label className="block space-y-1">
-                <span className="text-[12px] font-medium text-slate-700">
-                  Your Name &amp; Role
-                </span>
-                <input
-                  type="text"
-                  required
-                  value={contactName}
-                  onChange={(e) => setContactName(e.target.value)}
-                  placeholder="e.g. Principal / Administrator"
-                  className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:border-[#1B6CA8]"
-                />
-              </label>
+              </h2>
             </div>
 
-            <label className="block space-y-1">
-              <span className="text-[12px] font-medium text-slate-700">
-                Official Email or Phone
-              </span>
+            {/* Conversational Fill-in-the-Blank Sentence */}
+            <div className="font-hero-display text-xl sm:text-[26px] font-semibold leading-[1.75] text-[#F8FAFC]/95">
+              <span>Hi LDOI, I&apos;m </span>
               <input
+                id="contact-name"
+                name="contactName"
                 type="text"
                 required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="principal@school.edu"
-                className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:border-[#1B6CA8]"
+                value={contactName}
+                onChange={(e) => setContactName(e.target.value)}
+                placeholder="your name"
+                aria-label="Your name"
+                className="inline-block w-36 sm:w-48 bg-transparent border-b border-white/25 focus:border-[#D9FF43] focus:outline-none px-1 pb-0.5 font-serif-editorial italic font-normal text-[#D9FF43] placeholder:text-[#D9FF43]/45 transition-colors"
               />
-            </label>
-
-            <div className="space-y-2">
-              <span className="text-[12px] font-medium text-slate-700 block">
-                Modules to Demonstrate
-              </span>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                {focusOptions.map((opt) => {
-                  const active = selectedFocus.includes(opt);
-                  return (
-                    <button
+              <span>,</span>
+              <br className="hidden sm:inline" />
+              <span> from </span>
+              <input
+                id="contact-school"
+                name="schoolName"
+                type="text"
+                required
+                value={schoolName}
+                onChange={(e) => setSchoolName(e.target.value)}
+                placeholder="your school"
+                aria-label="Your school"
+                className="inline-block w-40 sm:w-52 bg-transparent border-b border-white/25 focus:border-[#D9FF43] focus:outline-none px-1 pb-0.5 font-serif-editorial italic font-normal text-[#D9FF43] placeholder:text-[#D9FF43]/45 transition-colors"
+              />
+              <span>. I&apos;m looking</span>
+              <br className="hidden sm:inline" />
+              <span> for </span>
+              <span className="relative inline-flex items-center border-b border-white/25 focus-within:border-[#D9FF43] transition-colors">
+                <select
+                  id="contact-need"
+                  name="selectedNeed"
+                  value={selectedNeed}
+                  onChange={(e) => setSelectedNeed(e.target.value)}
+                  aria-label="What you are looking for"
+                  className="appearance-none bg-transparent pr-7 pl-1 pb-0.5 font-serif-editorial italic font-normal text-[#D9FF43] focus:outline-none cursor-pointer"
+                >
+                  {NEED_OPTIONS.map((opt) => (
+                    <option
                       key={opt}
-                      type="button"
-                      onClick={() => toggleFocus(opt)}
-                      className={`px-3 py-2 rounded-lg text-[12px] font-medium text-left border transition-colors cursor-pointer ${
-                        active
-                          ? 'bg-[#E2E8F0] border-[#1B6CA8] text-[#0F4C5C]'
-                          : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
-                      }`}
+                      value={opt}
+                      className="bg-[#09090B] text-[#F8FAFC] not-italic font-sans text-sm"
                     >
                       {opt}
-                    </button>
-                  );
-                })}
-              </div>
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown className="w-4 h-4 text-[#D9FF43] pointer-events-none absolute right-1" />
+              </span>
+              <span>.</span>
             </div>
 
-            <div className="pt-2 flex items-center justify-end gap-2.5 border-t border-slate-200">
-              <button
-                type="button"
-                onClick={handleResetAndClose}
-                className="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer"
-              >
-                Cancel
-              </button>
+            {/* Primary CTA */}
+            <div className="space-y-4">
               <button
                 type="submit"
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium bg-[#0F4C5C] hover:bg-[#0B3B49] text-white transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-semibold bg-[#F8FAFC] hover:bg-[#D9FF43] text-[#09090B] shadow-lg transition-colors cursor-pointer"
               >
-                <Send className="w-3.5 h-3.5" />
-                <span>Request Walkthrough</span>
+                <span>Request Demo</span>
+                <ArrowRight className="w-4 h-4" />
               </button>
+
+              <p className="text-xs text-white/55">
+                We&apos;ll reply with ideas, a rollout plan, and live walkthrough
+                times.
+              </p>
+
+              {/* Direct Contact Links */}
+              <div className="pt-1 flex flex-wrap items-center gap-5 text-xs font-medium text-white/80">
+                <a
+                  href="mailto:hello@ldoi.in?subject=LDOI%20School%20ERP%20Demo"
+                  className="border-b border-white/25 pb-0.5 hover:text-[#D9FF43] hover:border-[#D9FF43] transition-colors"
+                >
+                  hello@ldoi.in
+                </a>
+                <a
+                  href="#erp-preview"
+                  onClick={handleResetAndClose}
+                  className="border-b border-white/25 pb-0.5 hover:text-[#D9FF43] hover:border-[#D9FF43] transition-colors"
+                >
+                  Explore Live Workspace
+                </a>
+              </div>
             </div>
           </form>
         )}

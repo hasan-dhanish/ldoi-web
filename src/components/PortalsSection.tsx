@@ -1,465 +1,229 @@
 import React, { useState } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
 import {
-  Shield,
-  BookOpenCheck,
+  ShieldCheck,
+  BookOpen,
   Users,
   GraduationCap,
   CheckCircle2,
-  Clock,
-  AlertCircle,
-  CalendarDays,
-  Receipt,
-  UserCheck,
-  Cpu,
+  ArrowUpRight,
 } from 'lucide-react';
 
 type PortalId = 'admin' | 'teacher' | 'parent' | 'student';
 
-const PORTALS: {
+interface PortalItem {
   id: PortalId;
+  number: string;
   name: string;
   tagline: string;
   description: string;
   icon: React.ReactNode;
-}[] = [
+  highlights: string[];
+  metricLabel: string;
+  metricValue: string;
+}
+
+const PORTALS: PortalItem[] = [
   {
     id: 'admin',
-    name: 'Administrator Portal',
+    number: '01',
+    name: 'Admin Portal',
     tagline: 'Campus-wide command',
     description:
-      'Oversee admissions, daily attendance tallies, fee ledgers, faculty timetables, and campus hardware from one central desk.',
-    icon: <Shield className="w-4 h-4" />,
+      'Oversee admissions, daily attendance tallies, fee ledgers, faculty timetables, and campus hardware from one calm desk.',
+    icon: <ShieldCheck className="w-5 h-5" />,
+    highlights: [
+      'Live attendance & RFID sync',
+      'Automated fee & ledger tracking',
+      'Department & hardware controls',
+    ],
+    metricLabel: 'Active Campus Sync',
+    metricValue: '100% Unified',
   },
   {
     id: 'teacher',
+    number: '02',
     name: 'Teacher Portal',
     tagline: 'Classroom clarity',
     description:
-      'Take morning attendance in seconds, enter exam marks, review your daily teaching timetable, and send class notices.',
-    icon: <BookOpenCheck className="w-4 h-4" />,
+      'Take morning attendance in seconds, enter exam marks, review your daily teaching schedule, and send class notices.',
+    icon: <BookOpen className="w-5 h-5" />,
+    highlights: [
+      'One-tap class roll call',
+      'Streamlined gradebook entry',
+      'Daily timetable & room updates',
+    ],
+    metricLabel: 'Avg. Roll Call Time',
+    metricValue: '< 30 sec',
   },
   {
     id: 'parent',
+    number: '03',
     name: 'Parent Portal',
     tagline: 'Transparent updates',
     description:
       'Receive real-time attendance confirmations, download fee receipts, view exam report cards, and track school circulars.',
-    icon: <Users className="w-4 h-4" />,
+    icon: <Users className="w-5 h-5" />,
+    highlights: [
+      'Instant arrival & absence alerts',
+      'Digital fee receipts & reminders',
+      'Term report cards & circulars',
+    ],
+    metricLabel: 'Family Visibility',
+    metricValue: 'Real-Time',
   },
   {
     id: 'student',
+    number: '04',
     name: 'Student Portal',
     tagline: 'Focused learning',
     description:
-      'Access today’s class timetable, upcoming exam schedules, library book due dates, and published academic results.',
-    icon: <GraduationCap className="w-4 h-4" />,
+      'Access daily class timetables, upcoming exam schedules, library book due dates, and published academic results.',
+    icon: <GraduationCap className="w-5 h-5" />,
+    highlights: [
+      'Personal daily class schedule',
+      'Exam dates & published grades',
+      'Library dues & campus notices',
+    ],
+    metricLabel: 'Student Desk',
+    metricValue: 'Always Current',
   },
 ];
 
 export const PortalsSection: React.FC = () => {
-  const prefersReducedMotion = useReducedMotion();
   const [activePortal, setActivePortal] = useState<PortalId>('admin');
-
-  const currentPortal =
-    PORTALS.find((p) => p.id === activePortal) ?? PORTALS[0];
 
   return (
     <section
       id="portals"
-      className="py-24 sm:py-32 px-4 sm:px-8 bg-[#F8FAFC] text-[#09090B]"
+      className="py-24 sm:py-32 px-4 sm:px-8 bg-[#F8FAFC] text-[#18181B]"
     >
       <div className="max-w-6xl mx-auto space-y-12">
+        {/* Header */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div className="max-w-2xl space-y-3">
             <span className="text-[12px] font-semibold uppercase tracking-widest text-[#10B981]">
               Connected Experiences
             </span>
-            <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#09090B]">
+            <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#18181B]">
               Four dedicated portals.{' '}
-              <span className="font-serif-editorial italic font-normal text-[#10B981]">
+              <span className="font-serif-editorial italic font-normal text-[#064E3B]">
                 One unified database.
               </span>
             </h2>
           </div>
           <p className="max-w-md text-sm sm:text-base text-[#52525B] leading-relaxed">
-            Select a role below to preview how each stakeholder experiences the
-            LDOI School ERP.
+            Every stakeholder gets a purpose-built workspace powered by the same
+            live school records.
           </p>
         </div>
 
-        {/* Portal Selector Tabs */}
-        <div
-          role="tablist"
-          aria-label="School ERP Portals"
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"
-        >
+        {/* Interactive 4-Portal Expanding Showcase */}
+        <div className="flex flex-col lg:flex-row gap-3.5 lg:h-[370px]">
           {PORTALS.map((portal) => {
-            const active = activePortal === portal.id;
+            const isActive = activePortal === portal.id;
+
             return (
-              <button
+              <div
                 key={portal.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
+                role="button"
+                tabIndex={0}
+                aria-expanded={isActive}
                 onClick={() => setActivePortal(portal.id)}
-                className={`p-4 rounded-xl border text-left transition-all cursor-pointer ${
-                  active
-                    ? 'bg-[#09090B] text-[#F8FAFC] border-[#09090B] shadow-lg'
-                    : 'bg-white text-[#09090B] border-[#E2E8F0] hover:border-[#10B981]/60'
+                onMouseEnter={() => setActivePortal(portal.id)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setActivePortal(portal.id);
+                  }
+                }}
+                className={`group relative rounded-2xl border overflow-hidden transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] cursor-pointer flex flex-col justify-between p-6 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#10B981] ${
+                  isActive
+                    ? 'lg:flex-[2.2] bg-[#09090B] text-[#F8FAFC] border-[#09090B] shadow-2xl'
+                    : 'lg:flex-1 bg-white text-[#18181B] border-[#E2E8F0] hover:border-[#10B981]/50 shadow-xs'
                 }`}
+                style={
+                  isActive
+                    ? {
+                        backgroundImage:
+                          'radial-gradient(ellipse 90% 60% at 85% 0%, rgba(6, 78, 59, 0.55) 0%, rgba(9, 9, 11, 0) 70%)',
+                      }
+                    : undefined
+                }
               >
-                <div className="flex items-center justify-between mb-2">
+                {/* Top Row: Number & Icon */}
+                <div className="flex items-start justify-between gap-3">
                   <div
-                    className={`w-8 h-8 rounded-lg flex items-center justify-center ${
-                      active
-                        ? 'bg-[#10B981] text-[#F8FAFC]'
-                        : 'bg-[#E2E8F0]/60 text-[#09090B]'
+                    className={`w-10 h-10 rounded-xl flex items-center justify-center transition-colors ${
+                      isActive
+                        ? 'bg-[#064E3B] text-[#D9FF43] border border-[#10B981]/35'
+                        : 'bg-[#F1F5F9] text-[#064E3B]'
                     }`}
                   >
                     {portal.icon}
                   </div>
                   <span
-                    className={`text-[11px] font-medium ${
-                      active ? 'text-[#D9FF43]' : 'text-[#10B981]'
+                    className={`font-serif-editorial italic text-2xl leading-none ${
+                      isActive ? 'text-[#D9FF43]' : 'text-slate-300'
                     }`}
                   >
-                    {portal.tagline}
+                    {portal.number}
                   </span>
                 </div>
-                <div className="text-[15px] font-bold">{portal.name}</div>
-                <p
-                  className={`text-[12px] mt-1 leading-snug ${
-                    active ? 'text-[#F8FAFC]/75' : 'text-[#52525B]'
-                  }`}
-                >
-                  {portal.description}
-                </p>
-              </button>
+
+                {/* Middle / Bottom Content */}
+                {isActive ? (
+                  <div className="space-y-4 mt-6">
+                    <div className="space-y-1.5">
+                      <div className="text-[11px] font-semibold uppercase tracking-wider text-[#10B981]">
+                        {portal.tagline}
+                      </div>
+                      <h3 className="text-2xl font-bold tracking-tight text-[#F8FAFC]">
+                        {portal.name}
+                      </h3>
+                      <p className="text-sm text-white/75 leading-relaxed max-w-md">
+                        {portal.description}
+                      </p>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
+                      {portal.highlights.map((item) => (
+                        <div
+                          key={item}
+                          className="flex items-center gap-1.5 text-[11px] font-medium text-white/90 bg-white/[0.06] border border-white/10 rounded-lg px-2.5 py-2"
+                        >
+                          <CheckCircle2 className="w-3.5 h-3.5 text-[#10B981] shrink-0" />
+                          <span className="truncate">{item}</span>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="pt-2 border-t border-white/10 flex items-center justify-between text-xs">
+                      <span className="text-white/55">{portal.metricLabel}</span>
+                      <span className="font-semibold text-[#D9FF43]">
+                        {portal.metricValue}
+                      </span>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="space-y-2 mt-6 lg:mt-0">
+                    <div className="text-[11px] font-semibold uppercase tracking-wider text-[#10B981]">
+                      {portal.tagline}
+                    </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <h3 className="text-lg font-bold tracking-tight text-[#18181B]">
+                        {portal.name}
+                      </h3>
+                      <ArrowUpRight className="w-4 h-4 text-slate-400 group-hover:text-[#064E3B] transition-colors shrink-0" />
+                    </div>
+                    <p className="text-xs text-[#52525B] line-clamp-2 leading-relaxed">
+                      {portal.description}
+                    </p>
+                  </div>
+                )}
+              </div>
             );
           })}
         </div>
-
-        {/* Portal Preview Frame (Static HTML/CSS role mockups, separate from Section 2 Interactive ERP) */}
-        <motion.div
-          key={activePortal}
-          initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-          className="rounded-2xl border border-[#E2E8F0] bg-white shadow-xl overflow-hidden"
-        >
-          {/* Portal Header Bar */}
-          <div className="px-5 py-3.5 bg-[#09090B] text-[#F8FAFC] flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5">
-              <span className="w-2.5 h-2.5 rounded-sm bg-[#D9FF43]" />
-              <span className="text-sm font-semibold">
-                {currentPortal.name}
-              </span>
-            </div>
-            <span className="text-[11px] font-medium px-2.5 py-1 rounded-md bg-white/10 text-white/90">
-              {currentPortal.tagline}
-            </span>
-          </div>
-
-          {/* Administrator Portal Mockup */}
-          {activePortal === 'admin' && (
-            <div className="p-6 sm:p-8 bg-[#F8FAFC] grid grid-cols-1 lg:grid-cols-12 gap-6">
-              <div className="lg:col-span-7 bg-white rounded-xl border border-[#52525B]/15 p-5 space-y-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h3 className="text-base font-bold text-[#09090B]">
-                      Campus Operations Summary
-                    </h3>
-                    <p className="text-xs text-[#52525B]">
-                      Oakridge Academy · Term 2 Administration Desk
-                    </p>
-                  </div>
-                  <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-[#E2E8F0] text-[#09090B]">
-                    All Systems Active
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  <div className="p-3.5 rounded-lg bg-[#F1F5F9] space-y-1">
-                    <div className="flex items-center gap-1.5 text-xs font-medium text-[#52525B]">
-                      <UserCheck className="w-3.5 h-3.5 text-[#10B981]" />
-                      <span>Daily Roll</span>
-                    </div>
-                    <div className="text-lg font-bold text-[#09090B] tabular-nums">
-                      96.4%
-                    </div>
-                  </div>
-                  <div className="p-3.5 rounded-lg bg-[#F1F5F9] space-y-1">
-                    <div className="flex items-center gap-1.5 text-xs font-medium text-[#52525B]">
-                      <Receipt className="w-3.5 h-3.5 text-[#10B981]" />
-                      <span>Fee Invoices</span>
-                    </div>
-                    <div className="text-lg font-bold text-[#09090B] tabular-nums">
-                      94.2% Cleared
-                    </div>
-                  </div>
-                  <div className="p-3.5 rounded-lg bg-[#F1F5F9] space-y-1">
-                    <div className="flex items-center gap-1.5 text-xs font-medium text-[#52525B]">
-                      <Cpu className="w-3.5 h-3.5 text-[#09090B]" />
-                      <span>Gate Hardware</span>
-                    </div>
-                    <div className="text-lg font-bold text-[#09090B] tabular-nums">
-                      RFID Synced
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="lg:col-span-5 bg-white rounded-xl border border-[#52525B]/15 p-5 space-y-3">
-                <h3 className="text-base font-bold text-[#09090B]">
-                  Pending Approvals
-                </h3>
-                <div className="p-3.5 rounded-lg bg-[#F1F5F9] flex items-center justify-between">
-                  <div>
-                    <div className="text-sm font-semibold text-[#09090B]">
-                      New Admissions Batch (Grade 6)
-                    </div>
-                    <div className="text-xs text-[#52525B]">
-                      14 student dossiers ready for review
-                    </div>
-                  </div>
-                  <CheckCircle2 className="w-4 h-4 text-[#10B981]" />
-                </div>
-                <div className="p-3.5 rounded-lg bg-[#A90000]/8 border border-[#A90000]/20 flex items-center justify-between">
-                  <div>
-                    <div className="text-sm font-semibold text-[#09090B]">
-                      Fee Reminder Dispatch
-                    </div>
-                    <div className="text-xs text-[#A90000]">
-                      Scheduled for Term 2 overdue accounts
-                    </div>
-                  </div>
-                  <AlertCircle className="w-4 h-4 text-[#A90000]" />
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Teacher Portal Mockup */}
-          {activePortal === 'teacher' && (
-            <div className="p-6 sm:p-8 bg-[#F8FAFC] grid grid-cols-1 lg:grid-cols-12 gap-6">
-              <div className="lg:col-span-7 bg-white rounded-xl border border-[#52525B]/15 p-5 space-y-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h3 className="text-base font-bold text-[#09090B]">
-                      Today&apos;s Classes — Faculty Desk
-                    </h3>
-                    <p className="text-xs text-[#52525B]">
-                      P. Deshmukh · Senior Mathematics Department
-                    </p>
-                  </div>
-                  <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-[#10B981]/10 text-[#10B981]">
-                    3 Sessions Today
-                  </span>
-                </div>
-                <div className="divide-y divide-slate-100 border border-slate-200 rounded-lg">
-                  {[
-                    {
-                      cls: 'Grade 9-A',
-                      topic: 'Linear Equations',
-                      time: '08:15 AM',
-                      room: 'Room 201',
-                      done: true,
-                    },
-                    {
-                      cls: 'Grade 10-A',
-                      topic: 'Quadratic Functions',
-                      time: '09:30 AM',
-                      room: 'Room 302',
-                      done: false,
-                    },
-                    {
-                      cls: 'Grade 11-B',
-                      topic: 'Differential Calculus',
-                      time: '11:15 AM',
-                      room: 'Room 401',
-                      done: false,
-                    },
-                  ].map((item) => (
-                    <div
-                      key={item.cls}
-                      className="px-4 py-3 flex items-center justify-between gap-3"
-                    >
-                      <div>
-                        <div className="text-sm font-semibold text-[#09090B]">
-                          {item.cls} · {item.topic}
-                        </div>
-                        <div className="text-xs text-[#52525B]">
-                          {item.time} · {item.room}
-                        </div>
-                      </div>
-                      <span
-                        className={`text-xs font-medium px-2.5 py-1 rounded-md ${
-                          item.done
-                            ? 'bg-[#09090B]/10 text-[#09090B]'
-                            : 'bg-[#10B981] text-white'
-                        }`}
-                      >
-                        {item.done ? 'Roll Marked' : 'Take Roll'}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div className="lg:col-span-5 bg-white rounded-xl border border-[#52525B]/15 p-5 space-y-4">
-                <h3 className="text-base font-bold text-[#09090B]">
-                  Pending Gradebook Entries
-                </h3>
-                <div className="space-y-3">
-                  <div className="p-3.5 rounded-lg bg-[#F1F5F9] flex items-center justify-between">
-                    <div>
-                      <div className="text-sm font-semibold text-[#09090B]">
-                        Mid-Term Algebra Quiz
-                      </div>
-                      <div className="text-xs text-[#52525B]">
-                        Grade 10-A · 28 of 32 graded
-                      </div>
-                    </div>
-                    <Clock className="w-4 h-4 text-[#10B981]" />
-                  </div>
-                  <div className="p-3.5 rounded-lg bg-[#A90000]/8 border border-[#A90000]/20 flex items-center justify-between">
-                    <div>
-                      <div className="text-sm font-semibold text-[#09090B]">
-                        Term 2 Submission Deadline
-                      </div>
-                      <div className="text-xs text-[#A90000]">
-                        Due Friday 4:00 PM
-                      </div>
-                    </div>
-                    <AlertCircle className="w-4 h-4 text-[#A90000]" />
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Parent Portal Mockup */}
-          {activePortal === 'parent' && (
-            <div className="p-6 sm:p-8 bg-[#F8FAFC] grid grid-cols-1 md:grid-cols-3 gap-5">
-              <div className="bg-white rounded-xl border border-[#52525B]/15 p-5 space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-[#52525B]">
-                    Morning Check-In
-                  </span>
-                  <CheckCircle2 className="w-4 h-4 text-[#10B981]" />
-                </div>
-                <div className="text-lg font-bold text-[#09090B]">
-                  Aarav Mehta — Present
-                </div>
-                <p className="text-xs text-[#52525B]">
-                  Checked in at North Campus Gate at 08:04 AM via RFID card.
-                </p>
-              </div>
-
-              <div className="bg-white rounded-xl border border-[#52525B]/15 p-5 space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-[#52525B]">
-                    Fee &amp; Receipts
-                  </span>
-                  <Receipt className="w-4 h-4 text-[#09090B]" />
-                </div>
-                <div className="text-lg font-bold text-[#09090B]">
-                  Term 2 Tuition — Paid
-                </div>
-                <p className="text-xs text-[#52525B]">
-                  Invoice #INV-4021 settled. Digital receipt available for
-                  download.
-                </p>
-              </div>
-
-              <div className="bg-white rounded-xl border border-[#52525B]/15 p-5 space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-[#52525B]">
-                    School Circular
-                  </span>
-                  <CalendarDays className="w-4 h-4 text-[#10B981]" />
-                </div>
-                <div className="text-lg font-bold text-[#09090B]">
-                  Parent-Teacher Conference
-                </div>
-                <p className="text-xs text-[#52525B]">
-                  Scheduled for Dec 14, 10:00 AM in Academic Block A.
-                </p>
-              </div>
-            </div>
-          )}
-
-          {/* Student Portal Mockup */}
-          {activePortal === 'student' && (
-            <div className="p-6 sm:p-8 bg-[#F8FAFC] grid grid-cols-1 lg:grid-cols-12 gap-6">
-              <div className="lg:col-span-7 bg-white rounded-xl border border-[#52525B]/15 p-5 space-y-4">
-                <h3 className="text-base font-bold text-[#09090B]">
-                  Today&apos;s Timetable — Grade 10-A
-                </h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {[
-                    {
-                      period: '08:15 - 09:00',
-                      subject: 'Applied Mathematics',
-                      room: 'Room 302',
-                    },
-                    {
-                      period: '09:05 - 09:50',
-                      subject: 'Chemistry Lab',
-                      room: 'Lab 01',
-                    },
-                    {
-                      period: '10:05 - 10:50',
-                      subject: 'History & Civics',
-                      room: 'Room 305',
-                    },
-                    {
-                      period: '10:55 - 11:40',
-                      subject: 'Biology',
-                      room: 'Bio Lab',
-                    },
-                  ].map((slot) => (
-                    <div
-                      key={slot.period}
-                      className="p-3.5 rounded-lg bg-[#F1F5F9] border border-[#52525B]/10"
-                    >
-                      <div className="text-[11px] font-semibold text-[#10B981]">
-                        {slot.period}
-                      </div>
-                      <div className="text-sm font-bold text-[#09090B] mt-0.5">
-                        {slot.subject}
-                      </div>
-                      <div className="text-xs text-[#52525B]">{slot.room}</div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div className="lg:col-span-5 bg-white rounded-xl border border-[#52525B]/15 p-5 space-y-3">
-                <h3 className="text-base font-bold text-[#09090B]">
-                  Upcoming Assessments &amp; Library
-                </h3>
-                <div className="p-3.5 rounded-lg bg-[#F1F5F9] space-y-1">
-                  <div className="text-sm font-semibold text-[#09090B]">
-                    Physics Practical Evaluation
-                  </div>
-                  <div className="text-xs text-[#52525B]">
-                    Dec 09 · Lab 02 · Syllabus Chapters 4 to 6
-                  </div>
-                </div>
-                <div className="p-3.5 rounded-lg bg-[#F1F5F9] space-y-1">
-                  <div className="text-sm font-semibold text-[#09090B]">
-                    Library Return Reminder
-                  </div>
-                  <div className="text-xs text-[#52525B]">
-                    “Fundamentals of Optics” due Dec 07
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-        </motion.div>
       </div>
     </section>
   );

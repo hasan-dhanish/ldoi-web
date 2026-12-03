@@ -222,30 +222,29 @@ export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
   return (
     <div className="w-full h-full bg-[#F8FAFC] text-slate-900 flex flex-col select-none overflow-hidden text-left">
       {/* Window Titlebar */}
-      <div className="h-9 bg-slate-100 border-b border-slate-200 px-3.5 flex items-center justify-between shrink-0">
-        <div className="flex items-center gap-2 min-w-0">
-          <div className="flex items-center gap-1.5 shrink-0" aria-hidden="true">
-            <span className="w-2.5 h-2.5 rounded-sm bg-[#A90000]/80 inline-block" />
-            <span className="w-2.5 h-2.5 rounded-sm bg-slate-400/80 inline-block" />
-            <span className="w-2.5 h-2.5 rounded-sm bg-[#10B981]/85 inline-block" />
+      <div className="h-10 bg-white border-b border-slate-200/80 px-4 flex items-center justify-between shrink-0">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="w-6 h-6 rounded-lg bg-[#064E3B]/10 text-[#064E3B] flex items-center justify-center shrink-0">
+            <Building2 className="w-3.5 h-3.5" />
           </div>
-          <div className="h-3.5 w-px bg-slate-300 mx-1 shrink-0" />
-          <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-800 truncate">
-            <Building2 className="w-3.5 h-3.5 text-[#09090B] shrink-0" />
-            <span className="sm:hidden truncate">LDOI School ERP</span>
-            <span className="hidden sm:inline truncate">
-              LDOI School ERP: Oakridge Academy
+          <div className="flex items-baseline gap-1.5 min-w-0 truncate">
+            <span className="text-[12px] font-bold text-[#18181B] tracking-tight">
+              LDOI School ERP
+            </span>
+            <span className="hidden sm:inline text-[11px] font-medium text-slate-400">
+              · Oakridge Academy
             </span>
           </div>
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
           {toastMessage && (
-            <span className="text-[11px] font-medium text-[#09090B] bg-[#E2E8F0] border border-[#10B981]/25 px-2 py-0.5 rounded-md">
+            <span className="text-[11px] font-medium text-[#064E3B] bg-[#10B981]/12 border border-[#10B981]/25 px-2.5 py-0.5 rounded-md">
               {toastMessage}
             </span>
           )}
-          <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-600 bg-slate-200/75 px-2 py-0.5 rounded-md">
+          <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#064E3B] bg-[#10B981]/10 border border-[#10B981]/20 px-2.5 py-1 rounded-md">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#10B981] animate-pulse" />
             Term 2 · Live
           </span>
         </div>
@@ -254,10 +253,10 @@ export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
       {/* Main App Workspace */}
       <div className="flex-1 flex min-h-0">
         {/* Sidebar */}
-        <aside className="w-28 sm:w-44 bg-[#EEF2F6] border-r border-slate-200/90 p-2 sm:p-2.5 flex flex-col justify-between shrink-0">
+        <aside className="w-28 sm:w-48 bg-[#F1F5F9]/85 border-r border-slate-200/80 p-2 sm:p-3 flex flex-col justify-between shrink-0">
           <div className="space-y-1">
-            <div className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-              Modules
+            <div className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+              Workspace
             </div>
             {sidebarItems.map((item) => {
               const active = activeModule === item.id;
@@ -266,22 +265,24 @@ export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
                   key={item.id}
                   type="button"
                   onClick={() => onSelectModule(item.id)}
-                  className={`w-full flex items-center justify-between gap-1.5 px-2 sm:px-2.5 py-2 rounded-lg text-[11px] sm:text-[12px] font-medium transition-colors cursor-pointer ${
+                  className={`w-full flex items-center justify-between gap-1.5 px-2.5 py-2 rounded-lg text-[11px] sm:text-[12px] font-medium transition-all cursor-pointer ${
                     active
-                      ? 'bg-[#09090B] text-white shadow-xs'
-                      : 'text-slate-700 hover:bg-slate-200/70 hover:text-[#09090B]'
+                      ? 'bg-[#064E3B] text-white shadow-sm'
+                      : 'text-slate-600 hover:bg-white hover:text-[#18181B]'
                   }`}
                 >
                   <span className="flex items-center gap-2 min-w-0">
-                    <span className="shrink-0">{item.icon}</span>
+                    <span className={active ? 'text-[#D9FF43] shrink-0' : 'shrink-0'}>
+                      {item.icon}
+                    </span>
                     <span className="truncate">{item.label}</span>
                   </span>
                   {item.badge && (
                     <span
-                      className={`hidden sm:inline-block text-[10px] font-semibold px-1.5 py-0.5 rounded-sm tabular-nums ${
+                      className={`hidden sm:inline-block text-[10px] font-semibold px-1.5 py-0.5 rounded-md tabular-nums ${
                         active
-                          ? 'bg-white/15 text-[#10B981]'
-                          : 'bg-slate-200 text-slate-600'
+                          ? 'bg-white/15 text-[#D9FF43]'
+                          : 'bg-slate-200/80 text-slate-600'
                       }`}
                     >
                       {item.badge}
@@ -293,10 +294,18 @@ export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
           </div>
 
           {/* Bottom Sidebar Campus Node Status */}
-          <div className="bg-white/90 border border-slate-200 rounded-lg p-2 sm:p-2.5 space-y-1">
-            <div className="flex items-center justify-between text-[11px] font-semibold text-slate-700">
+          <div className="bg-white border border-slate-200/90 rounded-xl p-2.5 space-y-1.5 shadow-2xs">
+            <div className="flex items-center justify-between text-[11px] font-semibold text-[#18181B]">
               <span className="truncate">Campus Sync</span>
               <Radio className="w-3.5 h-3.5 text-[#10B981] shrink-0" />
+            </div>
+            <div className="h-1 w-full rounded-full bg-slate-100 overflow-hidden">
+              <div
+                className="h-full bg-[#10B981] rounded-full transition-all duration-300"
+                style={{
+                  width: `${(hardwareNodes.filter((n) => n.online).length / hardwareNodes.length) * 100}%`,
+                }}
+              />
             </div>
             <p className="text-[10px] text-slate-500 leading-snug">
               {hardwareNodes.filter((n) => n.online).length}/{hardwareNodes.length}{' '}
@@ -306,13 +315,13 @@ export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
         </aside>
 
         {/* Active Module Content */}
-        <main className="flex-1 p-3 sm:p-4 overflow-y-auto erp-scroll bg-white">
+        <main className="flex-1 p-3.5 sm:p-5 overflow-y-auto erp-scroll bg-[#F8FAFC]">
           {activeModule === 'overview' && (
             <div className="space-y-4">
               {/* Top Greeting & Quick Action */}
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h2 className="text-[15px] font-bold text-[#09090B] tracking-tight">
+                  <h2 className="text-[16px] font-bold text-[#18181B] tracking-tight">
                     Principal&apos;s Command Desk
                   </h2>
                   <p className="text-[11px] text-slate-500">
@@ -320,41 +329,43 @@ export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
                     Hardware.
                   </p>
                 </div>
-                <div className="flex items-center gap-1.5">
+                <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={() => onSelectModule('attendance')}
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-[#09090B] hover:bg-[#10B981] text-white transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-[#064E3B] hover:bg-[#053E2F] text-white shadow-xs transition-colors cursor-pointer"
                   >
                     <span>Take Roll</span>
-                    <ChevronRight className="w-3.5 h-3.5" />
+                    <ChevronRight className="w-3.5 h-3.5 text-[#D9FF43]" />
                   </button>
                   <button
                     type="button"
                     onClick={() => onSelectModule('fees')}
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-[#09090B] transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-white border border-slate-200 hover:border-[#10B981]/50 text-[#18181B] shadow-2xs transition-colors cursor-pointer"
                   >
                     <span>Fee Ledger</span>
                   </button>
                 </div>
               </div>
 
-              {/* 4 Phase Cards Echoing the Hero Page (Deep Teal Glass/Surface + Teal Green Pop) */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2.5">
+              {/* 4 Phase Cards Echoing the Hero Page */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
                 {/* Card 1: Cumulative Grade */}
-                <div className="rounded-xl p-3 bg-[#09090B] text-white border border-white/10 flex flex-col justify-between gap-2 shadow-sm">
-                  <div className="flex items-center justify-between">
-                    <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-white/80">
-                      <Award className="w-3.5 h-3.5 text-[#10B981]" />
-                      Cumulative Grade
-                    </span>
-                    <span className="text-[9px] uppercase tracking-wider text-white/50">
-                      Term 2
+                <div
+                  className="rounded-xl p-3.5 text-white border border-white/10 flex flex-col justify-between gap-2.5 shadow-md"
+                  style={{
+                    background: 'linear-gradient(145deg, #0E1F1A 0%, #064E3B 100%)',
+                  }}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-white/85 truncate">
+                      <Award className="w-3.5 h-3.5 text-[#10B981] shrink-0" />
+                      <span className="truncate">Cumulative Grade</span>
                     </span>
                   </div>
                   <div className="flex items-baseline gap-2">
                     <span className="text-xl font-bold tabular-nums">8.84</span>
-                    <span className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-[#10B981]">
+                    <span className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-[#D9FF43]">
                       <TrendingUp className="w-3 h-3" />
                       +0.42
                     </span>
@@ -367,7 +378,7 @@ export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
                       strokeWidth="2"
                       strokeLinecap="round"
                     />
-                    <circle cx="180" cy="3" r="2.5" fill="#ffffff" />
+                    <circle cx="180" cy="3" r="2.5" fill="#D9FF43" />
                   </svg>
                 </div>
 
@@ -375,14 +386,17 @@ export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
                 <button
                   type="button"
                   onClick={() => onSelectModule('attendance')}
-                  className="rounded-xl p-3 bg-[#09090B] text-white border border-white/10 hover:border-[#10B981]/40 flex flex-col justify-between gap-2 shadow-sm text-left transition-colors cursor-pointer"
+                  className="rounded-xl p-3.5 text-white border border-white/10 hover:border-[#10B981]/50 flex flex-col justify-between gap-2.5 shadow-md text-left transition-all hover:-translate-y-0.5 cursor-pointer"
+                  style={{
+                    background: 'linear-gradient(145deg, #0E1F1A 0%, #064E3B 100%)',
+                  }}
                 >
-                  <div className="flex items-center justify-between w-full">
-                    <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-white/80">
-                      <UserCheck className="w-3.5 h-3.5 text-[#10B981]" />
-                      Today&apos;s Attendance
+                  <div className="flex items-center justify-between gap-2 w-full">
+                    <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-white/85 truncate">
+                      <UserCheck className="w-3.5 h-3.5 text-[#10B981] shrink-0" />
+                      <span className="truncate">Today&apos;s Attendance</span>
                     </span>
-                    <span className="text-[9px] text-[#10B981] font-semibold">
+                    <span className="text-[9px] text-[#D9FF43] bg-white/10 px-1.5 py-0.5 rounded font-semibold shrink-0 tabular-nums">
                       {attendanceCounts.present}/{attendanceCounts.total}
                     </span>
                   </div>
@@ -403,10 +417,10 @@ export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
                           height: `${height}%`,
                           background:
                             i === ERP_ATTENDANCE_BARS.length - 1
-                              ? '#10B981'
+                              ? '#D9FF43'
                               : i % 3 === 0
-                              ? 'rgba(45, 212, 191, 0.5)'
-                              : 'rgba(255, 255, 255, 0.35)',
+                              ? 'rgba(16, 185, 129, 0.7)'
+                              : 'rgba(255, 255, 255, 0.32)',
                         }}
                       />
                     ))}
@@ -417,15 +431,15 @@ export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
                 <button
                   type="button"
                   onClick={() => onSelectModule('fees')}
-                  className="rounded-xl p-3 bg-[#09090B] text-white border border-white/10 hover:border-[#10B981]/40 flex flex-col justify-between gap-2 shadow-sm text-left transition-colors cursor-pointer"
+                  className="rounded-xl p-3.5 text-white border border-white/10 hover:border-[#10B981]/50 flex flex-col justify-between gap-2.5 shadow-md text-left transition-all hover:-translate-y-0.5 cursor-pointer"
+                  style={{
+                    background: 'linear-gradient(145deg, #0E1F1A 0%, #064E3B 100%)',
+                  }}
                 >
-                  <div className="flex items-center justify-between w-full">
-                    <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-white/80">
-                      <CreditCard className="w-3.5 h-3.5 text-[#10B981]" />
-                      Fee Collection
-                    </span>
-                    <span className="text-[9px] uppercase tracking-wider text-white/50">
-                      Term 2
+                  <div className="flex items-center justify-between gap-2 w-full">
+                    <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-white/85 truncate">
+                      <CreditCard className="w-3.5 h-3.5 text-[#10B981] shrink-0" />
+                      <span className="truncate">Fee Collection</span>
                     </span>
                   </div>
                   <div className="flex items-baseline gap-2">
@@ -437,13 +451,13 @@ export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
                     </span>
                   </div>
                   <div className="space-y-1">
-                    <div className="h-1.5 w-full rounded-sm bg-white/15 overflow-hidden">
+                    <div className="h-1.5 w-full rounded-full bg-white/15 overflow-hidden">
                       <div
-                        className="h-full bg-[#10B981] rounded-sm transition-all duration-300"
+                        className="h-full bg-[#10B981] rounded-full transition-all duration-300"
                         style={{ width: `${feeSummary.collectionPct}%` }}
                       />
                     </div>
-                    <div className="text-[9px] text-white/60">
+                    <div className="text-[9px] text-white/65">
                       {feeSummary.overdueCount} overdue notice(s)
                     </div>
                   </div>
@@ -453,15 +467,15 @@ export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
                 <button
                   type="button"
                   onClick={() => onSelectModule('timetable')}
-                  className="rounded-xl p-3 bg-[#09090B] text-white border border-white/10 hover:border-[#10B981]/40 flex flex-col justify-between gap-2 shadow-sm text-left transition-colors cursor-pointer"
+                  className="rounded-xl p-3.5 text-white border border-white/10 hover:border-[#10B981]/50 flex flex-col justify-between gap-2.5 shadow-md text-left transition-all hover:-translate-y-0.5 cursor-pointer"
+                  style={{
+                    background: 'linear-gradient(145deg, #0E1F1A 0%, #064E3B 100%)',
+                  }}
                 >
-                  <div className="flex items-center justify-between w-full">
-                    <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-white/80">
-                      <Clock className="w-3.5 h-3.5 text-[#10B981]" />
-                      Active Classes
-                    </span>
-                    <span className="text-[9px] uppercase tracking-wider text-[#10B981]">
-                      Live
+                  <div className="flex items-center justify-between gap-2 w-full">
+                    <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-white/85 truncate">
+                      <Clock className="w-3.5 h-3.5 text-[#10B981] shrink-0" />
+                      <span className="truncate">Active Classes</span>
                     </span>
                   </div>
                   <div className="flex items-baseline gap-1.5">
@@ -472,9 +486,9 @@ export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
                     {['08:15', '09:05', '10:05'].map((time, idx) => (
                       <div
                         key={time}
-                        className={`py-0.5 rounded-sm text-center text-[9px] font-medium tabular-nums border ${
+                        className={`py-0.5 rounded-md text-center text-[9px] font-medium tabular-nums border ${
                           idx === 1
-                            ? 'bg-[#10B981]/25 border-[#10B981]/40 text-[#10B981]'
+                            ? 'bg-[#10B981]/25 border-[#10B981]/50 text-[#D9FF43]'
                             : 'bg-white/10 border-white/10 text-white/75'
                         }`}
                       >
@@ -486,42 +500,48 @@ export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
               </div>
 
               {/* Lower Split: Campus Feed & Actionable Alerts */}
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-3">
-                <div className="lg:col-span-7 border border-slate-200 rounded-xl p-3 bg-slate-50/70 space-y-2">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
+                <div className="lg:col-span-7 border border-slate-200/90 rounded-xl p-3.5 bg-white shadow-2xs space-y-2.5">
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
                       Live Campus Feed
                     </span>
-                    <span className="text-[10px] text-[#10B981] font-medium">
+                    <span className="inline-flex items-center gap-1 text-[10px] text-[#064E3B] font-semibold bg-[#10B981]/10 px-2 py-0.5 rounded">
                       Synced with RFID &amp; Faculty
                     </span>
                   </div>
-                  <div className="divide-y divide-slate-200/70 bg-white rounded-lg border border-slate-200">
-                    <div className="px-3 py-2 flex items-center justify-between gap-2 text-[11px]">
-                      <div className="flex items-center gap-2">
-                        <Bell className="w-3.5 h-3.5 text-[#10B981]" />
+                  <div className="divide-y divide-slate-100 rounded-lg border border-slate-100">
+                    <div className="px-3 py-2.5 flex items-center justify-between gap-2 text-[11px]">
+                      <div className="flex items-center gap-2.5">
+                        <span className="w-6 h-6 rounded-md bg-[#10B981]/10 text-[#064E3B] flex items-center justify-center shrink-0">
+                          <Bell className="w-3.5 h-3.5" />
+                        </span>
                         <span className="font-medium text-slate-800">
                           Main Gate RFID Turnstile synced morning arrivals
                         </span>
                       </div>
-                      <span className="text-[10px] text-slate-400 shrink-0">
+                      <span className="text-[10px] text-slate-400 shrink-0 tabular-nums">
                         08:10 AM
                       </span>
                     </div>
-                    <div className="px-3 py-2 flex items-center justify-between gap-2 text-[11px]">
-                      <div className="flex items-center gap-2">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-[#10B981]" />
+                    <div className="px-3 py-2.5 flex items-center justify-between gap-2 text-[11px]">
+                      <div className="flex items-center gap-2.5">
+                        <span className="w-6 h-6 rounded-md bg-[#10B981]/10 text-[#064E3B] flex items-center justify-center shrink-0">
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                        </span>
                         <span className="font-medium text-slate-800">
                           Grade 10-A Chemistry Lab moved to Lab 01
                         </span>
                       </div>
-                      <span className="text-[10px] text-slate-400 shrink-0">
+                      <span className="text-[10px] text-slate-400 shrink-0 tabular-nums">
                         08:45 AM
                       </span>
                     </div>
-                    <div className="px-3 py-2 flex items-center justify-between gap-2 text-[11px]">
-                      <div className="flex items-center gap-2">
-                        <AlertCircle className="w-3.5 h-3.5 text-[#A90000]" />
+                    <div className="px-3 py-2.5 flex items-center justify-between gap-2 text-[11px]">
+                      <div className="flex items-center gap-2.5">
+                        <span className="w-6 h-6 rounded-md bg-[#A90000]/10 text-[#A90000] flex items-center justify-center shrink-0">
+                          <AlertCircle className="w-3.5 h-3.5" />
+                        </span>
                         <span className="font-medium text-slate-800">
                           {feeSummary.overdueCount > 0
                             ? `${feeSummary.overdueCount} tuition invoice(s) marked overdue`
@@ -531,21 +551,26 @@ export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
                       <button
                         type="button"
                         onClick={() => onSelectModule('fees')}
-                        className="text-[10px] font-semibold text-[#10B981] hover:underline cursor-pointer shrink-0"
+                        className="text-[10px] font-semibold text-[#064E3B] hover:underline cursor-pointer shrink-0"
                       >
-                        Review
+                        Review →
                       </button>
                     </div>
                   </div>
                 </div>
 
-                <div className="lg:col-span-5 border border-slate-200 rounded-xl p-3 bg-slate-50/70 flex flex-col justify-between gap-2">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600">
-                    Next Bell Period
-                  </span>
-                  <div className="p-2.5 rounded-lg bg-white border border-slate-200 space-y-1">
-                    <div className="text-[12px] font-bold text-[#09090B]">
-                      Period 2 · 09:05 - 09:50
+                <div className="lg:col-span-5 border border-slate-200/90 rounded-xl p-3.5 bg-white shadow-2xs flex flex-col justify-between gap-2.5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                      Next Bell Period
+                    </span>
+                    <span className="text-[10px] font-semibold text-[#064E3B] bg-[#10B981]/12 px-2 py-0.5 rounded">
+                      In Session
+                    </span>
+                  </div>
+                  <div className="p-3 rounded-lg bg-[#F8FAFC] border border-slate-200/80 space-y-1">
+                    <div className="text-[13px] font-bold text-[#18181B] tabular-nums">
+                      Period 2 · 09:05 – 09:50
                     </div>
                     <div className="text-[11px] text-slate-600">
                       Grade 10 Chemistry · M. Rao (Lab 01)
@@ -554,7 +579,7 @@ export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
                   <button
                     type="button"
                     onClick={() => onSelectModule('timetable')}
-                    className="w-full py-1.5 rounded-lg text-[11px] font-semibold bg-white border border-slate-200 hover:border-[#10B981] text-[#09090B] transition-colors cursor-pointer"
+                    className="w-full py-2 rounded-lg text-[11px] font-semibold bg-[#F8FAFC] border border-slate-200 hover:border-[#064E3B] hover:bg-[#064E3B] hover:text-white text-[#18181B] transition-colors cursor-pointer"
                   >
                     View Full Timetable
                   </button>
@@ -606,6 +631,9 @@ export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
               <div className="relative">
                 <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
                 <input
+                  id="erp-attendance-search"
+                  name="attendanceSearch"
+                  aria-label="Search attendance by student, roll number, or guardian"
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
@@ -720,6 +748,9 @@ export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
               <div className="relative">
                 <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
                 <input
+                  id="erp-fee-search"
+                  name="feeSearch"
+                  aria-label="Search invoices by ID or student name"
                   type="text"
                   value={feeSearch}
                   onChange={(e) => setFeeSearch(e.target.value)}

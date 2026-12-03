@@ -65,12 +65,12 @@
 
 /* Hero Floating Glass Widgets - deep smoked glass for crisp contrast */
 .hero-glass-panel {
-  background: rgba(9, 9, 11, 0.295);
+  background: rgba(9, 9, 11, 0.251);
   -webkit-backdrop-filter: blur(22px) saturate(1.35);
   backdrop-filter: blur(22px) saturate(1.35);
   border: 1px solid rgba(255, 255, 255, 0.22);
   box-shadow:
-    0 20px 44px -16px rgba(9, 9, 11, 0.56),
+    0 20px 44px -16px rgba(9, 9, 11, 0.189),
     0 1px 0 0 rgba(255, 255, 255, 0.18) inset;
 }
 

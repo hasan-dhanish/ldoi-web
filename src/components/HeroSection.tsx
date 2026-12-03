@@ -96,60 +96,59 @@ const Floating3DCard: React.FC<Floating3DCardProps> = ({
           : { y: parallaxY, transformStyle: 'preserve-3d' }
       }
     >
+      {/* Entrance Layer: delayed zoom-in from out of screen */}
       <motion.div
-        ref={cardRef}
-        onPointerEnter={handlePointerEnter}
-        onPointerMove={handlePointerMove}
-        onPointerLeave={handlePointerLeave}
         initial={
           prefersReducedMotion
             ? false
             : {
-              scale: 1.6,
-              x: entryX,
-              y: entryY,
-              z: 180,
-            }
+                scale: 1.6,
+                x: entryX,
+                y: entryY,
+                z: 200,
+              }
         }
         animate={
           isReady || prefersReducedMotion
             ? {
-              scale: 1,
-              x: 0,
-              y: 0,
-              z: 0,
-            }
+                scale: 1,
+                x: 0,
+                y: 0,
+                z: 60,
+              }
             : {
-              scale: 1.6,
-              x: entryX,
-              y: entryY,
-              z: 180,
-            }
-        }
-        style={
-          prefersReducedMotion
-            ? { transform: `rotateY(${baseRotateY}deg)` }
-            : {
-              rotateY,
-              rotateX,
-              transformStyle: 'preserve-3d',
-            }
-        }
-        whileHover={
-          prefersReducedMotion
-            ? undefined
-            : {
-              scale: 1.05,
-              transition: { type: 'spring', stiffness: 280, damping: 22 },
-            }
+                scale: 1.6,
+                x: entryX,
+                y: entryY,
+                z: 200,
+              }
         }
         transition={{
           duration: 0.95,
           delay: 0.85 + entryDelay,
           ease: [0.16, 1, 0.3, 1],
         }}
-        className="hero-glass-panel rounded-2xl p-4 text-white w-[245px] h-[152px] flex flex-col justify-between relative cursor-pointer shadow-[0_28px_55px_-14px_rgba(0,0,0,0.6),0_0_0_1px_rgba(255,255,255,0.22)_inset]"
+        style={{ transformStyle: 'preserve-3d' }}
       >
+        {/* Interactive Hover Layer: instant spring response on both enter & leave */}
+        <motion.div
+          ref={cardRef}
+          onPointerEnter={handlePointerEnter}
+          onPointerMove={handlePointerMove}
+          onPointerLeave={handlePointerLeave}
+          style={
+            prefersReducedMotion
+              ? { transform: `rotateY(${baseRotateY}deg)` }
+              : {
+                  rotateY,
+                  rotateX,
+                  transformStyle: 'preserve-3d',
+                }
+          }
+          whileHover={prefersReducedMotion ? undefined : { scale: 1.05 }}
+          transition={{ type: 'spring', stiffness: 340, damping: 24 }}
+          className="pointer-events-auto hero-glass-panel rounded-2xl p-4 text-white w-[225px] h-[145px] flex flex-col justify-between relative cursor-pointer shadow-[0_28px_55px_-14px_rgba(0,0,0,0.6),0_0_0_1px_rgba(255,255,255,0.22)_inset]"
+        >
         {/* Dynamic Per-Card Specular Spotlight (only visible while hovering) */}
         <motion.div
           aria-hidden="true"
@@ -167,6 +166,7 @@ const Floating3DCard: React.FC<Floating3DCardProps> = ({
         >
           {children}
         </div>
+        </motion.div>
       </motion.div>
     </motion.div>
   );
@@ -302,7 +302,7 @@ export const HeroSection: React.FC<HeroSectionProps> = () => {
       <div className="relative z-10 max-w-7xl w-full mx-auto my-auto py-6 grid grid-cols-1 lg:grid-cols-12 items-center gap-6">
         {/* Left Column: 2 Identically Sized 3D Cards */}
         <div
-          className="hidden lg:flex lg:col-span-3 flex-col items-start gap-14 xl:gap-16"
+          className="hidden lg:flex lg:col-span-3 relative z-20 flex-col items-start gap-14 xl:gap-16"
           style={{ perspective: '1000px' }}
         >
           {/* Top-Left Card: Cumulative Grade */}
@@ -319,9 +319,6 @@ export const HeroSection: React.FC<HeroSectionProps> = () => {
                 <Award className="w-3.5 h-3.5 text-[#10B981]" />
                 <span>Cumulative Grade</span>
               </div>
-              <span className="text-[10px] uppercase tracking-wider text-white/55">
-                Term 2
-              </span>
             </div>
 
             <div className="flex items-baseline gap-2.5">
@@ -374,9 +371,6 @@ export const HeroSection: React.FC<HeroSectionProps> = () => {
                 <CreditCard className="w-3.5 h-3.5 text-[#10B981]" />
                 <span>Fee Collection</span>
               </div>
-              <span className="text-[10px] uppercase tracking-wider text-white/55">
-                Term 2
-              </span>
             </div>
 
             <div className="flex items-baseline gap-2.5">
@@ -408,7 +402,7 @@ export const HeroSection: React.FC<HeroSectionProps> = () => {
               ? undefined
               : { y: headlineY, opacity: headlineOpacity }
           }
-          className="lg:col-span-6 text-center lg:-mt-14"
+          className="lg:col-span-6 relative z-10 pointer-events-none text-center lg:-mt-14"
         >
           <h1 className="font-hero-display text-4xl sm:text-[46px] lg:text-[46px] xl:text-[54px] font-bold tracking-tight text-[#F8FAFC] leading-[1.08] drop-shadow-[0_2px_18px_rgba(0,0,0,0.45)]">
             <span className="block overflow-hidden pb-1">
@@ -444,7 +438,7 @@ export const HeroSection: React.FC<HeroSectionProps> = () => {
 
         {/* Right Column: 2 Identically Sized 3D Cards */}
         <div
-          className="hidden lg:flex lg:col-span-3 flex-col items-end gap-14 xl:gap-16"
+          className="hidden lg:flex lg:col-span-3 relative z-20 flex-col items-end gap-14 xl:gap-16"
           style={{ perspective: '1000px' }}
         >
           {/* Top-Right Card: Today's Attendance */}
@@ -508,9 +502,6 @@ export const HeroSection: React.FC<HeroSectionProps> = () => {
                 <Clock className="w-3.5 h-3.5 text-[#10B981]" />
                 <span>Active Classes</span>
               </div>
-              <span className="text-[10px] uppercase tracking-wider text-[#D9FF43]">
-                Live
-              </span>
             </div>
 
             <div className="flex items-baseline gap-2">

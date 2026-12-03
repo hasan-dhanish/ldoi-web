@@ -53,15 +53,25 @@ export const TopNav: React.FC<TopNavProps> = ({ onOpenDemoModal }) => {
           ))}
         </nav>
 
-        {/* Top Right: Detached Book a Demo Button */}
+        {/* Top Right: Detached Glassmorphic Book a Demo Button with Pop-Fill Circle */}
         <div className="hidden md:flex pointer-events-auto items-center">
           <button
             type="button"
             onClick={onOpenDemoModal}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-[13px] font-semibold bg-[#064E3B] hover:bg-[#053E2F] text-[#F8FAFC] shadow-md border border-[#10B981]/35 transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D9FF43]"
+            className="group relative overflow-hidden glass-nav-top inline-flex items-center gap-2.5 pl-4 pr-2 py-1.5 rounded-2xl text-[13px] font-semibold text-[#F8FAFC] transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D9FF43]"
           >
-            <span>Book a Demo</span>
-            <ArrowRight className="w-3.5 h-3.5 text-[#D9FF43]" />
+            {/* Expanding circle centered on the arrow badge */}
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-[#064E3B] transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[14]"
+            />
+            <span className="relative z-10">Book a Demo</span>
+            <span
+              aria-hidden="true"
+              className="relative z-10 w-7 h-7 rounded-full flex items-center justify-center text-[#D9FF43] border border-[#10B981]/35 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:border-transparent"
+            >
+              <ArrowRight className="w-3.5 h-3.5" />
+            </span>
           </button>
         </div>
 
