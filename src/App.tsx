@@ -1,12 +1,59 @@
-import { TopNav } from './components/TopNav';
-import { HeroSection } from './components/HeroSection';
-import { LaptopShowcaseSection } from './components/LaptopShowcaseSection';
-import { IntroductionSection } from './components/IntroductionSection';
-import { PortalsSection } from './components/PortalsSection';
-import { HowItWorksSection } from './components/HowItWorksSection';
-import { FinalCtaSection } from './components/FinalCtaSection';
+import { useCallback, useEffect, useState } from 'react';
+import { TopNav, type SitePage } from './components/TopNav';
+import { CompanyHomePage } from './components/CompanyHomePage';
+import { SchoolErpPage } from './components/SchoolErpPage';
+
+function getPageFromHash(): SitePage {
+  if (typeof window === 'undefined') return 'home';
+  return window.location.hash.startsWith('#/school-erp')
+    ? 'school-erp'
+    : 'home';
+}
 
 export function App() {
+  const [activePage, setActivePage] = useState<SitePage>(getPageFromHash);
+
+  useEffect(() => {
+    const onHashChange = () => {
+      setActivePage(getPageFromHash());
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  const navigateTo = useCallback(
+    (page: SitePage, sectionId?: string) => {
+      const targetHash = page === 'school-erp' ? '#/school-erp' : '#/';
+      if (window.location.hash !== targetHash) {
+        window.history.pushState(null, '', targetHash);
+      }
+
+      const isPageChange = page !== activePage;
+      setActivePage(page);
+
+      const scrollTarget = () => {
+        if (sectionId) {
+          const el = document.getElementById(sectionId);
+          if (el) {
+            el.scrollIntoView({ behavior: 'smooth' });
+            return;
+          }
+        }
+        window.scrollTo({ top: 0, behavior: isPageChange ? 'auto' : 'smooth' });
+      };
+
+      if (isPageChange) {
+        window.scrollTo({ top: 0, behavior: 'auto' });
+        if (sectionId) {
+          window.setTimeout(scrollTarget, 60);
+        }
+      } else {
+        scrollTarget();
+      }
+    },
+    [activePage]
+  );
+
   const scrollToContact = () => {
     const el = document.getElementById('final-cta');
     if (el) {
@@ -16,20 +63,29 @@ export function App() {
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] text-[#18181B] flex flex-col">
-      <TopNav onOpenDemoModal={scrollToContact} />
+      <TopNav
+        activePage={activePage}
+        onNavigate={navigateTo}
+        onOpenDemoModal={scrollToContact}
+      />
 
       <main className="flex-1">
-        <HeroSection />
-        <LaptopShowcaseSection />
-        <IntroductionSection />
-        <PortalsSection />
-        <HowItWorksSection />
-        <FinalCtaSection />
+        {activePage === 'school-erp' ? (
+          <SchoolErpPage />
+        ) : (
+          <CompanyHomePage
+            onOpenSchoolErp={() => navigateTo('school-erp')}
+          />
+        )}
       </main>
 
       <footer className="py-10 px-4 sm:px-8 bg-[#09090B] border-t border-white/10 text-white/75 text-sm">
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => navigateTo('home', 'top')}
+            className="flex items-center gap-2.5 text-left cursor-pointer"
+          >
             <img
               src="images/ldoi-logo.jpg"
               alt="LDOI Logo"
@@ -40,27 +96,54 @@ export function App() {
                 LDOI
               </span>
               <span className="text-xs text-white/60">
-                School ERP &amp; Connected Campus Systems
+                ERP, POS &amp; Connected Hardware Systems
               </span>
             </div>
-          </div>
+          </button>
 
           <div className="flex flex-wrap items-center gap-5 text-xs">
-            <a href="#features" className="hover:text-white transition-colors">
-              Features
-            </a>
-            <a href="#portals" className="hover:text-white transition-colors">
-              Solutions
-            </a>
-            <a href="#introduction" className="hover:text-white transition-colors">
+            <button
+              type="button"
+              onClick={() => navigateTo('home', 'top')}
+              className="hover:text-white transition-colors cursor-pointer"
+            >
+              Home
+            </button>
+            <button
+              type="button"
+              onClick={() => navigateTo('school-erp')}
+              className="hover:text-white transition-colors cursor-pointer"
+            >
+              School ERP
+            </button>
+            <button
+              type="button"
+              onClick={() => navigateTo('home', 'products')}
+              className="hover:text-white transition-colors cursor-pointer"
+            >
               Products
-            </a>
-            <a href="#how-it-works" className="hover:text-white transition-colors">
-              Resources
-            </a>
-            <a href="#final-cta" className="hover:text-white transition-colors">
+            </button>
+            <button
+              type="button"
+              onClick={() => navigateTo('home', 'solutions')}
+              className="hover:text-white transition-colors cursor-pointer"
+            >
+              Solutions
+            </button>
+            <button
+              type="button"
+              onClick={() => navigateTo('home', 'about')}
+              className="hover:text-white transition-colors cursor-pointer"
+            >
               About Us
-            </a>
+            </button>
+            <button
+              type="button"
+              onClick={() => navigateTo('home', 'final-cta')}
+              className="hover:text-white transition-colors cursor-pointer"
+            >
+              Contact Us
+            </button>
           </div>
         </div>
       </footer>

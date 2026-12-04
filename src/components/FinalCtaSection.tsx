@@ -2,18 +2,33 @@ import React, { useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight, CheckCircle2, ChevronDown } from 'lucide-react';
 
-const NEED_OPTIONS = [
+const SCHOOL_NEED_OPTIONS = [
   'a full campus ERP',
   'attendance & RFID sync',
   'fee & billing automation',
   'a live principal walkthrough',
 ];
 
-export const FinalCtaSection: React.FC = () => {
+const COMPANY_NEED_OPTIONS = [
+  'LDOI School ERP',
+  'POS & billing systems',
+  'RFID & biometric hardware',
+  'a custom enterprise rollout',
+];
+
+interface FinalCtaSectionProps {
+  variant?: 'school-erp' | 'company';
+}
+
+export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({
+  variant = 'school-erp',
+}) => {
+  const needOptions =
+    variant === 'company' ? COMPANY_NEED_OPTIONS : SCHOOL_NEED_OPTIONS;
   const prefersReducedMotion = useReducedMotion();
   const [contactName, setContactName] = useState('');
   const [schoolName, setSchoolName] = useState('');
-  const [selectedNeed, setSelectedNeed] = useState(NEED_OPTIONS[0]);
+  const [selectedNeed, setSelectedNeed] = useState(needOptions[0]);
   const [submitted, setSubmitted] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -26,8 +41,10 @@ export const FinalCtaSection: React.FC = () => {
     setSubmitted(false);
     setContactName('');
     setSchoolName('');
-    setSelectedNeed(NEED_OPTIONS[0]);
+    setSelectedNeed(needOptions[0]);
   };
+
+  const isCompany = variant === 'company';
 
   return (
     <section
@@ -87,12 +104,14 @@ export const FinalCtaSection: React.FC = () => {
             {/* Eyebrow + Editorial 2-line Heading */}
             <div className="space-y-3">
               <p className="text-xs font-semibold tracking-wide text-[#10B981]">
-                Book a Demo
+                {isCompany ? 'Contact Us' : 'Book a Demo'}
               </p>
               <h2 className="font-hero-display text-3xl sm:text-5xl font-bold tracking-tight leading-[1.08] text-[#F8FAFC]">
-                Let&apos;s give your campus
+                {isCompany
+                  ? "Let's build your"
+                  : "Let's give your campus"}
                 <span className="block font-serif-editorial italic font-normal text-[#D9FF43] text-[1.08em] mt-0.5">
-                  its calm desk
+                  {isCompany ? 'connected stack' : 'its calm desk'}
                 </span>
               </h2>
             </div>
@@ -121,8 +140,12 @@ export const FinalCtaSection: React.FC = () => {
                 required
                 value={schoolName}
                 onChange={(e) => setSchoolName(e.target.value)}
-                placeholder="your school"
-                aria-label="Your school"
+                placeholder={
+                  variant === 'company' ? 'your organization' : 'your school'
+                }
+                aria-label={
+                  variant === 'company' ? 'Your organization' : 'Your school'
+                }
                 className="inline-block w-44 sm:w-56 bg-transparent border-b border-white/25 focus:border-[#D9FF43] focus:outline-none px-1 pb-0.5 font-serif-editorial italic font-normal text-[#D9FF43] placeholder:text-[#D9FF43]/65 transition-colors"
               />
               <span>. I&apos;m looking</span>
@@ -137,7 +160,7 @@ export const FinalCtaSection: React.FC = () => {
                   aria-label="What you are looking for"
                   className="appearance-none bg-transparent pr-8 pl-1 pb-0.5 font-serif-editorial italic font-normal text-[#D9FF43] focus:outline-none cursor-pointer"
                 >
-                  {NEED_OPTIONS.map((opt) => (
+                  {needOptions.map((opt) => (
                     <option
                       key={opt}
                       value={opt}

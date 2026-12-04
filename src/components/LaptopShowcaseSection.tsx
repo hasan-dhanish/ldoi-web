@@ -121,7 +121,7 @@ const FEATURE_ROW_2: RollingFeature[] = [
 const FeatureMarqueeCard: React.FC<{ feature: RollingFeature }> = ({
   feature,
 }) => (
-  <div className="pointer-events-auto w-[270px] sm:w-[300px] shrink-0 rounded-2xl p-4 bg-[#F8FAFC]/90 backdrop-blur-md border border-[#E2E8F0] hover:border-[#10B981]/60 hover:bg-white transition-colors duration-200 shadow-[0_12px_28px_-12px_rgba(9,9,11,0.08)] flex flex-col justify-between gap-2.5 cursor-default">
+  <div className="pointer-events-auto w-[270px] sm:w-[300px] shrink-0 rounded-2xl p-4 bg-[#F8FAFC]/95 backdrop-blur-md border border-[#E2E8F0] hover:border-[#10B981]/60 hover:bg-white transition-colors duration-200 shadow-[0_14px_32px_-10px_rgba(9,9,11,0.16),0_4px_12px_-4px_rgba(6,78,59,0.08)] flex flex-col justify-between gap-2.5 cursor-default">
     <div className="flex items-center justify-between gap-2">
       <div className="w-8 h-8 rounded-lg bg-[#064E3B]/10 border border-[#064E3B]/15 text-[#064E3B] flex items-center justify-center shrink-0">
         {feature.icon}
@@ -253,7 +253,7 @@ export const LaptopShowcaseSection: React.FC = () => {
       {/* Rolling Feature Cards Marquee Layer Behind Tablet */}
       <div
         aria-hidden="true"
-        className="pointer-events-none select-none absolute inset-x-0 top-[24%] bottom-6 z-[2] flex flex-col justify-center gap-5 overflow-hidden"
+        className="pointer-events-none select-none absolute inset-x-0 top-[16%] bottom-24 z-[2] flex flex-col justify-center gap-5 overflow-hidden"
         style={{
           maskImage:
             'linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%)',

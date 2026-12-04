@@ -57,6 +57,15 @@
     0 1px 0 0 rgba(255, 255, 255, 0.2) inset;
 }
 
+.glass-curved-strip {
+  background: rgba(8, 21, 16, 0.34);
+  -webkit-backdrop-filter: blur(20px) saturate(1.5);
+  backdrop-filter: blur(20px) saturate(1.5);
+  border-top: 1px solid rgba(255, 255, 255, 0.24);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow: 0 1px 0 0 rgba(255, 255, 255, 0.2) inset;
+}
+
 .glass-nav-scrolled {
   background: rgba(248, 250, 252, 0.9);
   -webkit-backdrop-filter: blur(22px) saturate(1.35);
@@ -89,6 +98,7 @@
 @media (prefers-reduced-transparency: reduce) {
 
   .glass-nav-top,
+  .glass-curved-strip,
   .hero-glass-panel,
   .hero-glass-dock {
     background: rgba(9, 9, 11, 0.94);
