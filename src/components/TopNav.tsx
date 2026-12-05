@@ -9,7 +9,7 @@ import {
   Cpu,
 } from 'lucide-react';
 
-export type SitePage = 'home' | 'school-erp';
+export type SitePage = 'home' | 'school-erp' | 'about';
 
 interface TopNavProps {
   activePage: SitePage;

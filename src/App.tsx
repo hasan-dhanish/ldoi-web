@@ -2,12 +2,13 @@ import { useCallback, useEffect, useState } from 'react';
 import { TopNav, type SitePage } from './components/TopNav';
 import { CompanyHomePage } from './components/CompanyHomePage';
 import { SchoolErpPage } from './components/SchoolErpPage';
+import { AboutUsPage } from './components/AboutUsPage';
 
 function getPageFromHash(): SitePage {
   if (typeof window === 'undefined') return 'home';
-  return window.location.hash.startsWith('#/school-erp')
-    ? 'school-erp'
-    : 'home';
+  if (window.location.hash.startsWith('#/school-erp')) return 'school-erp';
+  if (window.location.hash.startsWith('#/about')) return 'about';
+  return 'home';
 }
 
 export function App() {
@@ -23,7 +24,12 @@ export function App() {
 
   const navigateTo = useCallback(
     (page: SitePage, sectionId?: string) => {
-      const targetHash = page === 'school-erp' ? '#/school-erp' : '#/';
+      const targetHash =
+        page === 'school-erp'
+          ? '#/school-erp'
+          : page === 'about'
+            ? '#/about'
+            : '#/';
       if (window.location.hash !== targetHash) {
         window.history.pushState(null, '', targetHash);
       }
@@ -72,9 +78,12 @@ export function App() {
       <main className="flex-1">
         {activePage === 'school-erp' ? (
           <SchoolErpPage />
+        ) : activePage === 'about' ? (
+          <AboutUsPage onBackHome={() => navigateTo('home', 'top')} />
         ) : (
           <CompanyHomePage
             onOpenSchoolErp={() => navigateTo('school-erp')}
+            onOpenAbout={() => navigateTo('about')}
           />
         )}
       </main>
