@@ -1,18 +1,15 @@
-import React, { useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 import {
   motion,
   useReducedMotion,
   useScroll,
   useTransform,
-  type MotionValue,
 } from 'framer-motion';
-import { ArrowLeft } from 'lucide-react';
-import { ShaderBackground } from './ui/saddu';
 import { DottedGlobe } from './ui/DottedGlobe';
 import { TeamLanyardRail, type LanyardMember } from './ui/team-lanyard-rail';
 
 interface AboutUsPageProps {
-  onBackHome: () => void;
+  onBackHome?: () => void;
 }
 
 const TEAM_MEMBERS: LanyardMember[] = [
@@ -58,50 +55,54 @@ const TEAM_MEMBERS: LanyardMember[] = [
   },
 ];
 
-interface ScrollRevealCellProps {
-  progress: MotionValue<number>;
-  range: [number, number];
+interface ZoomOutCellProps {
+  index: number;
   reducedMotion: boolean;
   className: string;
   children: React.ReactNode;
 }
 
-const ScrollRevealCell: React.FC<ScrollRevealCellProps> = ({
-  progress,
-  range,
+const ZoomOutCell: React.FC<ZoomOutCellProps> = ({
+  index,
   reducedMotion,
   className,
   children,
-}) => {
-  const opacity = useTransform(progress, range, [0, 1]);
-  const y = useTransform(progress, range, [26, 0]);
-  const scale = useTransform(progress, range, [0.96, 1]);
+}) => (
+  <motion.div
+    initial={reducedMotion ? false : { opacity: 0, scale: 1.24 }}
+    animate={{ opacity: 1, scale: 1 }}
+    transition={{
+      duration: 0.48,
+      delay: index * 0.2,
+      ease: [0.22, 1, 0.36, 1],
+    }}
+    className={className}
+  >
+    {children}
+  </motion.div>
+);
 
-  return (
-    <motion.div
-      style={reducedMotion ? undefined : { opacity, y, scale }}
-      className={className}
-    >
-      {children}
-    </motion.div>
-  );
-};
-
-export const AboutUsPage: React.FC<AboutUsPageProps> = ({
-  onBackHome,
-}) => {
+export const AboutUsPage: React.FC<AboutUsPageProps> = () => {
   const prefersReducedMotion = !!useReducedMotion();
   const bentoRef = useRef<HTMLElement>(null);
 
+  useEffect(() => {
+    const prev = document.title;
+    document.title = 'About Us | LDOI';
+    return () => {
+      document.title = prev;
+    };
+  }, []);
+
   const { scrollYProgress: bentoProgress } = useScroll({
     target: bentoRef,
-    offset: ['start 0.65', 'end end'],
+    offset: ['start start', 'end start'],
   });
 
-  const prismY = useTransform(bentoProgress, [0, 1], [18, -18]);
-  const raysRotate = useTransform(bentoProgress, [0, 1], [0, 45]);
-  const emblemScale = useTransform(bentoProgress, [0, 0.5, 1], [0.92, 1.06, 0.94]);
-  const tunnelScale = useTransform(bentoProgress, [0, 0.5, 1], [0.94, 1.06, 0.96]);
+  const prismY = useTransform(bentoProgress, [0, 1], [0, -24]);
+  const raysRotate = useTransform(bentoProgress, [0, 1], [0, 40]);
+  const emblemScale = useTransform(bentoProgress, [0, 1], [1, 1.08]);
+  const tunnelScale = useTransform(bentoProgress, [0, 1], [1, 1.08]);
 
   return (
     <div
@@ -115,71 +116,24 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = ({
         } as React.CSSProperties
       }
     >
-      {/* HERO / COMPANY INTRO (FULL SCREEN) */}
-      <section className="relative min-h-[100svh] flex items-center overflow-hidden pt-28 pb-16 px-5 sm:px-8 border-b border-[#181716]/10 bg-[#F4F5F7]">
-        <div className="pointer-events-none absolute inset-0 opacity-[0.14] grayscale">
-          <ShaderBackground className="w-full h-full" />
-        </div>
-
-        <div className="relative z-10 max-w-7xl w-full mx-auto space-y-8">
-          <button
-            type="button"
-            onClick={onBackHome}
-            className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#3F3A34] hover:text-[#F26422] transition-colors cursor-pointer"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Back to Home</span>
-          </button>
-
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-end">
-            <motion.div
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-              className="lg:col-span-7 space-y-4"
-            >
-              <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#F26422]">
-                <span className="w-2 h-2 rounded-full bg-[#F26422]" />
-                About LDOI
-              </span>
-              <h1 className="font-hero-display text-4xl sm:text-5xl lg:text-[58px] font-bold tracking-[-0.03em] leading-[1.06] text-[#181716]">
-                <span className="block">Simplify complexity.</span>
-                <span className="block font-serif-editorial italic font-normal text-[#F26422] tracking-normal">
-                  Engineer possibilities.
-                </span>
-              </h1>
-            </motion.div>
-
-            <motion.div
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-              className="lg:col-span-5"
-            >
-              <p className="text-base sm:text-[17px] text-[#52525B] leading-relaxed">
-                LDOI is a software and hardware engineering company building
-                connected systems for modern institutions and businesses—from
-                multi-portal School ERP and rapid POS billing to RFID,
-                biometric, and automated edge devices.
-              </p>
-            </motion.div>
-          </div>
-        </div>
-      </section>
-
-      {/* FULL-SCREEN DARK OBSIDIAN & ORANGE ARCHITECTURAL HAIRLINE BENTO (SCROLL-TO-REVEAL ONE BY ONE) */}
+      {/* HERO SECTION: FULL-SCREEN DARK OBSIDIAN & ORANGE BENTO (ZOOM-OUT ENTRANCE) */}
       <section
         ref={bentoRef}
-        className="relative w-full lg:h-[230svh] bg-[#161514] text-white border-y border-white/12"
+        className="relative w-full min-h-[100svh] lg:h-[100svh] bg-[#161514] text-white border-b border-white/12 overflow-hidden"
       >
-        {/* Sticky 3-Row x 4-Column Full-Screen Architectural Hairline Bento Matrix */}
-        <div className="lg:sticky lg:top-0 w-full min-h-[100svh] lg:h-[100svh] grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 lg:grid-rows-3">
+        {/* Floating "About Us" Title */}
+        <h1 className="pointer-events-none absolute top-16 sm:top-[68px] left-7 sm:left-8 lg:left-9 z-20 font-hero-display text-lg sm:text-xl font-bold tracking-[-0.02em] text-white/95 flex items-center gap-2.5">
+          <span className="w-2 h-2 rounded-full bg-[#F26422]" />
+          <span>About Us</span>
+        </h1>
+
+        {/* 3-Row x 4-Column Full-Screen Architectural Hairline Bento Matrix */}
+        <div className="w-full min-h-[100svh] lg:h-[100svh] grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 lg:grid-rows-3">
           {/* ROW 1, COL 1: Precision in Every Detail */}
-          <ScrollRevealCell
-            progress={bentoProgress}
-            range={[0.04, 0.14]}
+          <ZoomOutCell
+            index={0}
             reducedMotion={prefersReducedMotion}
-            className="grain-card grain-card-dark relative overflow-hidden bg-[#161514] p-7 sm:p-8 lg:p-9 flex flex-col justify-end border-b border-white/12 md:border-r"
+            className="grain-card grain-card-dark relative overflow-hidden bg-[#161514] pt-32 sm:pt-36 p-7 sm:p-8 lg:p-9 flex flex-col justify-end border-b border-white/12 md:border-r"
           >
             <div
               aria-hidden="true"
@@ -197,14 +151,13 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = ({
                 Built on attention to detail, thoughtful design, and uncompromising quality.
               </p>
             </div>
-          </ScrollRevealCell>
+          </ZoomOutCell>
 
           {/* ROW 1, COL 2: Reliability Above All */}
-          <ScrollRevealCell
-            progress={bentoProgress}
-            range={[0.13, 0.23]}
+          <ZoomOutCell
+            index={1}
             reducedMotion={prefersReducedMotion}
-            className="grain-card grain-card-dark relative overflow-hidden bg-[#1B1918] p-7 sm:p-8 lg:p-9 flex flex-col justify-end border-b border-white/12 lg:border-r"
+            className="grain-card grain-card-dark relative overflow-hidden bg-[#1B1918] pt-32 sm:pt-36 p-7 sm:p-8 lg:p-9 flex flex-col justify-end border-b border-white/12 lg:border-r"
           >
             <div
               aria-hidden="true"
@@ -222,14 +175,13 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = ({
                 Systems people depend on — prioritising consistency, security, and long-term performance.
               </p>
             </div>
-          </ScrollRevealCell>
+          </ZoomOutCell>
 
           {/* ROW 1, COL 3–4 (2 cols): Built to Make an Impact + Scroll-Scaled Emblem */}
-          <ScrollRevealCell
-            progress={bentoProgress}
-            range={[0.22, 0.32]}
+          <ZoomOutCell
+            index={2}
             reducedMotion={prefersReducedMotion}
-            className="grain-card grain-card-dark md:col-span-2 relative overflow-hidden bg-[#161514] p-7 sm:p-8 lg:p-9 flex flex-col justify-end border-b border-white/12"
+            className="grain-card grain-card-dark md:col-span-2 relative overflow-hidden bg-[#161514] pt-32 sm:pt-36 p-7 sm:p-8 lg:p-9 flex flex-col justify-end border-b border-white/12"
           >
             <div
               aria-hidden="true"
@@ -265,12 +217,11 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = ({
                 We measure success by the meaningful difference our solutions make in everyday operations.
               </p>
             </div>
-          </ScrollRevealCell>
+          </ZoomOutCell>
 
           {/* ROW 2, COL 1: Innovation with Purpose + Radial Starburst */}
-          <ScrollRevealCell
-            progress={bentoProgress}
-            range={[0.31, 0.41]}
+          <ZoomOutCell
+            index={3}
             reducedMotion={prefersReducedMotion}
             className="grain-card grain-card-dark relative overflow-hidden bg-[#1B1918] p-7 sm:p-8 lg:p-9 flex flex-col justify-end border-b border-white/12 md:border-r"
           >
@@ -318,12 +269,11 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = ({
                 New technologies applied to solve real-world problems, not simply to follow trends.
               </p>
             </div>
-          </ScrollRevealCell>
+          </ZoomOutCell>
 
           {/* ROW 2, COL 2–3 (2 cols): OUR VISION (Dark Anchor) + Soft Orange Glow + Rotating Dotted Globe */}
-          <ScrollRevealCell
-            progress={bentoProgress}
-            range={[0.40, 0.50]}
+          <ZoomOutCell
+            index={4}
             reducedMotion={prefersReducedMotion}
             className="grain-card grain-card-dark md:col-span-2 relative overflow-hidden bg-[#161514] text-white p-7 sm:p-8 lg:p-9 flex flex-col justify-between border-b border-white/12 lg:border-r"
           >
@@ -356,12 +306,11 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = ({
                 To build a future powered by connected, intelligent systems that redefine how the world works.
               </p>
             </div>
-          </ScrollRevealCell>
+          </ZoomOutCell>
 
           {/* ROW 2, COL 4: People at the Centre */}
-          <ScrollRevealCell
-            progress={bentoProgress}
-            range={[0.49, 0.59]}
+          <ZoomOutCell
+            index={5}
             reducedMotion={prefersReducedMotion}
             className="grain-card grain-card-dark relative overflow-hidden bg-[#1B1918] p-7 sm:p-8 lg:p-9 flex flex-col justify-end border-b border-white/12"
           >
@@ -381,12 +330,11 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = ({
                 Designed around the people who use our systems — intuitive, accessible, and meaningful.
               </p>
             </div>
-          </ScrollRevealCell>
+          </ZoomOutCell>
 
           {/* ROW 3, COL 1–2 (2 cols): OUR MISSION (Dark Anchor) + Soft Orange Glow + Animated Prism */}
-          <ScrollRevealCell
-            progress={bentoProgress}
-            range={[0.58, 0.68]}
+          <ZoomOutCell
+            index={6}
             reducedMotion={prefersReducedMotion}
             className="grain-card grain-card-dark md:col-span-2 relative overflow-hidden bg-[#161514] text-white p-7 sm:p-8 lg:p-9 flex flex-col justify-between border-b lg:border-b-0 border-white/12 lg:border-r"
           >
@@ -455,12 +403,11 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = ({
                 We turn complex challenges into simple, reliable systems through purposeful software and engineering.
               </p>
             </div>
-          </ScrollRevealCell>
+          </ZoomOutCell>
 
           {/* ROW 3, COL 3: Integrity in Every Action */}
-          <ScrollRevealCell
-            progress={bentoProgress}
-            range={[0.67, 0.77]}
+          <ZoomOutCell
+            index={7}
             reducedMotion={prefersReducedMotion}
             className="grain-card grain-card-dark relative overflow-hidden bg-[#1B1918] p-7 sm:p-8 lg:p-9 flex flex-col justify-end border-b md:border-b-0 md:border-r border-white/12"
           >
@@ -480,12 +427,11 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = ({
                 Transparency, honesty, and accountability in every relationship and commitment.
               </p>
             </div>
-          </ScrollRevealCell>
+          </ZoomOutCell>
 
           {/* ROW 3, COL 4: Scroll-Linked Architectural Wireframe Perspective Tunnel */}
-          <ScrollRevealCell
-            progress={bentoProgress}
-            range={[0.76, 0.86]}
+          <ZoomOutCell
+            index={8}
             reducedMotion={prefersReducedMotion}
             className="grain-card grain-card-dark relative overflow-hidden bg-[#161514] p-7 sm:p-8 lg:p-9"
           >
@@ -516,7 +462,7 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = ({
               <circle cx="58" cy="44" r="2.2" fill="#F26422" />
               <circle cx="142" cy="116" r="2.2" fill="#F26422" />
             </motion.svg>
-          </ScrollRevealCell>
+          </ZoomOutCell>
         </div>
       </section>
 

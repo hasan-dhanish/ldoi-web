@@ -156,8 +156,12 @@ export const TopNav: React.FC<TopNavProps> = ({
 
             <button
               type="button"
-              onClick={() => onNavigate('home', 'about')}
-              className="px-3.5 py-1.5 rounded-xl text-[13px] font-medium text-white/90 hover:text-white hover:bg-white/12 transition-colors cursor-pointer"
+              onClick={() => onNavigate('about')}
+              className={`px-3.5 py-1.5 rounded-xl text-[13px] font-medium transition-colors cursor-pointer ${
+                activePage === 'about'
+                  ? 'bg-white/15 text-white'
+                  : 'text-white/90 hover:text-white hover:bg-white/12'
+              }`}
             >
               About Us
             </button>
@@ -206,7 +210,7 @@ export const TopNav: React.FC<TopNavProps> = ({
                 activePage === 'home' ? 'bg-[#F25C19]' : 'bg-[#064E3B]'
               }`}
             />
-            <span className="relative z-10">Book a Demo</span>
+            <span className="relative z-10">Book a Call</span>
             <span
               aria-hidden="true"
               className={`relative z-10 w-7 h-7 rounded-full flex items-center justify-center border transition-transform duration-300 group-hover:translate-x-0.5 group-hover:border-transparent ${
@@ -303,7 +307,7 @@ export const TopNav: React.FC<TopNavProps> = ({
             type="button"
             onClick={() => {
               setMobileOpen(false);
-              onNavigate('home', 'about');
+              onNavigate('about');
             }}
             className="w-full text-left block px-3 py-2.5 rounded-xl text-sm font-medium text-white/90 hover:bg-white/10 hover:text-white cursor-pointer"
           >
@@ -323,7 +327,7 @@ export const TopNav: React.FC<TopNavProps> = ({
                   : 'bg-[#064E3B] hover:bg-[#053E2F]'
               }`}
             >
-              <span>Book a Demo</span>
+              <span>Book a Call</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>

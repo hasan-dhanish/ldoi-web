@@ -64,6 +64,8 @@ export function App() {
     const el = document.getElementById('final-cta');
     if (el) {
       el.scrollIntoView({ behavior: 'smooth' });
+    } else {
+      navigateTo('home', 'final-cta');
     }
   };
 

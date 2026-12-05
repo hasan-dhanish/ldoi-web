@@ -2,73 +2,12 @@ import React from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import { ShaderBackground } from './ui/saddu';
-import {
-  CurvedCardCarousel,
-  type CurvedCarouselItem,
-} from './ui/CurvedCardCarousel';
+import { FinalCtaSection } from './FinalCtaSection';
 
 interface CompanyHomePageProps {
   onOpenSchoolErp?: () => void;
   onOpenAbout?: () => void;
 }
-
-const CAROUSEL_ITEMS: CurvedCarouselItem[] = [
-  {
-    id: 'school-erp',
-    title: 'School ERP',
-    category: 'Flagship · Live',
-    metric: '4 Portals',
-    metricLabel: 'Admin · Teacher · Parent · Student',
-    iconType: 'school',
-    visual: 'spark',
-    isSchoolErp: true,
-  },
-  {
-    id: 'restaurant-pos',
-    title: 'Restaurant POS',
-    category: 'Hospitality',
-    metric: '0.4s',
-    metricLabel: 'Table & Kitchen Sync',
-    iconType: 'restaurant',
-    visual: 'bars',
-  },
-  {
-    id: 'cafe-management',
-    title: 'Café Management',
-    category: 'Counter Billing',
-    metric: '98.2%',
-    metricLabel: 'Cashless Checkout',
-    iconType: 'cafe',
-    visual: 'ring',
-  },
-  {
-    id: 'hardware-automation',
-    title: 'Hardware Automation',
-    category: 'Edge Devices',
-    metric: 'RFID',
-    metricLabel: 'Gates & Biometric Readers',
-    iconType: 'hardware',
-    visual: 'nodes',
-  },
-  {
-    id: 'smart-bells',
-    title: 'Smart Bell Systems',
-    category: 'Automation',
-    metric: 'Auto',
-    metricLabel: 'Scheduled Relay Control',
-    iconType: 'bell',
-    visual: 'timeline',
-  },
-  {
-    id: 'custom-systems',
-    title: 'Connected Systems',
-    category: 'ERP + Hardware',
-    metric: '1 Stack',
-    metricLabel: 'Unified Cloud & Edge',
-    iconType: 'layers',
-    visual: 'pulse',
-  },
-];
 
 export const CompanyHomePage: React.FC<CompanyHomePageProps> = ({
   onOpenSchoolErp,
@@ -80,36 +19,81 @@ export const CompanyHomePage: React.FC<CompanyHomePageProps> = ({
     <>
       <section
         id="top"
-        className="relative min-h-[100svh] w-full overflow-hidden bg-[#F6F2EA] flex items-center px-5 sm:px-8 pt-28 pb-16"
+        className="relative min-h-[100svh] w-full overflow-hidden bg-[#F6F2EA] flex items-center px-5 sm:px-8 pt-24 pb-12"
       >
         {/* Slow Drifting Orbs Behind Static Fluted Glass */}
         <div className="pointer-events-none absolute inset-0 opacity-[0.28]">
           <ShaderBackground className="w-full h-full" />
         </div>
 
-        <div className="relative z-10 max-w-7xl w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-6 items-center">
-          {/* LEFT COLUMN: Headline & Subtext */}
-          <div className="lg:col-span-6 space-y-5 text-left">
-            <h1 className="font-hero-display text-4xl sm:text-5xl lg:text-[62px] font-bold tracking-[-0.03em] leading-[1.06] text-[#181716]">
-              <span className="block">We engineer</span>
-              <span className="block">what moves</span>
-              <span className="block font-serif-editorial italic font-normal text-[#F26422] tracking-normal">
-                business forward.
-              </span>
-            </h1>
+        <div className="relative z-10 max-w-7xl w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-6 items-center">
+          {/* LEFT COLUMN: Headline, Subtext, CTAs & Compact Metrics */}
+          <div className="lg:col-span-6 space-y-7 text-left">
+            <div className="space-y-4">
+              <h1 className="font-hero-display text-4xl sm:text-5xl lg:text-[62px] font-bold tracking-[-0.03em] leading-[1.06] text-[#181716]">
+                <span className="block">We engineer</span>
+                <span className="block">what moves</span>
+                <span className="block font-serif-editorial italic font-normal text-[#F26422] tracking-normal">
+                  business forward.
+                </span>
+              </h1>
 
-            <p className="max-w-lg text-base sm:text-[18px] text-[#3F3A34] leading-relaxed">
-              Purpose-built software and hardware solutions designed to make
-              everyday business operations effortless.
-            </p>
-          </div>
+              <p className="max-w-lg text-base sm:text-[18px] text-[#3F3A34] leading-relaxed">
+                Purpose-built software and hardware solutions designed to make
+                everyday business operations effortless.
+              </p>
+            </div>
 
-          {/* RIGHT COLUMN: Seamless WebGL 3D Curved Glassmorphic Card Carousel */}
-          <div className="lg:col-span-6 relative h-[360px] sm:h-[430px] flex items-center justify-center">
-            <CurvedCardCarousel
-              items={CAROUSEL_ITEMS}
-              onOpenSchoolErp={onOpenSchoolErp}
-            />
+            {/* Primary & Secondary CTA Buttons */}
+            <div className="flex flex-wrap items-center gap-3.5">
+              {onOpenSchoolErp && (
+                <button
+                  type="button"
+                  onClick={onOpenSchoolErp}
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-[#181716] text-[#F6F2EA] text-sm font-semibold hover:bg-[#F26422] transition-colors cursor-pointer group shadow-sm"
+                >
+                  <span>Explore School ERP</span>
+                  <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+                </button>
+              )}
+              {onOpenAbout && (
+                <button
+                  type="button"
+                  onClick={onOpenAbout}
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-[#EFE9DD]/85 backdrop-blur-md border border-[#181716]/15 text-[#181716] text-sm font-semibold hover:border-[#F26422] hover:text-[#F26422] transition-colors cursor-pointer"
+                >
+                  <span>About Us</span>
+                </button>
+              )}
+            </div>
+
+            {/* Compact Metrics / Highlights Row */}
+            <div className="pt-4 border-t border-[#181716]/12 grid grid-cols-3 gap-5 max-w-lg">
+              <div>
+                <div className="font-hero-display text-lg sm:text-xl font-bold tracking-tight text-[#181716]">
+                  4 Portals
+                </div>
+                <div className="text-xs text-[#3F3A34]/80">
+                  Unified School ERP
+                </div>
+              </div>
+              <div>
+                <div className="font-hero-display text-lg sm:text-xl font-bold tracking-tight text-[#181716]">
+                  0.4s
+                </div>
+                <div className="text-xs text-[#3F3A34]/80">
+                  Kitchen &amp; POS Sync
+                </div>
+              </div>
+              <div>
+                <div className="font-hero-display text-lg sm:text-xl font-bold tracking-tight text-[#181716]">
+                  Cloud + Edge
+                </div>
+                <div className="text-xs text-[#3F3A34]/80">
+                  Software &amp; Hardware
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -217,6 +201,9 @@ export const CompanyHomePage: React.FC<CompanyHomePageProps> = ({
           </div>
         </div>
       </section>
+
+      {/* CONTACT US SECTION */}
+      <FinalCtaSection variant="company" />
     </>
   );
 };

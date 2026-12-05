@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
-import { ArrowRight, CheckCircle2, ChevronDown } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { ArrowRight, Check, CheckCircle2, ChevronDown } from 'lucide-react';
+import { BookACallLottieButton } from './ui/BookACallLottieButton';
 
 const SCHOOL_NEED_OPTIONS = [
   'a full campus ERP',
@@ -28,19 +29,50 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({
   const prefersReducedMotion = useReducedMotion();
   const [contactName, setContactName] = useState('');
   const [schoolName, setSchoolName] = useState('');
+  const [contactInfo, setContactInfo] = useState('');
+  const [notes, setNotes] = useState('');
   const [selectedNeed, setSelectedNeed] = useState(needOptions[0]);
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [isClickingCall, setIsClickingCall] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!dropdownOpen) return;
+    const handleOutside = (e: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+        setDropdownOpen(false);
+      }
+    };
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setDropdownOpen(false);
+    };
+    document.addEventListener('mousedown', handleOutside);
+    document.addEventListener('keydown', handleEsc);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      document.removeEventListener('keydown', handleEsc);
+    };
+  }, [dropdownOpen]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!contactName.trim() || !schoolName.trim()) return;
-    setSubmitted(true);
+    if (variant === 'company') {
+      if (!contactInfo.trim()) return;
+      setIsClickingCall(true);
+    } else {
+      setSubmitted(true);
+    }
   };
 
   const handleReset = () => {
+    setIsClickingCall(false);
     setSubmitted(false);
     setContactName('');
     setSchoolName('');
+    setContactInfo('');
+    setNotes('');
     setSelectedNeed(needOptions[0]);
   };
 
@@ -49,11 +81,22 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({
   return (
     <section
       id="final-cta"
-      className="pt-16 sm:pt-24 pb-12 sm:pb-16 px-4 sm:px-8 scroll-mt-20"
-      style={{
-        background:
-          'linear-gradient(180deg, #F8FAFC 0%, #F8FAFC 42%, #09090B 42%, #09090B 100%)',
-      }}
+      className={
+        isCompany
+          ? 'relative w-full min-h-[100svh] flex items-center pt-28 pb-16 px-5 sm:px-8 bg-[#F6F2EA] text-[#181716] border-t border-[#181716]/10 scroll-mt-0 overflow-hidden'
+          : 'pt-16 sm:pt-24 pb-12 sm:pb-16 px-4 sm:px-8 scroll-mt-20'
+      }
+      style={
+        isCompany
+          ? {
+              backgroundImage:
+                'radial-gradient(ellipse 70% 55% at 85% 25%, rgba(242, 100, 34, 0.14) 0%, rgba(246, 242, 234, 0) 65%), radial-gradient(ellipse 60% 50% at 15% 85%, rgba(239, 233, 221, 0.9) 0%, rgba(246, 242, 234, 0) 65%)',
+            }
+          : {
+              background:
+                'linear-gradient(180deg, #F8FAFC 0%, #F8FAFC 42%, #09090B 42%, #09090B 100%)',
+            }
+      }
     >
       <motion.div
         id="contact"
@@ -61,151 +104,403 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.2 }}
         transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-        className="max-w-5xl mx-auto rounded-3xl bg-[#09090B] text-[#F8FAFC] border border-white/15 shadow-2xl overflow-hidden p-8 sm:p-14 md:p-16"
-        style={{
-          backgroundImage:
-            'radial-gradient(ellipse 85% 55% at 50% 0%, rgba(6, 78, 59, 0.55) 0%, rgba(9, 9, 11, 0) 70%)',
-        }}
+        className={
+          isCompany
+            ? 'max-w-4xl w-full mx-auto'
+            : 'max-w-5xl mx-auto rounded-3xl bg-[#09090B] text-[#F8FAFC] border border-white/15 shadow-2xl overflow-hidden p-8 sm:p-14 md:p-16'
+        }
+        style={
+          isCompany
+            ? undefined
+            : {
+                backgroundImage:
+                  'radial-gradient(ellipse 85% 55% at 50% 0%, rgba(6, 78, 59, 0.55) 0%, rgba(9, 9, 11, 0) 70%)',
+              }
+        }
       >
-        {submitted ? (
-          <div className="py-6 space-y-5 max-w-xl">
-            <div className="w-11 h-11 rounded-2xl bg-[#064E3B] border border-[#10B981]/35 text-[#D9FF43] flex items-center justify-center">
-              <CheckCircle2 className="w-5 h-5" />
-            </div>
-
-            <div className="space-y-2">
-              <p className="text-xs font-semibold uppercase tracking-widest text-[#10B981]">
-                Demo Scheduled
-              </p>
-              <h2 className="font-hero-display text-3xl sm:text-4xl font-bold tracking-tight text-[#F8FAFC]">
-                Thanks, {contactName}.{' '}
-                <span className="font-serif-editorial italic font-normal text-[#D9FF43]">
-                  We&apos;ll see {schoolName} soon.
-                </span>
-              </h2>
-              <p className="text-sm sm:text-base text-white/70 leading-relaxed">
-                Our campus onboarding team received your request for{' '}
-                <span className="text-white font-medium">{selectedNeed}</span>{' '}
-                and will reply shortly with tailored walkthrough slots.
-              </p>
-            </div>
-
-            <button
-              type="button"
-              onClick={handleReset}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-semibold bg-[#064E3B] hover:bg-[#053E2F] text-[#F8FAFC] border border-[#10B981]/35 transition-colors cursor-pointer"
-            >
-              <span>Send Another Request</span>
-              <ArrowRight className="w-3.5 h-3.5 text-[#D9FF43]" />
-            </button>
-          </div>
-        ) : (
+        {isCompany ? (
           <form onSubmit={handleSubmit} className="space-y-8 max-w-3xl">
-            {/* Eyebrow + Editorial 2-line Heading */}
+            {/* Eyebrow + Editorial 2-line Heading (constant position) */}
             <div className="space-y-3">
-              <p className="text-xs font-semibold tracking-wide text-[#10B981]">
-                {isCompany ? 'Contact Us' : 'Book a Demo'}
+              <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#F26422]">
+                <span className="w-2 h-2 rounded-full bg-[#F26422]" />
+                <span>{submitted ? 'Call Confirmed' : 'Contact Us'}</span>
               </p>
-              <h2 className="font-hero-display text-3xl sm:text-5xl font-bold tracking-tight leading-[1.08] text-[#F8FAFC]">
-                {isCompany
-                  ? "Let's build your"
-                  : "Let's give your campus"}
-                <span className="block font-serif-editorial italic font-normal text-[#D9FF43] text-[1.08em] mt-0.5">
-                  {isCompany ? 'connected stack' : 'its calm desk'}
+              <h2 className="font-hero-display text-3xl sm:text-5xl font-bold tracking-[-0.03em] leading-[1.08] text-[#181716]">
+                Let&apos;s build your
+                <span className="block font-serif-editorial italic font-normal text-[#F26422] text-[1.08em] mt-0.5">
+                  connected stack
                 </span>
               </h2>
             </div>
 
-            {/* Conversational Fill-in-the-Blank Sentence */}
-            <div className="font-hero-display text-xl sm:text-[28px] font-semibold leading-[1.8] text-[#F8FAFC]/95">
-              <span>Hi LDOI, I&apos;m </span>
-              <input
-                id="contact-name"
-                name="contactName"
-                type="text"
-                required
-                value={contactName}
-                onChange={(e) => setContactName(e.target.value)}
-                placeholder="your name"
-                aria-label="Your name"
-                className="inline-block w-40 sm:w-52 bg-transparent border-b border-white/25 focus:border-[#D9FF43] focus:outline-none px-1 pb-0.5 font-serif-editorial italic font-normal text-[#D9FF43] placeholder:text-[#D9FF43]/65 transition-colors"
-              />
-              <span>,</span>
-              <br className="hidden sm:inline" />
-              <span> from </span>
-              <input
-                id="contact-school"
-                name="schoolName"
-                type="text"
-                required
-                value={schoolName}
-                onChange={(e) => setSchoolName(e.target.value)}
-                placeholder={
-                  variant === 'company' ? 'your organization' : 'your school'
-                }
-                aria-label={
-                  variant === 'company' ? 'Your organization' : 'Your school'
-                }
-                className="inline-block w-44 sm:w-56 bg-transparent border-b border-white/25 focus:border-[#D9FF43] focus:outline-none px-1 pb-0.5 font-serif-editorial italic font-normal text-[#D9FF43] placeholder:text-[#D9FF43]/65 transition-colors"
-              />
-              <span>. I&apos;m looking</span>
-              <br className="hidden sm:inline" />
-              <span> for </span>
-              <span className="relative inline-flex items-center border-b border-white/25 focus-within:border-[#D9FF43] transition-colors">
-                <select
-                  id="contact-need"
-                  name="selectedNeed"
-                  value={selectedNeed}
-                  onChange={(e) => setSelectedNeed(e.target.value)}
-                  aria-label="What you are looking for"
-                  className="appearance-none bg-transparent pr-8 pl-1 pb-0.5 font-serif-editorial italic font-normal text-[#D9FF43] focus:outline-none cursor-pointer"
-                >
-                  {needOptions.map((opt) => (
-                    <option
-                      key={opt}
-                      value={opt}
-                      className="bg-[#09090B] text-[#F8FAFC] not-italic font-sans text-sm"
-                    >
-                      {opt}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown className="w-4 h-4 text-[#D9FF43] pointer-events-none absolute right-1" />
-              </span>
-              <span>.</span>
+            {/* Fixed-Height Content Area so the Button Below Never Moves */}
+            <div className="min-h-[235px] sm:min-h-[260px] flex flex-col justify-center">
+              <AnimatePresence mode="wait">
+                {submitted ? (
+                  <motion.div
+                    key="confirmed-copy"
+                    initial={
+                      prefersReducedMotion
+                        ? false
+                        : { opacity: 0, y: 12, scale: 0.98 }
+                    }
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={
+                      prefersReducedMotion
+                        ? undefined
+                        : { opacity: 0, y: -12, scale: 0.98 }
+                    }
+                    transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                    className="space-y-4"
+                  >
+                    <p className="font-hero-display text-2xl sm:text-[32px] font-bold tracking-tight leading-[1.3] text-[#181716]">
+                      Confirmed the Call,{' '}
+                      <span className="font-serif-editorial italic font-normal text-[#F26422]">
+                        we&apos;ll get back.
+                      </span>
+                    </p>
+                    <p className="text-base sm:text-lg text-[#3F3A34] leading-relaxed max-w-2xl">
+                      Thanks,{' '}
+                      <span className="text-[#181716] font-semibold">
+                        {contactName}
+                      </span>{' '}
+                      ({schoolName}). We received your request for{' '}
+                      <span className="text-[#181716] font-semibold">
+                        {selectedNeed}
+                      </span>{' '}
+                      and will reach out at{' '}
+                      <span className="text-[#181716] font-semibold">
+                        {contactInfo}
+                      </span>{' '}
+                      shortly.
+                    </p>
+                  </motion.div>
+                ) : (
+                  <motion.div
+                    key="form-fields"
+                    initial={
+                      prefersReducedMotion ? false : { opacity: 0, y: 10 }
+                    }
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={
+                      prefersReducedMotion
+                        ? undefined
+                        : { opacity: 0, y: -10, scale: 0.98 }
+                    }
+                    transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                    className="space-y-6"
+                  >
+                    {/* Conversational Fill-in-the-Blank Sentence */}
+                    <div className="font-hero-display text-xl sm:text-[26px] font-semibold leading-[1.85] text-[#181716]">
+                      <span>Hi LDOI, I&apos;m </span>
+                      <input
+                        id="contact-name"
+                        name="contactName"
+                        type="text"
+                        required
+                        value={contactName}
+                        onChange={(e) => setContactName(e.target.value)}
+                        placeholder="your name"
+                        aria-label="Your name"
+                        className="inline-block w-40 sm:w-52 bg-transparent border-b border-[#181716]/25 focus:border-[#F26422] focus:outline-none px-1 pb-0.5 font-serif-editorial italic font-normal text-[#F26422] placeholder:text-[#F26422]/65 transition-colors"
+                      />
+                      <span>,</span>
+                      <br className="hidden sm:inline" />
+                      <span> from </span>
+                      <input
+                        id="contact-school"
+                        name="schoolName"
+                        type="text"
+                        required
+                        value={schoolName}
+                        onChange={(e) => setSchoolName(e.target.value)}
+                        placeholder="your organization"
+                        aria-label="Your organization"
+                        className="inline-block w-44 sm:w-56 bg-transparent border-b border-[#181716]/25 focus:border-[#F26422] focus:outline-none px-1 pb-0.5 font-serif-editorial italic font-normal text-[#F26422] placeholder:text-[#F26422]/65 transition-colors"
+                      />
+                      <span>. I&apos;m looking</span>
+                      <br className="hidden sm:inline" />
+                      <span> for </span>
+                      <div
+                        ref={dropdownRef}
+                        className="relative inline-block align-baseline"
+                      >
+                        <button
+                          type="button"
+                          onClick={() => setDropdownOpen((o) => !o)}
+                          aria-haspopup="listbox"
+                          aria-expanded={dropdownOpen}
+                          className="inline-flex items-center gap-2 bg-transparent border-b border-[#181716]/25 focus:border-[#F26422] focus:outline-none pr-1 pl-1 pb-0.5 font-serif-editorial italic font-normal text-[#F26422] cursor-pointer transition-colors"
+                        >
+                          <span>{selectedNeed}</span>
+                          <ChevronDown
+                            className={`w-4 h-4 text-[#F26422] transition-transform duration-200 ${
+                              dropdownOpen ? 'rotate-180' : ''
+                            }`}
+                          />
+                        </button>
+
+                        {dropdownOpen && (
+                          <div
+                            role="listbox"
+                            aria-label="What you are looking for"
+                            className="absolute left-0 top-full mt-2 z-30 min-w-[270px] rounded-2xl bg-[#FAF7F2] border border-[#181716]/15 shadow-xl p-1.5 space-y-0.5 font-sans not-italic"
+                          >
+                            {needOptions.map((opt) => {
+                              const isSelected = opt === selectedNeed;
+                              return (
+                                <button
+                                  key={opt}
+                                  type="button"
+                                  role="option"
+                                  aria-selected={isSelected}
+                                  onClick={() => {
+                                    setSelectedNeed(opt);
+                                    setDropdownOpen(false);
+                                  }}
+                                  className={`w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl text-left text-sm transition-colors cursor-pointer ${
+                                    isSelected
+                                      ? 'bg-[#F26422]/12 text-[#F26422] font-semibold'
+                                      : 'text-[#181716] hover:bg-[#EFE9DD]'
+                                  }`}
+                                >
+                                  <span>{opt}</span>
+                                  {isSelected && (
+                                    <Check className="w-3.5 h-3.5 text-[#F26422] shrink-0" />
+                                  )}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
+                      <span>.</span>
+                      <br className="hidden sm:inline" />
+                      <span> Reach me at </span>
+                      <input
+                        id="contact-info"
+                        name="contactInfo"
+                        type="text"
+                        required
+                        value={contactInfo}
+                        onChange={(e) => setContactInfo(e.target.value)}
+                        placeholder="your email or phone"
+                        aria-label="Your email or phone number"
+                        className="inline-block w-52 sm:w-64 bg-transparent border-b border-[#181716]/25 focus:border-[#F26422] focus:outline-none px-1 pb-0.5 font-serif-editorial italic font-normal text-[#F26422] placeholder:text-[#F26422]/65 transition-colors"
+                      />
+                      <span>.</span>
+                    </div>
+
+                    <div className="max-w-xl">
+                      <input
+                        id="contact-notes"
+                        name="notes"
+                        type="text"
+                        value={notes}
+                        onChange={(e) => setNotes(e.target.value)}
+                        placeholder="You wanna say something specific? (optional)"
+                        aria-label="Anything specific you would like to share"
+                        className="w-full bg-transparent border-b border-[#181716]/20 focus:border-[#F26422] focus:outline-none py-2 text-sm sm:text-base text-[#181716] placeholder:text-[#3F3A34]/55 transition-colors"
+                      />
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
 
-            {/* Primary CTA + Direct Links */}
+            {/* Persistent Button + Direct Links (exact same size & position in all states) */}
             <div className="space-y-4 pt-1">
-              <button
+              <BookACallLottieButton
                 type="submit"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-semibold bg-[#F8FAFC] hover:bg-[#D9FF43] text-[#09090B] shadow-lg transition-colors cursor-pointer"
-              >
-                <span>Request Demo</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
+                status={
+                  submitted
+                    ? 'confirmed'
+                    : isClickingCall
+                      ? 'submitting'
+                      : 'idle'
+                }
+                onClickAnimComplete={() => setSubmitted(true)}
+                onReset={handleReset}
+              />
 
-              <p className="text-xs text-white/55">
+              <p className="text-xs text-[#3F3A34]/80">
                 We&apos;ll reply with ideas, a rollout plan, and live walkthrough
                 times.
               </p>
 
-              <div className="pt-1 flex flex-wrap items-center gap-6 text-xs font-medium text-white/80">
+              <div className="pt-1 flex flex-wrap items-center gap-6 text-xs font-medium text-[#181716]/85">
                 <a
-                  href="mailto:hello@ldoi.in?subject=LDOI%20School%20ERP%20Demo"
-                  className="border-b border-white/25 pb-0.5 hover:text-[#D9FF43] hover:border-[#D9FF43] transition-colors"
+                  href="mailto:hello@ldoi.in?subject=LDOI%20Inquiry"
+                  className="border-b border-[#181716]/25 pb-0.5 hover:text-[#F26422] hover:border-[#F26422] transition-colors"
                 >
                   hello@ldoi.in
-                </a>
-                <a
-                  href="#erp-preview"
-                  className="border-b border-white/25 pb-0.5 hover:text-[#D9FF43] hover:border-[#D9FF43] transition-colors"
-                >
-                  Explore Live Workspace
                 </a>
               </div>
             </div>
           </form>
+        ) : (
+          <AnimatePresence mode="wait">
+            {submitted ? (
+              <motion.div
+                key="submitted"
+                initial={
+                  prefersReducedMotion
+                    ? false
+                    : { opacity: 0, y: 20, scale: 0.97 }
+                }
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={
+                  prefersReducedMotion
+                    ? undefined
+                    : { opacity: 0, y: -12, scale: 0.98 }
+                }
+                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                className="py-6 space-y-6 max-w-2xl"
+              >
+                <div className="w-11 h-11 rounded-2xl bg-[#064E3B] border border-[#10B981]/35 text-[#D9FF43] flex items-center justify-center">
+                  <CheckCircle2 className="w-5 h-5" />
+                </div>
+
+                <div className="space-y-3">
+                  <p className="text-xs font-semibold uppercase tracking-widest text-[#10B981]">
+                    Demo Scheduled
+                  </p>
+                  <h2 className="font-hero-display text-3xl sm:text-4xl font-bold tracking-tight text-[#F8FAFC]">
+                    Thanks, {contactName}.{' '}
+                    <span className="font-serif-editorial italic font-normal text-[#D9FF43]">
+                      We&apos;ll see {schoolName} soon.
+                    </span>
+                  </h2>
+                  <p className="text-sm sm:text-base text-white/70 leading-relaxed">
+                    Our team received your request for{' '}
+                    <span className="text-white font-medium">
+                      {selectedNeed}
+                    </span>{' '}
+                    and will reply shortly with tailored call slots.
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleReset}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-semibold bg-[#064E3B] hover:bg-[#053E2F] text-[#F8FAFC] border border-[#10B981]/35 transition-colors cursor-pointer"
+                >
+                  <span>Send Another Request</span>
+                  <ArrowRight className="w-3.5 h-3.5 text-[#D9FF43]" />
+                </button>
+              </motion.div>
+            ) : (
+              <motion.form
+                key="form"
+                onSubmit={handleSubmit}
+                initial={false}
+                exit={
+                  prefersReducedMotion
+                    ? undefined
+                    : { opacity: 0, y: -14, scale: 0.98 }
+                }
+                transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
+                className="space-y-8 max-w-3xl"
+              >
+                <div className="space-y-3">
+                  <p className="text-xs font-semibold tracking-wide text-[#10B981]">
+                    Book a Demo
+                  </p>
+                  <h2 className="font-hero-display text-3xl sm:text-5xl font-bold tracking-tight leading-[1.08] text-[#F8FAFC]">
+                    Let&apos;s give your campus
+                    <span className="block font-serif-editorial italic font-normal text-[#D9FF43] text-[1.08em] mt-0.5">
+                      its calm desk
+                    </span>
+                  </h2>
+                </div>
+
+                <div className="font-hero-display text-xl sm:text-[28px] font-semibold leading-[1.8] text-[#F8FAFC]/95">
+                  <span>Hi LDOI, I&apos;m </span>
+                  <input
+                    id="contact-name"
+                    name="contactName"
+                    type="text"
+                    required
+                    value={contactName}
+                    onChange={(e) => setContactName(e.target.value)}
+                    placeholder="your name"
+                    aria-label="Your name"
+                    className="inline-block w-40 sm:w-52 bg-transparent border-b border-white/25 focus:border-[#D9FF43] focus:outline-none px-1 pb-0.5 font-serif-editorial italic font-normal text-[#D9FF43] placeholder:text-[#D9FF43]/65 transition-colors"
+                  />
+                  <span>,</span>
+                  <br className="hidden sm:inline" />
+                  <span> from </span>
+                  <input
+                    id="contact-school"
+                    name="schoolName"
+                    type="text"
+                    required
+                    value={schoolName}
+                    onChange={(e) => setSchoolName(e.target.value)}
+                    placeholder="your school"
+                    aria-label="Your school"
+                    className="inline-block w-44 sm:w-56 bg-transparent border-b border-white/25 focus:border-[#D9FF43] focus:outline-none px-1 pb-0.5 font-serif-editorial italic font-normal text-[#D9FF43] placeholder:text-[#D9FF43]/65 transition-colors"
+                  />
+                  <span>. I&apos;m looking</span>
+                  <br className="hidden sm:inline" />
+                  <span> for </span>
+                  <span className="relative inline-flex items-center border-b border-white/25 focus-within:border-[#D9FF43] transition-colors">
+                    <select
+                      id="contact-need"
+                      name="selectedNeed"
+                      value={selectedNeed}
+                      onChange={(e) => setSelectedNeed(e.target.value)}
+                      aria-label="What you are looking for"
+                      className="appearance-none bg-transparent pr-8 pl-1 pb-0.5 font-serif-editorial italic font-normal text-[#D9FF43] focus:outline-none cursor-pointer"
+                    >
+                      {needOptions.map((opt) => (
+                        <option
+                          key={opt}
+                          value={opt}
+                          className="bg-[#09090B] text-[#F8FAFC] not-italic font-sans text-sm"
+                        >
+                          {opt}
+                        </option>
+                      ))}
+                    </select>
+                    <ChevronDown className="w-4 h-4 text-[#D9FF43] pointer-events-none absolute right-1" />
+                  </span>
+                  <span>.</span>
+                </div>
+
+                <div className="space-y-4 pt-1">
+                  <button
+                    type="submit"
+                    className="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-semibold bg-[#F8FAFC] hover:bg-[#D9FF43] text-[#09090B] shadow-lg transition-colors cursor-pointer"
+                  >
+                    <span>Request Demo</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+
+                  <p className="text-xs text-white/55">
+                    We&apos;ll reply with ideas, a rollout plan, and live
+                    walkthrough times.
+                  </p>
+
+                  <div className="pt-1 flex flex-wrap items-center gap-6 text-xs font-medium text-white/80">
+                    <a
+                      href="mailto:hello@ldoi.in?subject=LDOI%20School%20ERP%20Demo"
+                      className="border-b border-white/25 pb-0.5 hover:text-[#D9FF43] hover:border-[#D9FF43] transition-colors"
+                    >
+                      hello@ldoi.in
+                    </a>
+                    <a
+                      href="#erp-preview"
+                      className="border-b border-white/25 pb-0.5 hover:text-[#D9FF43] hover:border-[#D9FF43] transition-colors"
+                    >
+                      Explore Live Workspace
+                    </a>
+                  </div>
+                </div>
+              </motion.form>
+            )}
+          </AnimatePresence>
         )}
       </motion.div>
     </section>

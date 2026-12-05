@@ -17,7 +17,7 @@ interface CurvedCardCarouselProps {
   onOpenSchoolErp?: () => void;
 }
 
-const VERTEX_SHADER = `
+const RIBBON_VERTEX_SHADER = `
   attribute vec3 aPosition;
   attribute vec2 aUv;
   attribute vec3 aNormal;
@@ -27,133 +27,492 @@ const VERTEX_SHADER = `
 
   varying vec2 vUv;
   varying vec3 vNormalView;
-  varying vec3 vPosView;
 
   void main() {
     vec4 posView = uModelView * vec4(aPosition, 1.0);
-    vPosView = posView.xyz;
     vNormalView = normalize((uModelView * vec4(aNormal, 0.0)).xyz);
     vUv = aUv;
     gl_Position = uProjection * posView;
   }
 `;
 
-const FRAGMENT_SHADER = `
+const RIBBON_FRAGMENT_SHADER = `
   precision mediump float;
 
   uniform sampler2D uTexture;
-  uniform sampler2D uBgTexture;
-  uniform float uHoverHighlight;
-  uniform vec2 uCanvasSize;
-  uniform float uOpaqueFront;
-  uniform float uEntranceAlpha;
+  uniform float uAlpha;
 
   varying vec2 vUv;
   varying vec3 vNormalView;
+
+  void main() {
+    vec4 tex = texture2D(uTexture, vUv);
+    if (tex.a <= 0.004) discard;
+
+    // Softly fade text near the left/right cylinder silhouette so it wraps smoothly
+    float edgeFade = smoothstep(0.02, 0.26, abs(vNormalView.z));
+    float finalAlpha = tex.a * uAlpha * edgeFade;
+    if (finalAlpha <= 0.004) discard;
+
+    gl_FragColor = vec4(tex.rgb * finalAlpha, finalAlpha);
+  }
+`;
+
+const TABLET_VERTEX_SHADER = `
+  attribute vec3 aPosition;
+  attribute vec3 aNormal;
+  attribute vec2 aUv;
+
+  uniform mat4 uModelView;
+  uniform mat4 uProjection;
+
+  varying vec3 vNormalView;
   varying vec3 vPosView;
+  varying vec3 vNormalLocal;
+  varying vec3 vLocalPos;
+  varying vec2 vUv;
+
+  void main() {
+    vec4 posView = uModelView * vec4(aPosition, 1.0);
+    vPosView = posView.xyz;
+    vNormalView = normalize((uModelView * vec4(aNormal, 0.0)).xyz);
+    vNormalLocal = aNormal;
+    vLocalPos = aPosition;
+    vUv = aUv;
+    gl_Position = uProjection * posView;
+  }
+`;
+
+const TABLET_FRAGMENT_SHADER = `
+  precision mediump float;
+
+  uniform sampler2D uScreenTex;
+  uniform vec2 uTabletHalfSize;
+  uniform vec2 uScreenHalfSize;
+
+  varying vec3 vNormalView;
+  varying vec3 vPosView;
+  varying vec3 vNormalLocal;
+  varying vec3 vLocalPos;
+  varying vec2 vUv;
 
   float sdRoundedBox(vec2 p, vec2 b, float r) {
     vec2 q = abs(p) - b + r;
     return min(max(q.x, q.y), 0.0) + length(max(q, 0.0)) - r;
   }
 
-  float hash12(vec2 p) {
-    vec3 p3 = fract(vec3(p.xyx) * 0.1031);
-    p3 += dot(p3, p3.yzx + 33.33);
-    return fract((p3.x + p3.y) * p3.z);
-  }
-
   void main() {
-    if (uEntranceAlpha <= 0.001) discard;
+    vec3 N = normalize(vNormalView);
+    vec3 V = normalize(-vPosView);
 
-    vec2 p = vUv - 0.5;
-    float d = sdRoundedBox(p, vec2(0.492, 0.492), 0.115);
+    // Studio key light (upper-left) + warm orange rim light (right)
+    vec3 L1 = normalize(vec3(-0.55, 0.8, 0.65));
+    vec3 L2 = normalize(vec3(0.85, -0.25, 0.5));
 
-    // Smooth anti-aliased outer card edge (borderless frosted glass)
-    float edgeMask = 1.0 - smoothstep(-0.004, 0.004, d);
-    if (edgeMask <= 0.001) discard;
+    float diff1 = max(dot(N, L1), 0.0);
+    float diff2 = max(dot(N, L2), 0.0);
 
-    // Sample genuinely blurred backdrop (background + back-facing cards) with subtle curved-glass refraction
-    vec2 localUv = gl_FragCoord.xy / max(uCanvasSize, vec2(1.0));
-    vec2 refractOffset = vNormalView.xy * (gl_FrontFacing ? 0.016 : 0.008);
-    vec3 blurredBg = texture2D(uBgTexture, clamp(localUv + refractOffset, 0.008, 0.992)).rgb;
+    vec3 H1 = normalize(L1 + V);
+    float spec1 = pow(max(dot(N, H1), 0.0), 48.0);
+    vec3 H2 = normalize(L2 + V);
+    float spec2 = pow(max(dot(N, H2), 0.0), 32.0);
+    float fresnel = pow(1.0 - max(dot(N, V), 0.0), 2.5);
 
-    // Smoked frosted glass tint + subtle milky light scatter so warm background & back cards glow through
-    vec3 darkSmoked = vec3(0.055, 0.078, 0.076);
-    float tintStrength = gl_FrontFacing ? mix(0.44, 0.52, uHoverHighlight) : 0.48;
-    vec3 frostedGlass = mix(blurredBg, darkSmoked, tintStrength) + vec3(0.045, 0.048, 0.046);
+    // Space-black anodized aluminum chassis
+    vec3 metalBase = vec3(0.088, 0.085, 0.082);
+    vec3 metalKey = vec3(0.96, 0.95, 0.92) * diff1 * 0.16;
+    vec3 metalRim = vec3(0.949, 0.392, 0.133) * (diff2 * 0.24 + fresnel * 0.36);
+    vec3 metalSpec = vec3(1.0, 0.98, 0.95) * spec1 * 0.42 + vec3(0.949, 0.392, 0.133) * spec2 * 0.28;
+    vec3 metalCol = metalBase + metalKey + metalRim + metalSpec;
 
-    // Diagonal glass sheen + Fresnel rim lighting along the cylindrical curve
-    float sheen = clamp((vUv.y * 0.55 + (1.0 - vUv.x) * 0.35 - 0.15) * 0.11, 0.0, 0.11);
-    vec3 viewDir = normalize(-vPosView);
-    float facing = abs(dot(normalize(vNormalView), viewDir));
-    float fresnel = pow(1.0 - facing, 2.2) * 0.18;
+    if (vNormalLocal.z > 0.5) {
+      vec2 p = vLocalPos.xy;
+      float dScreen = sdRoundedBox(p, uScreenHalfSize, 0.042);
+      float screenMask = 1.0 - smoothstep(-0.0025, 0.0025, dScreen);
 
-    // Fine acid-etched frosted glass micro-grain
-    float grain = (hash12(gl_FragCoord.xy) - 0.5) * 0.022;
+      // Subtle dark glass bezel around screen
+      vec3 bezelCol = mix(metalCol, vec3(0.045, 0.044, 0.042), 0.72);
 
-    vec3 bgRgb = frostedGlass + vec3(sheen + fresnel + grain);
+      // Front camera lens dot centered in top bezel
+      float camDist = length(p - vec2(0.0, (uTabletHalfSize.y + uScreenHalfSize.y) * 0.5));
+      float camRing = 1.0 - smoothstep(0.008, 0.011, camDist);
+      float camCore = 1.0 - smoothstep(0.004, 0.006, camDist);
+      bezelCol = mix(bezelCol, vec3(0.18, 0.19, 0.22), camRing * 0.7);
+      bezelCol = mix(bezelCol, vec3(0.02, 0.03, 0.05), camCore);
 
-    // Sample crisp 2D card UI texture
-    vec4 tex = texture2D(uTexture, vUv);
-    vec3 finalRgb = mix(bgRgb, tex.rgb, tex.a);
+      // Map screen UVs cleanly to [0, 1] inside the inner screen area (uniform 2x region in 2048x2048 texture)
+      vec2 screenUv = (p / (uScreenHalfSize * 2.0)) + 0.5;
+      vec2 texUv = vec2(screenUv.x, mix(1.0 - 1420.0 / 2048.0, 1.0, screenUv.y));
+      vec3 screenCol = texture2D(uScreenTex, clamp(texUv, 0.001, 0.999)).rgb;
 
-    // Front cards composite the already-blurred backdrop at full opacity so no unblurred pixels bleed through;
-    // back-facing cards fade softly for 3D ring depth
-    float surfaceAlpha = gl_FrontFacing ? (uOpaqueFront > 0.5 ? 1.0 : 0.52) : 0.38;
-    float finalAlpha = max(surfaceAlpha, tex.a * (gl_FrontFacing ? 1.0 : 0.38)) * edgeMask * uEntranceAlpha;
+      // Subtle laminated glass sheen & specular reflection across screen
+      float glassSheen = clamp((screenUv.y * 0.6 + (1.0 - screenUv.x) * 0.4 - 0.25) * 0.08, 0.0, 0.08);
+      vec3 finalFront = mix(bezelCol, screenCol + vec3(glassSheen + spec1 * 0.12), screenMask);
 
-    gl_FragColor = vec4(finalRgb * finalAlpha, finalAlpha);
-  }
-`;
+      // Crisp inner bezel hairline
+      float innerRim = (1.0 - smoothstep(0.0, 0.004, abs(dScreen))) * 0.18;
+      finalFront += vec3(0.95, 0.93, 0.90) * innerRim;
 
-const QUAD_VERTEX_SHADER = `
-  attribute vec2 aPos;
-  varying vec2 vUv;
-  void main() {
-    vUv = aPos * 0.5 + 0.5;
-    gl_Position = vec4(aPos, 0.0, 1.0);
-  }
-`;
-
-const BG_COMPOSITE_FRAGMENT_SHADER = `
-  precision mediump float;
-  uniform sampler2D uBgTexture;
-  uniform vec4 uBgViewportRect;
-  uniform float uHasBg;
-  varying vec2 vUv;
-  void main() {
-    vec3 cream = vec3(0.965, 0.949, 0.918);
-    if (uHasBg < 0.5) {
-      gl_FragColor = vec4(cream, 1.0);
-      return;
+      // Smooth outer edge anti-aliasing
+      float dOuter = sdRoundedBox(p, uTabletHalfSize, 0.085);
+      float outerAlpha = 1.0 - smoothstep(-0.004, 0.004, dOuter);
+      gl_FragColor = vec4(finalFront * outerAlpha, outerAlpha);
+    } else {
+      gl_FragColor = vec4(metalCol, 1.0);
     }
-    vec2 bgUv = uBgViewportRect.xy + vUv * uBgViewportRect.zw;
-    vec3 bgCol = texture2D(uBgTexture, clamp(bgUv, 0.002, 0.998)).rgb;
-    vec3 comp = mix(cream, bgCol, 0.28);
-    gl_FragColor = vec4(comp, 1.0);
   }
 `;
 
-const BLUR_FRAGMENT_SHADER = `
-  precision mediump float;
-  uniform sampler2D uTex;
-  uniform vec2 uDirection;
-  varying vec2 vUv;
-  void main() {
-    vec4 sum = vec4(0.0);
-    sum += texture2D(uTex, clamp(vUv - 4.0 * uDirection, 0.002, 0.998)) * 0.051;
-    sum += texture2D(uTex, clamp(vUv - 3.0 * uDirection, 0.002, 0.998)) * 0.0918;
-    sum += texture2D(uTex, clamp(vUv - 2.0 * uDirection, 0.002, 0.998)) * 0.12245;
-    sum += texture2D(uTex, clamp(vUv - 1.0 * uDirection, 0.002, 0.998)) * 0.1531;
-    sum += texture2D(uTex, clamp(vUv, 0.002, 0.998)) * 0.1633;
-    sum += texture2D(uTex, clamp(vUv + 1.0 * uDirection, 0.002, 0.998)) * 0.1531;
-    sum += texture2D(uTex, clamp(vUv + 2.0 * uDirection, 0.002, 0.998)) * 0.12245;
-    sum += texture2D(uTex, clamp(vUv + 3.0 * uDirection, 0.002, 0.998)) * 0.0918;
-    sum += texture2D(uTex, clamp(vUv + 4.0 * uDirection, 0.002, 0.998)) * 0.051;
-    gl_FragColor = sum;
+function createTabletGeometry(
+  width: number,
+  height: number,
+  depth: number,
+  cornerRadius: number,
+  segsPerCorner: number
+) {
+  const hw = width / 2;
+  const hh = height / 2;
+  const hd = depth / 2;
+  const r = Math.min(cornerRadius, hw * 0.9, hh * 0.9);
+
+  // Build rounded-rectangle perimeter points counter-clockwise
+  const corners = [
+    { cx: hw - r, cy: hh - r, start: 0 },
+    { cx: -hw + r, cy: hh - r, start: Math.PI * 0.5 },
+    { cx: -hw + r, cy: -hh + r, start: Math.PI },
+    { cx: hw - r, cy: -hh + r, start: Math.PI * 1.5 },
+  ];
+
+  const ring: Array<{ x: number; y: number; nx: number; ny: number }> = [];
+  for (const c of corners) {
+    for (let i = 0; i <= segsPerCorner; i++) {
+      const a = c.start + (i / segsPerCorner) * (Math.PI * 0.5);
+      const nx = Math.cos(a);
+      const ny = Math.sin(a);
+      ring.push({ x: c.cx + r * nx, y: c.cy + r * ny, nx, ny });
+    }
   }
-`;
+
+  const positions: number[] = [];
+  const normals: number[] = [];
+  const uvs: number[] = [];
+  const indices: number[] = [];
+
+  const addVert = (x: number, y: number, z: number, nx: number, ny: number, nz: number) => {
+    positions.push(x, y, z);
+    normals.push(nx, ny, nz);
+    uvs.push(x / width + 0.5, y / height + 0.5);
+    return positions.length / 3 - 1;
+  };
+
+  // Front face (+hd)
+  const frontCenter = addVert(0, 0, hd, 0, 0, 1);
+  const frontRing = ring.map((p) => addVert(p.x, p.y, hd, 0, 0, 1));
+  for (let i = 0; i < ring.length; i++) {
+    const next = (i + 1) % ring.length;
+    indices.push(frontCenter, frontRing[i], frontRing[next]);
+  }
+
+  // Back face (-hd)
+  const backCenter = addVert(0, 0, -hd, 0, 0, -1);
+  const backRing = ring.map((p) => addVert(p.x, p.y, -hd, 0, 0, -1));
+  for (let i = 0; i < ring.length; i++) {
+    const next = (i + 1) % ring.length;
+    indices.push(backCenter, backRing[next], backRing[i]);
+  }
+
+  // Side rim
+  for (let i = 0; i < ring.length; i++) {
+    const next = (i + 1) % ring.length;
+    const p0 = ring[i];
+    const p1 = ring[next];
+    const f0 = addVert(p0.x, p0.y, hd, p0.nx, p0.ny, 0);
+    const b0 = addVert(p0.x, p0.y, -hd, p0.nx, p0.ny, 0);
+    const f1 = addVert(p1.x, p1.y, hd, p1.nx, p1.ny, 0);
+    const b1 = addVert(p1.x, p1.y, -hd, p1.nx, p1.ny, 0);
+    indices.push(f0, b0, f1);
+    indices.push(f1, b0, b1);
+  }
+
+  return {
+    positions: new Float32Array(positions),
+    normals: new Float32Array(normals),
+    uvs: new Float32Array(uvs),
+    indices: new Uint16Array(indices),
+  };
+}
+
+function applyAnisotropy(gl: WebGLRenderingContext) {
+  const ext =
+    gl.getExtension('EXT_texture_filter_anisotropic') ||
+    gl.getExtension('WEBKIT_EXT_TEXTURE_FILTER_ANISOTROPIC') ||
+    gl.getExtension('MOZ_EXT_TEXTURE_FILTER_ANISOTROPIC');
+  if (ext) {
+    const maxAniso = gl.getParameter(ext.MAX_TEXTURE_MAX_ANISOTROPY_EXT) || 4;
+    gl.texParameterf(gl.TEXTURE_2D, ext.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, maxAniso));
+  }
+}
+
+function createPosTabletTexture(gl: WebGLRenderingContext): WebGLTexture | null {
+  const TEX_W = 2048;
+  const TEX_H = 2048;
+  const W = 1024;
+  const H = 710;
+  const canvas = document.createElement('canvas');
+  canvas.width = TEX_W;
+  canvas.height = TEX_H;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+
+  ctx.save();
+  ctx.scale(2, 2);
+
+  // Warm cream light-mode background matching page aesthetic
+  ctx.fillStyle = '#F6F2EA';
+  ctx.fillRect(0, 0, W, H);
+
+  // Subtle top bar
+  ctx.fillStyle = '#EFE9DD';
+  ctx.fillRect(0, 0, W, 68);
+  ctx.fillStyle = 'rgba(24, 23, 22, 0.08)';
+  ctx.fillRect(0, 67, W, 1.5);
+
+  // LDOI POS badge
+  ctx.fillStyle = '#181716';
+  drawRoundedRect(ctx, 28, 16, 36, 36, 10);
+  ctx.fill();
+  ctx.strokeStyle = '#F26422';
+  ctx.lineWidth = 3;
+  drawRoundedRect(ctx, 37, 25, 18, 18, 5);
+  ctx.stroke();
+
+  ctx.fillStyle = '#181716';
+  ctx.font = '700 20px "Plus Jakarta Sans", Inter, system-ui, sans-serif';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('LDOI POS', 76, 34);
+
+  // Live Kitchen Sync pill
+  ctx.fillStyle = 'rgba(242, 100, 34, 0.14)';
+  drawRoundedRect(ctx, 206, 17, 232, 34, 17);
+  ctx.fill();
+  ctx.fillStyle = '#F26422';
+  ctx.beginPath();
+  ctx.arc(225, 34, 5.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.font = '700 15px "Plus Jakarta Sans", Inter, system-ui, sans-serif';
+  ctx.fillText('Kitchen Sync · 0.4s Live', 238, 34);
+
+  // Right status info in top bar
+  ctx.fillStyle = 'rgba(24, 23, 22, 0.65)';
+  ctx.font = '600 16px "Plus Jakarta Sans", Inter, system-ui, sans-serif';
+  ctx.textAlign = 'right';
+  ctx.fillText('Main Dining · 21:39', W - 28, 34);
+  ctx.textAlign = 'left';
+
+  // Left Panel: Table Map
+  const leftW = 602;
+  ctx.fillStyle = '#181716';
+  ctx.font = '700 24px "Plus Jakarta Sans", Inter, system-ui, sans-serif';
+  ctx.fillText('Floor & Table Map', 28, 106);
+
+  // Filter pills
+  const pills = [
+    { label: 'All (12)', active: true, x: 400, w: 88 },
+    { label: 'Active (7)', active: false, x: 496, w: 96 },
+  ];
+  for (const p of pills) {
+    ctx.fillStyle = p.active ? '#181716' : '#EFE9DD';
+    drawRoundedRect(ctx, p.x, 89, p.w, 34, 17);
+    ctx.fill();
+    ctx.fillStyle = p.active ? '#F6F2EA' : '#3F3A34';
+    ctx.font = '600 15px "Plus Jakarta Sans", Inter, system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(p.label, p.x + p.w / 2, 106);
+  }
+  ctx.textAlign = 'left';
+
+  // 3x2 Table Grid
+  const tables = [
+    { id: 'T-01', guests: '2 Guests', total: 'Open', status: 'Available', active: false, highlight: false },
+    { id: 'T-02', guests: '4 Guests', total: '$84.50', status: 'Firing · KDS', active: true, highlight: true },
+    { id: 'T-03', guests: '2 Guests', total: 'Open', status: 'Available', active: false, highlight: false },
+    { id: 'T-04', guests: '2 Guests', total: '$42.00', status: 'Ready', active: true, highlight: false },
+    { id: 'T-05', guests: '6 Guests', total: '$156.20', status: 'Seated', active: true, highlight: false },
+    { id: 'T-06', guests: '4 Guests', total: '$61.80', status: 'Served', active: true, highlight: false },
+  ];
+
+  const cardW = 176;
+  const cardH = 178;
+  const gap = 16;
+  const startX = 28;
+  const startY = 142;
+
+  tables.forEach((t, idx) => {
+    const col = idx % 3;
+    const row = Math.floor(idx / 3);
+    const x = startX + col * (cardW + gap);
+    const y = startY + row * (cardH + gap);
+
+    ctx.fillStyle = t.highlight ? '#FFFFFF' : t.active ? '#FAF7F1' : '#EFE9DD';
+    drawRoundedRect(ctx, x, y, cardW, cardH, 18);
+    ctx.fill();
+
+    ctx.strokeStyle = t.highlight
+      ? '#F26422'
+      : t.active
+        ? 'rgba(24, 23, 22, 0.14)'
+        : 'rgba(24, 23, 22, 0.06)';
+    ctx.lineWidth = t.highlight ? 2.5 : 1.5;
+    drawRoundedRect(ctx, x, y, cardW, cardH, 18);
+    ctx.stroke();
+
+    // Table ID
+    ctx.fillStyle = '#181716';
+    ctx.font = '700 22px "Plus Jakarta Sans", Inter, system-ui, sans-serif';
+    ctx.fillText(t.id, x + 18, y + 34);
+
+    // Status pill
+    ctx.fillStyle = t.highlight
+      ? 'rgba(242, 100, 34, 0.14)'
+      : t.active
+        ? 'rgba(24, 23, 22, 0.07)'
+        : 'rgba(24, 23, 22, 0.05)';
+    drawRoundedRect(ctx, x + 18, y + 54, 96, 24, 12);
+    ctx.fill();
+    ctx.fillStyle = t.highlight ? '#F26422' : '#3F3A34';
+    ctx.font = '600 12px "Plus Jakarta Sans", Inter, system-ui, sans-serif';
+    ctx.fillText(t.status, x + 28, y + 66);
+
+    // Guests & Total
+    ctx.fillStyle = 'rgba(24, 23, 22, 0.55)';
+    ctx.font = '500 13px "Plus Jakarta Sans", Inter, system-ui, sans-serif';
+    ctx.fillText(t.guests, x + 18, y + 118);
+
+    ctx.fillStyle = t.active ? '#181716' : 'rgba(24, 23, 22, 0.35)';
+    ctx.font = '700 20px "Plus Jakarta Sans", Inter, system-ui, sans-serif';
+    ctx.fillText(t.total, x + 18, y + 146);
+  });
+
+  // Bottom Kitchen Sync Ticket Bar
+  ctx.fillStyle = '#181716';
+  drawRoundedRect(ctx, 28, 534, leftW - 38, 144, 20);
+  ctx.fill();
+
+  ctx.fillStyle = '#F26422';
+  ctx.font = '700 12px "Plus Jakarta Sans", Inter, system-ui, sans-serif';
+  ctx.fillText('LIVE KDS QUEUE · 0.4s EDGE SYNC', 50, 566);
+
+  ctx.fillStyle = '#F6F2EA';
+  ctx.font = '700 20px "Plus Jakarta Sans", Inter, system-ui, sans-serif';
+  ctx.fillText('#1042 · Wood-Fired Margherita ×2, Calamari ×2', 50, 602);
+
+  // Progress bar
+  ctx.fillStyle = 'rgba(246, 242, 234, 0.14)';
+  drawRoundedRect(ctx, 50, 632, leftW - 82, 10, 5);
+  ctx.fill();
+  ctx.fillStyle = '#F26422';
+  drawRoundedRect(ctx, 50, 632, (leftW - 82) * 0.72, 10, 5);
+  ctx.fill();
+
+  // Right Panel: Order Summary
+  const rx = 620;
+  const rw = W - rx - 28;
+  ctx.fillStyle = '#FFFFFF';
+  drawRoundedRect(ctx, rx, 92, rw, H - 124, 22);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(24, 23, 22, 0.1)';
+  ctx.lineWidth = 1.5;
+  drawRoundedRect(ctx, rx, 92, rw, H - 124, 22);
+  ctx.stroke();
+
+  ctx.fillStyle = '#F26422';
+  ctx.font = '700 12px "Plus Jakarta Sans", Inter, system-ui, sans-serif';
+  ctx.fillText('ACTIVE TICKET', rx + 24, 126);
+
+  ctx.fillStyle = '#181716';
+  ctx.font = '700 22px "Plus Jakarta Sans", Inter, system-ui, sans-serif';
+  ctx.fillText('Order #1042 · T-02', rx + 24, 156);
+
+  ctx.fillStyle = 'rgba(24, 23, 22, 0.08)';
+  ctx.fillRect(rx + 24, 182, rw - 48, 1.5);
+
+  const orderItems = [
+    { qty: '2×', name: 'Truffle Margherita', price: '$36.00' },
+    { qty: '2×', name: 'Crispy Calamari', price: '$28.00' },
+    { qty: '1×', name: 'Espresso Tonic', price: '$12.50' },
+    { qty: '1×', name: 'Classic Tiramisu', price: '$8.00' },
+  ];
+
+  orderItems.forEach((item, idx) => {
+    const iy = 218 + idx * 54;
+    ctx.fillStyle = 'rgba(242, 100, 34, 0.12)';
+    drawRoundedRect(ctx, rx + 24, iy - 16, 36, 32, 8);
+    ctx.fill();
+    ctx.fillStyle = '#F26422';
+    ctx.font = '700 14px "Plus Jakarta Sans", Inter, system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(item.qty, rx + 42, iy);
+    ctx.textAlign = 'left';
+
+    ctx.fillStyle = '#181716';
+    ctx.font = '600 16px "Plus Jakarta Sans", Inter, system-ui, sans-serif';
+    ctx.fillText(item.name, rx + 72, iy);
+
+    ctx.textAlign = 'right';
+    ctx.font = '700 16px "Plus Jakarta Sans", Inter, system-ui, sans-serif';
+    ctx.fillText(item.price, rx + rw - 24, iy);
+    ctx.textAlign = 'left';
+  });
+
+  ctx.fillStyle = 'rgba(24, 23, 22, 0.08)';
+  ctx.fillRect(rx + 24, 438, rw - 48, 1.5);
+
+  ctx.fillStyle = 'rgba(24, 23, 22, 0.55)';
+  ctx.font = '500 15px "Plus Jakarta Sans", Inter, system-ui, sans-serif';
+  ctx.fillText('Subtotal', rx + 24, 470);
+  ctx.textAlign = 'right';
+  ctx.fillText('$77.50', rx + rw - 24, 470);
+  ctx.textAlign = 'left';
+
+  ctx.fillStyle = '#181716';
+  ctx.font = '700 22px "Plus Jakarta Sans", Inter, system-ui, sans-serif';
+  ctx.fillText('Total', rx + 24, 512);
+  ctx.textAlign = 'right';
+  ctx.fillText('$84.50', rx + rw - 24, 512);
+  ctx.textAlign = 'left';
+
+  // Send to Kitchen CTA
+  ctx.fillStyle = '#F26422';
+  drawRoundedRect(ctx, rx + 24, 552, rw - 48, 52, 14);
+  ctx.fill();
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = '700 16px "Plus Jakarta Sans", Inter, system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('Send to Kitchen', rx + rw / 2, 578);
+
+  // Split Bill secondary button
+  ctx.fillStyle = '#EFE9DD';
+  drawRoundedRect(ctx, rx + 24, 616, rw - 48, 42, 12);
+  ctx.fill();
+  ctx.fillStyle = '#181716';
+  ctx.font = '600 14px "Plus Jakarta Sans", Inter, system-ui, sans-serif';
+  ctx.fillText('Split Bill · Card / Cash', rx + rw / 2, 637);
+  ctx.textAlign = 'left';
+  ctx.restore();
+
+  const texture = gl.createTexture();
+  if (!texture) return null;
+  gl.bindTexture(gl.TEXTURE_2D, texture);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, 1);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, canvas);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.generateMipmap(gl.TEXTURE_2D);
+  applyAnisotropy(gl);
+  return texture;
+}
 
 function compileShader(
   gl: WebGLRenderingContext,
@@ -192,280 +551,44 @@ function drawRoundedRect(
   ctx.closePath();
 }
 
-function drawCardIcon(
-  ctx: CanvasRenderingContext2D,
-  iconType: CurvedCarouselItem['iconType'],
-  cx: number,
-  cy: number
-) {
-  ctx.save();
-  ctx.translate(cx, cy);
-  ctx.strokeStyle = '#FFFFFF';
-  ctx.lineWidth = 3.2;
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
-
-  if (iconType === 'school') {
-    // Graduation cap
-    ctx.beginPath();
-    ctx.moveTo(0, -11);
-    ctx.lineTo(15, -4);
-    ctx.lineTo(0, 3);
-    ctx.lineTo(-15, -4);
-    ctx.closePath();
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(-9, 0);
-    ctx.lineTo(-9, 9);
-    ctx.quadraticCurveTo(0, 14, 9, 9);
-    ctx.lineTo(9, 0);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(15, -4);
-    ctx.lineTo(15, 7);
-    ctx.stroke();
-  } else if (iconType === 'restaurant') {
-    // Fork & knife silhouette
-    ctx.beginPath();
-    ctx.moveTo(-7, -12);
-    ctx.lineTo(-7, 12);
-    ctx.moveTo(-11, -12);
-    ctx.lineTo(-11, -3);
-    ctx.quadraticCurveTo(-7, 1, -3, -3);
-    ctx.lineTo(-3, -12);
-    ctx.moveTo(8, -12);
-    ctx.lineTo(8, 12);
-    ctx.moveTo(8, -12);
-    ctx.quadraticCurveTo(13, -6, 8, 1);
-    ctx.stroke();
-  } else if (iconType === 'cafe') {
-    // Coffee cup
-    ctx.beginPath();
-    ctx.moveTo(-10, -4);
-    ctx.lineTo(6, -4);
-    ctx.lineTo(4, 10);
-    ctx.quadraticCurveTo(-2, 13, -8, 10);
-    ctx.closePath();
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(6, -2);
-    ctx.quadraticCurveTo(13, -2, 12, 4);
-    ctx.quadraticCurveTo(11, 8, 5, 7);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(-5, -11);
-    ctx.lineTo(-5, -8);
-    ctx.moveTo(1, -11);
-    ctx.lineTo(1, -8);
-    ctx.stroke();
-  } else if (iconType === 'hardware') {
-    // CPU chip
-    ctx.strokeRect(-8, -8, 16, 16);
-    ctx.strokeRect(-3, -3, 6, 6);
-    for (const offset of [-4, 4]) {
-      ctx.beginPath();
-      ctx.moveTo(offset, -13);
-      ctx.lineTo(offset, -8);
-      ctx.moveTo(offset, 8);
-      ctx.lineTo(offset, 13);
-      ctx.moveTo(-13, offset);
-      ctx.lineTo(-8, offset);
-      ctx.moveTo(8, offset);
-      ctx.lineTo(13, offset);
-      ctx.stroke();
-    }
-  } else if (iconType === 'bell') {
-    // Bell
-    ctx.beginPath();
-    ctx.moveTo(-10, 6);
-    ctx.quadraticCurveTo(-10, -9, 0, -11);
-    ctx.quadraticCurveTo(10, -9, 10, 6);
-    ctx.lineTo(13, 9);
-    ctx.lineTo(-13, 9);
-    ctx.closePath();
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(-3, 12);
-    ctx.quadraticCurveTo(0, 15, 3, 12);
-    ctx.stroke();
-  } else {
-    // Stacked layers
-    for (const dy of [-7, 0, 7]) {
-      ctx.beginPath();
-      ctx.moveTo(0, dy - 4);
-      ctx.lineTo(13, dy);
-      ctx.lineTo(0, dy + 4);
-      ctx.lineTo(-13, dy);
-      ctx.closePath();
-      ctx.stroke();
-    }
-  }
-
-  ctx.restore();
-}
-
-function createCardTexture(
+function createTextRibbonTexture(
   gl: WebGLRenderingContext,
-  item: CurvedCarouselItem
+  items: CurvedCarouselItem[]
 ): WebGLTexture | null {
-  const size = 512;
+  const W = 4096;
+  const H = 128;
   const canvas = document.createElement('canvas');
-  canvas.width = size;
-  canvas.height = size;
+  canvas.width = W;
+  canvas.height = H;
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
 
-  ctx.clearRect(0, 0, size, size);
-  const pad = 48;
+  ctx.clearRect(0, 0, W, H);
 
-  // Icon Badge
-  if (item.isSchoolErp) {
-    ctx.save();
-    ctx.shadowColor = 'rgba(242, 100, 34, 0.5)';
-    ctx.shadowBlur = 24;
-    ctx.fillStyle = '#F26422';
-    drawRoundedRect(ctx, pad, pad, 68, 68, 20);
-    ctx.fill();
-    ctx.restore();
-  } else {
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
-    drawRoundedRect(ctx, pad, pad, 68, 68, 20);
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
-    ctx.lineWidth = 2;
-    ctx.stroke();
-  }
+  const phrase = items.map((item) => item.title).join('  •  ') + '  •  ';
+  ctx.font = '700 64px "Plus Jakarta Sans", Inter, system-ui, sans-serif';
+  const measuredW = ctx.measureText(phrase).width || W;
 
-  drawCardIcon(ctx, item.iconType, pad + 34, pad + 34);
-
-  // ArrowUpRight on School ERP
-  if (item.isSchoolErp) {
-    ctx.save();
-    ctx.strokeStyle = '#F26422';
-    ctx.lineWidth = 4.2;
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    const ax = size - pad - 10;
-    const ay = pad + 14;
-    ctx.beginPath();
-    ctx.moveTo(ax - 18, ay + 18);
-    ctx.lineTo(ax, ay);
-    ctx.moveTo(ax - 16, ay);
-    ctx.lineTo(ax, ay);
-    ctx.lineTo(ax, ay + 16);
-    ctx.stroke();
-    ctx.restore();
-  }
-
-  // Title & Category
-  ctx.fillStyle = '#FFFFFF';
-  ctx.font = '700 35px "Plus Jakarta Sans", Inter, system-ui, sans-serif';
-  ctx.textBaseline = 'top';
-  ctx.fillText(item.title, pad, 206, size - pad * 2);
-
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
-  ctx.font = '500 24px "Plus Jakarta Sans", Inter, system-ui, sans-serif';
-  ctx.fillText(item.category, pad, 254, size - pad * 2);
-
-  // Divider line
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(pad, 342);
-  ctx.lineTo(size - pad, 342);
-  ctx.stroke();
-
-  // Bottom Metric
-  ctx.fillStyle = '#FFFFFF';
-  ctx.font = '700 42px "Plus Jakarta Sans", Inter, system-ui, sans-serif';
-  ctx.fillText(item.metric, pad, 376, 240);
-
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.66)';
-  ctx.font = '500 21px "Plus Jakarta Sans", Inter, system-ui, sans-serif';
-  ctx.fillText(item.metricLabel, pad, 432, 245);
-
-  // Mini Graphic at bottom-right
-  const gx = size - pad;
-  const gy = size - pad - 4;
-
-  if (item.visual === 'bars') {
-    const heights = [30, 50, 40, 68];
-    heights.forEach((h, i) => {
-      ctx.fillStyle = i === 3 ? '#F26422' : 'rgba(255, 255, 255, 0.36)';
-      drawRoundedRect(ctx, gx - (4 - i) * 20 + 4, gy - h, 13, h, 4);
-      ctx.fill();
-    });
-  } else if (item.visual === 'spark') {
-    ctx.strokeStyle = '#F26422';
-    ctx.lineWidth = 5;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(gx - 110, gy - 8);
-    ctx.bezierCurveTo(gx - 85, gy - 18, gx - 70, gy - 42, gx - 50, gy - 32);
-    ctx.bezierCurveTo(gx - 30, gy - 24, gx - 16, gy - 54, gx - 4, gy - 58);
-    ctx.stroke();
-    ctx.fillStyle = '#F26422';
-    ctx.beginPath();
-    ctx.arc(gx - 4, gy - 58, 6, 0, Math.PI * 2);
-    ctx.fill();
-  } else if (item.visual === 'ring') {
-    const rcx = gx - 34;
-    const rcy = gy - 34;
-    ctx.lineWidth = 9;
-    ctx.lineCap = 'round';
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
-    ctx.beginPath();
-    ctx.arc(rcx, rcy, 26, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.strokeStyle = '#F26422';
-    ctx.beginPath();
-    ctx.arc(rcx, rcy, 26, -Math.PI / 2, -Math.PI / 2 + Math.PI * 1.45);
-    ctx.stroke();
-  } else if (item.visual === 'nodes') {
-    const ny = gy - 26;
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(gx - 84, ny);
-    ctx.lineTo(gx - 10, ny);
-    ctx.stroke();
-    const pts = [
-      { x: gx - 84, r: 7, c: '#F26422' },
-      { x: gx - 47, r: 9, c: '#FFFFFF' },
-      { x: gx - 10, r: 7, c: 'rgba(242, 100, 34, 0.8)' },
-    ];
-    pts.forEach((pt) => {
-      ctx.fillStyle = pt.c;
-      ctx.beginPath();
-      ctx.arc(pt.x, ny, pt.r, 0, Math.PI * 2);
-      ctx.fill();
-    });
-  } else if (item.visual === 'timeline') {
-    const widths = [96, 74, 54];
-    const colors = ['#F26422', 'rgba(255, 255, 255, 0.32)', 'rgba(242, 100, 34, 0.65)'];
-    widths.forEach((w, i) => {
-      ctx.fillStyle = colors[i];
-      drawRoundedRect(ctx, gx - w, gy - 54 + i * 20, w, 10, 5);
-      ctx.fill();
-    });
-  } else if (item.visual === 'pulse') {
-    const heights = [24, 58, 34, 48, 66];
-    heights.forEach((h, i) => {
-      ctx.fillStyle = i % 2 === 0 ? 'rgba(255, 255, 255, 0.82)' : '#F26422';
-      drawRoundedRect(ctx, gx - (5 - i) * 16 + 4, gy - h, 9, h, 4.5);
-      ctx.fill();
-    });
-  }
+  ctx.save();
+  ctx.scale(W / measuredW, 1);
+  ctx.fillStyle = '#F26422';
+  ctx.font = '700 64px "Plus Jakarta Sans", Inter, system-ui, sans-serif';
+  ctx.textBaseline = 'middle';
+  ctx.textAlign = 'left';
+  ctx.fillText(phrase, 0, H / 2);
+  ctx.restore();
 
   const texture = gl.createTexture();
   if (!texture) return null;
   gl.bindTexture(gl.TEXTURE_2D, texture);
   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, 1);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, canvas);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.generateMipmap(gl.TEXTURE_2D);
+  applyAnisotropy(gl);
   return texture;
 }
 
@@ -502,15 +625,6 @@ function mat4Translate(x: number, y: number, z: number): Float32Array {
   ]);
 }
 
-function mat4Scale(sx: number, sy: number, sz: number): Float32Array {
-  return new Float32Array([
-    sx, 0, 0, 0,
-    0, sy, 0, 0,
-    0, 0, sz, 0,
-    0, 0, 0, 1,
-  ]);
-}
-
 function mat4RotateX(rad: number): Float32Array {
   const c = Math.cos(rad), s = Math.sin(rad);
   return new Float32Array([
@@ -543,14 +657,9 @@ function mat4RotateZ(rad: number): Float32Array {
 
 export const CurvedCardCarousel: React.FC<CurvedCardCarouselProps> = ({
   items,
-  onOpenSchoolErp,
 }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const prefersReducedMotion = useReducedMotion();
-  const isHoveredRef = useRef(false);
-  const isHoveringSchoolRef = useRef(false);
-  const onOpenSchoolErpRef = useRef(onOpenSchoolErp);
-  onOpenSchoolErpRef.current = onOpenSchoolErp;
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -563,48 +672,46 @@ export const CurvedCardCarousel: React.FC<CurvedCardCarouselProps> = ({
     });
     if (!gl) return;
 
-    const vs = compileShader(gl, gl.VERTEX_SHADER, VERTEX_SHADER);
-    const fs = compileShader(gl, gl.FRAGMENT_SHADER, FRAGMENT_SHADER);
-    if (!vs || !fs) return;
+    // 1. Compile Orange Text Ribbon Carousel program
+    const ribbonVs = compileShader(gl, gl.VERTEX_SHADER, RIBBON_VERTEX_SHADER);
+    const ribbonFs = compileShader(gl, gl.FRAGMENT_SHADER, RIBBON_FRAGMENT_SHADER);
+    if (!ribbonVs || !ribbonFs) return;
 
-    const program = gl.createProgram();
-    if (!program) return;
-    gl.attachShader(program, vs);
-    gl.attachShader(program, fs);
-    gl.linkProgram(program);
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return;
+    const ribbonProgram = gl.createProgram();
+    if (!ribbonProgram) return;
+    gl.attachShader(ribbonProgram, ribbonVs);
+    gl.attachShader(ribbonProgram, ribbonFs);
+    gl.linkProgram(ribbonProgram);
+    if (!gl.getProgramParameter(ribbonProgram, gl.LINK_STATUS)) return;
 
-    gl.useProgram(program);
+    // Build smooth full 360-degree cylinder for continuous orange text carousel
+    const ringRadius = 1.48;
+    const bandHeight = 0.145;
+    const segs = 128;
 
-    // Build smooth cylindrical arc mesh for a single square card (32 horizontal segments)
-    const radius = 1.48;
-    const arcWidth = 1.24;
-    const cardHeight = 1.24;
-    const halfArcAngle = arcWidth / (2 * radius);
-    const segs = 32;
-
-    const positions: number[] = [];
-    const uvs: number[] = [];
-    const normals: number[] = [];
-    const indices: number[] = [];
+    const rPositions: number[] = [];
+    const rUvs: number[] = [];
+    const rNormals: number[] = [];
+    const rIndices: number[] = [];
 
     for (let i = 0; i <= segs; i++) {
-      const u = i / segs;
-      const theta = -halfArcAngle + u * (2 * halfArcAngle);
-      const x = radius * Math.sin(theta);
-      const z = radius * Math.cos(theta);
+      const frac = i / segs;
+      const theta = frac * Math.PI * 2;
+      const x = ringRadius * Math.sin(theta);
+      const z = ringRadius * Math.cos(theta);
       const nx = Math.sin(theta);
       const nz = Math.cos(theta);
+      const u = frac * 2.0;
 
       // Top vertex (v = 1)
-      positions.push(x, cardHeight / 2, z);
-      uvs.push(u, 1);
-      normals.push(nx, 0, nz);
+      rPositions.push(x, bandHeight / 2, z);
+      rUvs.push(u, 1);
+      rNormals.push(nx, 0, nz);
 
       // Bottom vertex (v = 0)
-      positions.push(x, -cardHeight / 2, z);
-      uvs.push(u, 0);
-      normals.push(nx, 0, nz);
+      rPositions.push(x, -bandHeight / 2, z);
+      rUvs.push(u, 0);
+      rNormals.push(nx, 0, nz);
     }
 
     for (let i = 0; i < segs; i++) {
@@ -612,142 +719,82 @@ export const CurvedCardCarousel: React.FC<CurvedCardCarouselProps> = ({
       const bottomLeft = i * 2 + 1;
       const topRight = (i + 1) * 2;
       const bottomRight = (i + 1) * 2 + 1;
-      indices.push(topLeft, bottomLeft, topRight);
-      indices.push(topRight, bottomLeft, bottomRight);
+      rIndices.push(topLeft, bottomLeft, topRight);
+      rIndices.push(topRight, bottomLeft, bottomRight);
     }
 
-    const posBuf = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(positions), gl.STATIC_DRAW);
-    const aPosition = gl.getAttribLocation(program, 'aPosition');
-    gl.enableVertexAttribArray(aPosition);
-    gl.vertexAttribPointer(aPosition, 3, gl.FLOAT, false, 0, 0);
+    const rPosBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, rPosBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(rPositions), gl.STATIC_DRAW);
 
-    const uvBuf = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, uvBuf);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(uvs), gl.STATIC_DRAW);
-    const aUv = gl.getAttribLocation(program, 'aUv');
-    gl.enableVertexAttribArray(aUv);
-    gl.vertexAttribPointer(aUv, 2, gl.FLOAT, false, 0, 0);
+    const rUvBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, rUvBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(rUvs), gl.STATIC_DRAW);
 
-    const normBuf = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, normBuf);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(normals), gl.STATIC_DRAW);
-    const aNormal = gl.getAttribLocation(program, 'aNormal');
-    gl.enableVertexAttribArray(aNormal);
-    gl.vertexAttribPointer(aNormal, 3, gl.FLOAT, false, 0, 0);
+    const rNormBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, rNormBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(rNormals), gl.STATIC_DRAW);
 
-    const idxBuf = gl.createBuffer();
-    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, idxBuf);
-    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(indices), gl.STATIC_DRAW);
+    const rIdxBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, rIdxBuf);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(rIndices), gl.STATIC_DRAW);
 
-    const uModelView = gl.getUniformLocation(program, 'uModelView');
-    const uProjection = gl.getUniformLocation(program, 'uProjection');
-    const uTexture = gl.getUniformLocation(program, 'uTexture');
-    const uBgTexture = gl.getUniformLocation(program, 'uBgTexture');
-    const uHoverHighlight = gl.getUniformLocation(program, 'uHoverHighlight');
-    const uCanvasSize = gl.getUniformLocation(program, 'uCanvasSize');
-    const uOpaqueFront = gl.getUniformLocation(program, 'uOpaqueFront');
-    const uEntranceAlpha = gl.getUniformLocation(program, 'uEntranceAlpha');
+    const ribbonAPos = gl.getAttribLocation(ribbonProgram, 'aPosition');
+    const ribbonAUv = gl.getAttribLocation(ribbonProgram, 'aUv');
+    const ribbonANorm = gl.getAttribLocation(ribbonProgram, 'aNormal');
+    const ribbonUMV = gl.getUniformLocation(ribbonProgram, 'uModelView');
+    const ribbonUProj = gl.getUniformLocation(ribbonProgram, 'uProjection');
+    const ribbonUTex = gl.getUniformLocation(ribbonProgram, 'uTexture');
+    const ribbonUAlpha = gl.getUniformLocation(ribbonProgram, 'uAlpha');
 
-    // Compile helper programs for GPU background compositing & 2-pass Gaussian frost blur
-    const quadVs = compileShader(gl, gl.VERTEX_SHADER, QUAD_VERTEX_SHADER);
-    const bgFs = compileShader(gl, gl.FRAGMENT_SHADER, BG_COMPOSITE_FRAGMENT_SHADER);
-    const blurFs = compileShader(gl, gl.FRAGMENT_SHADER, BLUR_FRAGMENT_SHADER);
-    if (!quadVs || !bgFs || !blurFs) return;
+    const ribbonTex = createTextRibbonTexture(gl, items);
 
-    const bgProgram = gl.createProgram();
-    const blurProgram = gl.createProgram();
-    if (!bgProgram || !blurProgram) return;
-    gl.attachShader(bgProgram, quadVs);
-    gl.attachShader(bgProgram, bgFs);
-    gl.linkProgram(bgProgram);
-    gl.attachShader(blurProgram, quadVs);
-    gl.attachShader(blurProgram, blurFs);
-    gl.linkProgram(blurProgram);
-    if (
-      !gl.getProgramParameter(bgProgram, gl.LINK_STATUS) ||
-      !gl.getProgramParameter(blurProgram, gl.LINK_STATUS)
-    ) {
-      return;
-    }
+    // 2. Compile 3D Floating POS Tablet program + buffers + high-res mipmapped texture
+    const tabletVs = compileShader(gl, gl.VERTEX_SHADER, TABLET_VERTEX_SHADER);
+    const tabletFs = compileShader(gl, gl.FRAGMENT_SHADER, TABLET_FRAGMENT_SHADER);
+    if (!tabletVs || !tabletFs) return;
 
-    const quadBuf = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
-    gl.bufferData(
-      gl.ARRAY_BUFFER,
-      new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]),
-      gl.STATIC_DRAW
-    );
+    const tabletProgram = gl.createProgram();
+    if (!tabletProgram) return;
+    gl.attachShader(tabletProgram, tabletVs);
+    gl.attachShader(tabletProgram, tabletFs);
+    gl.linkProgram(tabletProgram);
+    if (!gl.getProgramParameter(tabletProgram, gl.LINK_STATUS)) return;
 
-    const bgAPos = gl.getAttribLocation(bgProgram, 'aPos');
-    const bgUBgTex = gl.getUniformLocation(bgProgram, 'uBgTexture');
-    const bgURect = gl.getUniformLocation(bgProgram, 'uBgViewportRect');
-    const bgUHasBg = gl.getUniformLocation(bgProgram, 'uHasBg');
+    const tabletW = 1.88;
+    const tabletH = 1.30;
+    const tabletD = 0.064;
+    const tabletGeo = createTabletGeometry(tabletW, tabletH, tabletD, 0.085, 12);
 
-    const blurAPos = gl.getAttribLocation(blurProgram, 'aPos');
-    const blurUTex = gl.getUniformLocation(blurProgram, 'uTex');
-    const blurUDir = gl.getUniformLocation(blurProgram, 'uDirection');
+    const tabletPosBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, tabletPosBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, tabletGeo.positions, gl.STATIC_DRAW);
 
-    const FBO_SIZE = 512;
-    const createFbo = () => {
-      const tex = gl.createTexture();
-      gl.bindTexture(gl.TEXTURE_2D, tex);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-      gl.texImage2D(
-        gl.TEXTURE_2D,
-        0,
-        gl.RGBA,
-        FBO_SIZE,
-        FBO_SIZE,
-        0,
-        gl.RGBA,
-        gl.UNSIGNED_BYTE,
-        null
-      );
-      const fbo = gl.createFramebuffer();
-      gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
-      gl.framebufferTexture2D(
-        gl.FRAMEBUFFER,
-        gl.COLOR_ATTACHMENT0,
-        gl.TEXTURE_2D,
-        tex,
-        0
-      );
-      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-      return { fbo, tex };
-    };
+    const tabletNormBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, tabletNormBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, tabletGeo.normals, gl.STATIC_DRAW);
 
-    const sceneFbo = createFbo();
-    const blurFboA = createFbo();
-    const blurFboB = createFbo();
+    const tabletUvBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, tabletUvBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, tabletGeo.uvs, gl.STATIC_DRAW);
 
-    const textures = items.map((item) => createCardTexture(gl, item));
+    const tabletIdxBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, tabletIdxBuf);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, tabletGeo.indices, gl.STATIC_DRAW);
 
-    const bgTexture = gl.createTexture();
-    gl.bindTexture(gl.TEXTURE_2D, bgTexture);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    gl.texImage2D(
-      gl.TEXTURE_2D,
-      0,
-      gl.RGBA,
-      1,
-      1,
-      0,
-      gl.RGBA,
-      gl.UNSIGNED_BYTE,
-      new Uint8Array([246, 242, 234, 255])
-    );
+    const tabletScreenTex = createPosTabletTexture(gl);
+    const tabletAPos = gl.getAttribLocation(tabletProgram, 'aPosition');
+    const tabletANorm = gl.getAttribLocation(tabletProgram, 'aNormal');
+    const tabletAUv = gl.getAttribLocation(tabletProgram, 'aUv');
+    const tabletUMV = gl.getUniformLocation(tabletProgram, 'uModelView');
+    const tabletUProj = gl.getUniformLocation(tabletProgram, 'uProjection');
+    const tabletUScreenTex = gl.getUniformLocation(tabletProgram, 'uScreenTex');
+    const tabletUHalfSize = gl.getUniformLocation(tabletProgram, 'uTabletHalfSize');
+    const tabletUScreenHalfSize = gl.getUniformLocation(tabletProgram, 'uScreenHalfSize');
 
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 3);
       const w = Math.max(1, Math.round(rect.width * dpr));
       const h = Math.max(1, Math.round(rect.height * dpr));
       if (canvas.width !== w || canvas.height !== h) {
@@ -760,313 +807,135 @@ export const CurvedCardCarousel: React.FC<CurvedCardCarouselProps> = ({
     resize();
     window.addEventListener('resize', resize);
 
-    let ringAngle = 0.25;
+    let ringAngle = 0;
     const startTime = performance.now();
     let lastTime = startTime;
     let rafId = 0;
 
-    // Store latest screen-space bounds for School ERP hit testing
-    let schoolCardScreenRect: {
-      cx: number;
-      cy: number;
-      halfW: number;
-      halfH: number;
-      isFront: boolean;
-    } | null = null;
+    const viewMatrix = mat4Translate(0, 0, -4.85);
 
-    const handlePointerMove = (e: PointerEvent) => {
-      isHoveredRef.current = true;
-      if (!schoolCardScreenRect || !schoolCardScreenRect.isFront) {
-        isHoveringSchoolRef.current = false;
-        canvas.style.cursor = 'default';
-        return;
-      }
-      const rect = canvas.getBoundingClientRect();
-      const px = e.clientX - rect.left;
-      const py = e.clientY - rect.top;
-      const inside =
-        Math.abs(px - schoolCardScreenRect.cx) <= schoolCardScreenRect.halfW &&
-        Math.abs(py - schoolCardScreenRect.cy) <= schoolCardScreenRect.halfH;
-      isHoveringSchoolRef.current = inside;
-      canvas.style.cursor = inside ? 'pointer' : 'default';
-    };
-
-    const handlePointerLeave = () => {
-      isHoveredRef.current = false;
-      isHoveringSchoolRef.current = false;
-      canvas.style.cursor = 'default';
-    };
-
-    const handleClick = (e: MouseEvent) => {
-      if (!schoolCardScreenRect || !schoolCardScreenRect.isFront) return;
-      const rect = canvas.getBoundingClientRect();
-      const px = e.clientX - rect.left;
-      const py = e.clientY - rect.top;
-      const inside =
-        Math.abs(px - schoolCardScreenRect.cx) <= schoolCardScreenRect.halfW &&
-        Math.abs(py - schoolCardScreenRect.cy) <= schoolCardScreenRect.halfH;
-      if (inside && onOpenSchoolErpRef.current) {
-        onOpenSchoolErpRef.current();
-      }
-    };
-
-    canvas.addEventListener('pointermove', handlePointerMove);
-    canvas.addEventListener('pointerleave', handlePointerLeave);
-    canvas.addEventListener('click', handleClick);
-
-    const viewMatrix = mat4Translate(0, 0, -4.95);
-    const tiltMatrix = mat4Multiply(
-      mat4RotateZ((7 * Math.PI) / 180),
-      mat4RotateX((8 * Math.PI) / 180)
+    // Tablet tilt vs. inverted-angle text carousel tilt
+    const tabletTiltMatrix = mat4Multiply(
+      mat4RotateZ((6 * Math.PI) / 180),
+      mat4RotateX((7 * Math.PI) / 180)
+    );
+    const ringTiltMatrix = mat4Multiply(
+      mat4RotateZ((-8 * Math.PI) / 180),
+      mat4RotateX((-9 * Math.PI) / 180)
     );
 
-    const drawQuad = (aPosLoc: number) => {
-      gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
-      gl.enableVertexAttribArray(aPosLoc);
-      gl.vertexAttribPointer(aPosLoc, 2, gl.FLOAT, false, 0, 0);
-      if (aUv !== aPosLoc) gl.disableVertexAttribArray(aUv);
-      if (aNormal !== aPosLoc) gl.disableVertexAttribArray(aNormal);
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-    };
-
-    const runBlur = (srcTex: WebGLTexture | null) => {
-      gl.disable(gl.BLEND);
-      gl.viewport(0, 0, FBO_SIZE, FBO_SIZE);
-      gl.useProgram(blurProgram);
-      gl.activeTexture(gl.TEXTURE0);
-      gl.uniform1i(blurUTex, 0);
-
-      const step1 = 1.6 / FBO_SIZE;
-      const step2 = 3.2 / FBO_SIZE;
-
-      // Pass 1: Horizontal (srcTex -> blurFboA)
-      gl.bindFramebuffer(gl.FRAMEBUFFER, blurFboA.fbo);
-      gl.bindTexture(gl.TEXTURE_2D, srcTex);
-      gl.uniform2f(blurUDir, step1, 0);
-      drawQuad(blurAPos);
-
-      // Pass 2: Vertical (blurFboA -> blurFboB)
-      gl.bindFramebuffer(gl.FRAMEBUFFER, blurFboB.fbo);
-      gl.bindTexture(gl.TEXTURE_2D, blurFboA.tex);
-      gl.uniform2f(blurUDir, 0, step1);
-      drawQuad(blurAPos);
-
-      // Pass 3: Wide Horizontal (blurFboB -> blurFboA)
-      gl.bindFramebuffer(gl.FRAMEBUFFER, blurFboA.fbo);
-      gl.bindTexture(gl.TEXTURE_2D, blurFboB.tex);
-      gl.uniform2f(blurUDir, step2, 0);
-      drawQuad(blurAPos);
-
-      // Pass 4: Wide Vertical (blurFboA -> blurFboB)
-      gl.bindFramebuffer(gl.FRAMEBUFFER, blurFboB.fbo);
-      gl.bindTexture(gl.TEXTURE_2D, blurFboA.tex);
-      gl.uniform2f(blurUDir, 0, step2);
-      drawQuad(blurAPos);
-    };
-
-    const bindCardProgram = (
+    const drawRibbonPass = (
+      ribbonMv: Float32Array,
       proj: Float32Array,
-      viewW: number,
-      viewH: number,
-      backdropTex: WebGLTexture | null,
-      opaqueFront: boolean
+      cullFace: number,
+      alpha: number
     ) => {
-      gl.useProgram(program);
+      gl.useProgram(ribbonProgram);
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      gl.disable(gl.DEPTH_TEST);
+      gl.enable(gl.CULL_FACE);
+      gl.cullFace(cullFace);
 
-      gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
-      gl.enableVertexAttribArray(aPosition);
-      gl.vertexAttribPointer(aPosition, 3, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, rPosBuf);
+      gl.enableVertexAttribArray(ribbonAPos);
+      gl.vertexAttribPointer(ribbonAPos, 3, gl.FLOAT, false, 0, 0);
 
-      gl.bindBuffer(gl.ARRAY_BUFFER, uvBuf);
-      gl.enableVertexAttribArray(aUv);
-      gl.vertexAttribPointer(aUv, 2, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, rUvBuf);
+      gl.enableVertexAttribArray(ribbonAUv);
+      gl.vertexAttribPointer(ribbonAUv, 2, gl.FLOAT, false, 0, 0);
 
-      gl.bindBuffer(gl.ARRAY_BUFFER, normBuf);
-      gl.enableVertexAttribArray(aNormal);
-      gl.vertexAttribPointer(aNormal, 3, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, rNormBuf);
+      gl.enableVertexAttribArray(ribbonANorm);
+      gl.vertexAttribPointer(ribbonANorm, 3, gl.FLOAT, false, 0, 0);
 
-      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, idxBuf);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, rIdxBuf);
 
-      gl.uniformMatrix4fv(uProjection, false, proj);
-      gl.uniform2f(uCanvasSize, viewW, viewH);
-      gl.uniform1f(uOpaqueFront, opaqueFront ? 1.0 : 0.0);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, ribbonTex);
+      gl.uniform1i(ribbonUTex, 0);
+      gl.uniform1f(ribbonUAlpha, alpha);
+      gl.uniformMatrix4fv(ribbonUMV, false, ribbonMv);
+      gl.uniformMatrix4fv(ribbonUProj, false, proj);
+      gl.drawElements(gl.TRIANGLES, rIndices.length, gl.UNSIGNED_SHORT, 0);
+      gl.disable(gl.CULL_FACE);
+    };
 
-      gl.activeTexture(gl.TEXTURE1);
-      gl.bindTexture(gl.TEXTURE_2D, backdropTex);
-      gl.uniform1i(uBgTexture, 1);
+    const drawTablet = (tabletMv: Float32Array, proj: Float32Array) => {
+      gl.useProgram(tabletProgram);
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      gl.disable(gl.CULL_FACE);
+      gl.enable(gl.DEPTH_TEST);
+      gl.clear(gl.DEPTH_BUFFER_BIT);
+
+      gl.bindBuffer(gl.ARRAY_BUFFER, tabletPosBuf);
+      gl.enableVertexAttribArray(tabletAPos);
+      gl.vertexAttribPointer(tabletAPos, 3, gl.FLOAT, false, 0, 0);
+
+      gl.bindBuffer(gl.ARRAY_BUFFER, tabletNormBuf);
+      gl.enableVertexAttribArray(tabletANorm);
+      gl.vertexAttribPointer(tabletANorm, 3, gl.FLOAT, false, 0, 0);
+
+      gl.bindBuffer(gl.ARRAY_BUFFER, tabletUvBuf);
+      gl.enableVertexAttribArray(tabletAUv);
+      gl.vertexAttribPointer(tabletAUv, 2, gl.FLOAT, false, 0, 0);
+
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, tabletIdxBuf);
+
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, tabletScreenTex);
+      gl.uniform1i(tabletUScreenTex, 0);
+      gl.uniform2f(tabletUHalfSize, tabletW / 2, tabletH / 2);
+      gl.uniform2f(tabletUScreenHalfSize, tabletW / 2 - 0.048, tabletH / 2 - 0.048);
+      gl.uniformMatrix4fv(tabletUMV, false, tabletMv);
+      gl.uniformMatrix4fv(tabletUProj, false, proj);
+      gl.drawElements(gl.TRIANGLES, tabletGeo.indices.length, gl.UNSIGNED_SHORT, 0);
+      gl.disable(gl.DEPTH_TEST);
     };
 
     const render = (now: number) => {
+      resize();
       const dt = Math.min((now - lastTime) / 1000, 0.1);
       lastTime = now;
       const elapsed = (now - startTime) / 1000;
 
-      // Staggered entrance timing: each card zooms into place separately, then ring begins to scroll
-      const stagger = 0.12;
-      const cardAnimDur = 0.78;
-      const totalEntranceDur = (items.length - 1) * stagger + cardAnimDur;
-
-      if (!prefersReducedMotion && !isHoveredRef.current && elapsed > totalEntranceDur) {
-        const scrollRamp = Math.min(1, (elapsed - totalEntranceDur) / 0.35);
-        ringAngle += dt * ((Math.PI * 2) / 28) * scrollRamp;
+      if (!prefersReducedMotion) {
+        ringAngle += dt * ((Math.PI * 2) / 26);
       }
 
       const aspect = canvas.width / Math.max(1, canvas.height);
       const proj = mat4Perspective((38 * Math.PI) / 180, aspect, 0.1, 20);
 
-      const rect = canvas.getBoundingClientRect();
-      const bgCanvas = document.querySelector<HTMLCanvasElement>(
-        'canvas[data-shader-bg="true"]'
+      // Gently floating & subtly tilted big 3D POS Tablet
+      const floatY = prefersReducedMotion ? 0 : Math.sin(elapsed * 1.15) * 0.032;
+      const swayY = prefersReducedMotion ? -0.14 : -0.14 + Math.sin(elapsed * 0.7) * 0.05;
+      const swayX = prefersReducedMotion ? -0.05 : -0.05 + Math.cos(elapsed * 0.85) * 0.025;
+      const tabletPose = mat4Multiply(
+        mat4Translate(0, floatY, 0),
+        mat4Multiply(mat4RotateY(swayY), mat4RotateX(swayX))
+      );
+      const tabletMv = mat4Multiply(viewMatrix, mat4Multiply(tabletTiltMatrix, tabletPose));
+
+      // Continuous orange text carousel tilted in the opposite direction
+      const ribbonMv = mat4Multiply(
+        viewMatrix,
+        mat4Multiply(ringTiltMatrix, mat4RotateY(-ringAngle))
       );
 
-      let hasBg = false;
-      let uOffset = 0;
-      let vOffset = 0;
-      let uScale = 1;
-      let vScale = 1;
-
-      if (bgCanvas && bgCanvas.width > 1) {
-        const bgRect = bgCanvas.getBoundingClientRect();
-        if (bgRect.width > 0 && bgRect.height > 0) {
-          hasBg = true;
-          gl.activeTexture(gl.TEXTURE0);
-          gl.bindTexture(gl.TEXTURE_2D, bgTexture);
-          gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, 1);
-          gl.texImage2D(
-            gl.TEXTURE_2D,
-            0,
-            gl.RGBA,
-            gl.RGBA,
-            gl.UNSIGNED_BYTE,
-            bgCanvas
-          );
-          uOffset = (rect.left - bgRect.left) / bgRect.width;
-          vOffset = 1.0 - (rect.bottom - bgRect.top) / bgRect.height;
-          uScale = rect.width / bgRect.width;
-          vScale = rect.height / bgRect.height;
-        }
-      }
-
-      // 1. Render live unblurred fluted background into sceneFbo
-      gl.bindFramebuffer(gl.FRAMEBUFFER, sceneFbo.fbo);
-      gl.viewport(0, 0, FBO_SIZE, FBO_SIZE);
-      gl.disable(gl.BLEND);
-      gl.useProgram(bgProgram);
-      gl.activeTexture(gl.TEXTURE0);
-      gl.bindTexture(gl.TEXTURE_2D, bgTexture);
-      gl.uniform1i(bgUBgTex, 0);
-      gl.uniform4f(bgURect, uOffset, vOffset, uScale, vScale);
-      gl.uniform1f(bgUHasBg, hasBg ? 1.0 : 0.0);
-      drawQuad(bgAPos);
-
-      // 2. Blur background only -> blurFboB.tex
-      runBlur(sceneFbo.tex);
-
-      // Compute model-view matrices and sort back-to-front by view-space center Z
-      const drawList = items.map((item, idx) => {
-        const cardAngle = ringAngle + (idx * Math.PI * 2) / items.length;
-        let cardScale = 1;
-        let radialZoom = 0;
-        let entranceAlpha = 1;
-
-        if (!prefersReducedMotion) {
-          const localT = Math.max(0, Math.min(1, (elapsed - idx * stagger) / cardAnimDur));
-          if (localT <= 0) {
-            cardScale = 0.001;
-            entranceAlpha = 0;
-          } else {
-            // Smooth quartic ease-out for crisp zoom-out (big to small) into place
-            const ease = 1 - Math.pow(1 - localT, 4);
-            cardScale = 1.85 - 0.85 * ease;
-            radialZoom = (1 - ease) * 0.95;
-            entranceAlpha = Math.min(1, localT / 0.35);
-          }
-        }
-
-        // Scale around card's own center (0, 0, radius) and zoom forward into ring slot
-        const localZoom = mat4Multiply(
-          mat4Translate(0, 0, radius + radialZoom),
-          mat4Multiply(mat4Scale(cardScale, cardScale, cardScale), mat4Translate(0, 0, -radius))
-        );
-        const model = mat4Multiply(tiltMatrix, mat4Multiply(mat4RotateY(cardAngle), localZoom));
-        const mv = mat4Multiply(viewMatrix, model);
-        const centerZ = mv[2] * 0 + mv[6] * 0 + mv[10] * radius + mv[14];
-        const centerX = mv[0] * 0 + mv[4] * 0 + mv[8] * radius + mv[12];
-        const centerY = mv[1] * 0 + mv[5] * 0 + mv[9] * radius + mv[13];
-        return { item, idx, mv, centerX, centerY, centerZ, entranceAlpha };
-      });
-
-      drawList.sort((a, b) => a.centerZ - b.centerZ);
-      const backCards = drawList.filter((e) => e.centerZ <= -4.95 && e.entranceAlpha > 0.001);
-      const frontCards = drawList.filter((e) => e.centerZ > -4.95 && e.entranceAlpha > 0.001);
-
-      const drawCardEntries = (entries: typeof drawList) => {
-        for (const entry of entries) {
-          const tex = textures[entry.idx];
-          if (!tex) continue;
-          gl.uniformMatrix4fv(uModelView, false, entry.mv);
-          gl.activeTexture(gl.TEXTURE0);
-          gl.bindTexture(gl.TEXTURE_2D, tex);
-          gl.uniform1i(uTexture, 0);
-          gl.uniform1f(
-            uHoverHighlight,
-            entry.item.isSchoolErp && isHoveringSchoolRef.current ? 1.0 : 0.0
-          );
-          gl.uniform1f(uEntranceAlpha, entry.entranceAlpha);
-          gl.drawElements(gl.TRIANGLES, indices.length, gl.UNSIGNED_SHORT, 0);
-        }
-      };
-
-      // 3. Draw back-facing cards onto main canvas (softly frosted over blurred background)
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.clearColor(0, 0, 0, 0);
-      gl.clear(gl.COLOR_BUFFER_BIT);
-      if (backCards.length > 0) {
-        bindCardProgram(proj, canvas.width, canvas.height, blurFboB.tex, false);
-        drawCardEntries(backCards);
-      }
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
-      // 4. Composite back-facing cards into sceneFbo and blur (background + back cards) -> blurFboB.tex
-      if (backCards.length > 0) {
-        gl.bindFramebuffer(gl.FRAMEBUFFER, sceneFbo.fbo);
-        gl.viewport(0, 0, FBO_SIZE, FBO_SIZE);
-        bindCardProgram(proj, FBO_SIZE, FBO_SIZE, blurFboB.tex, false);
-        drawCardEntries(backCards);
-        runBlur(sceneFbo.tex);
-      }
+      // 1. Back half of the orange text carousel (behind tablet)
+      drawRibbonPass(ribbonMv, proj, gl.FRONT, 0.14);
 
-      // 5. Draw front-facing cards onto main canvas sampling the genuinely blurred scene (background + back cards)
-      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-      gl.viewport(0, 0, canvas.width, canvas.height);
-      bindCardProgram(proj, canvas.width, canvas.height, blurFboB.tex, true);
-      drawCardEntries(frontCards);
+      // 2. Big crisp 3D POS Tablet in the center
+      drawTablet(tabletMv, proj);
 
-      // Update School ERP hit-test bounds
-      schoolCardScreenRect = null;
-      for (const entry of drawList) {
-        if (entry.item.isSchoolErp) {
-          const clipX = proj[0] * entry.centerX + proj[8] * entry.centerZ;
-          const clipY = proj[5] * entry.centerY + proj[9] * entry.centerZ;
-          const clipW = -entry.centerZ;
-          if (clipW > 0.1) {
-            const ndcX = clipX / clipW;
-            const ndcY = clipY / clipW;
-            const sx = (ndcX * 0.5 + 0.5) * rect.width;
-            const sy = (0.5 - ndcY * 0.5) * rect.height;
-            const approxCardPx = (cardHeight / 2) * (proj[5] / clipW) * (rect.height * 0.5);
-            schoolCardScreenRect = {
-              cx: sx,
-              cy: sy,
-              halfW: approxCardPx,
-              halfH: approxCardPx,
-              isFront: entry.centerZ > -4.95,
-            };
-          }
-        }
-      }
+      // 3. Front half of the orange text carousel (in front of tablet)
+      drawRibbonPass(ribbonMv, proj, gl.BACK, 1.0);
 
       rafId = requestAnimationFrame(render);
     };
@@ -1076,28 +945,22 @@ export const CurvedCardCarousel: React.FC<CurvedCardCarouselProps> = ({
     return () => {
       cancelAnimationFrame(rafId);
       window.removeEventListener('resize', resize);
-      canvas.removeEventListener('pointermove', handlePointerMove);
-      canvas.removeEventListener('pointerleave', handlePointerLeave);
-      canvas.removeEventListener('click', handleClick);
-      textures.forEach((t) => t && gl.deleteTexture(t));
-      if (bgTexture) gl.deleteTexture(bgTexture);
-      [sceneFbo, blurFboA, blurFboB].forEach((f) => {
-        if (f.fbo) gl.deleteFramebuffer(f.fbo);
-        if (f.tex) gl.deleteTexture(f.tex);
-      });
-      gl.deleteBuffer(posBuf);
-      gl.deleteBuffer(uvBuf);
-      gl.deleteBuffer(normBuf);
-      gl.deleteBuffer(idxBuf);
-      gl.deleteBuffer(quadBuf);
-      gl.deleteProgram(program);
-      gl.deleteProgram(bgProgram);
-      gl.deleteProgram(blurProgram);
-      gl.deleteShader(vs);
-      gl.deleteShader(fs);
-      gl.deleteShader(quadVs);
-      gl.deleteShader(bgFs);
-      gl.deleteShader(blurFs);
+      if (ribbonTex) gl.deleteTexture(ribbonTex);
+      if (tabletScreenTex) gl.deleteTexture(tabletScreenTex);
+      gl.deleteBuffer(rPosBuf);
+      gl.deleteBuffer(rUvBuf);
+      gl.deleteBuffer(rNormBuf);
+      gl.deleteBuffer(rIdxBuf);
+      gl.deleteBuffer(tabletPosBuf);
+      gl.deleteBuffer(tabletNormBuf);
+      gl.deleteBuffer(tabletUvBuf);
+      gl.deleteBuffer(tabletIdxBuf);
+      gl.deleteProgram(ribbonProgram);
+      gl.deleteProgram(tabletProgram);
+      gl.deleteShader(ribbonVs);
+      gl.deleteShader(ribbonFs);
+      gl.deleteShader(tabletVs);
+      gl.deleteShader(tabletFs);
     };
   }, [items, prefersReducedMotion]);
 
