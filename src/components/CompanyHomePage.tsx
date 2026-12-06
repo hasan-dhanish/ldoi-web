@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, SendHorizontal, Sparkles } from 'lucide-react';
 import { ShaderBackground } from './ui/saddu';
-import { FinalCtaSection } from './FinalCtaSection';
+import { HeroFloatingModels } from './ui/HeroFloatingModels';
+import { FinalCtaSection, type EnquiryPrefill } from './FinalCtaSection';
 
 interface CompanyHomePageProps {
   onOpenSchoolErp?: () => void;
@@ -14,87 +15,140 @@ export const CompanyHomePage: React.FC<CompanyHomePageProps> = ({
   onOpenAbout,
 }) => {
   const prefersReducedMotion = useReducedMotion();
+  const [enquiryInput, setEnquiryInput] = useState('');
+  const [enquiryPrefill, setEnquiryPrefill] = useState<EnquiryPrefill | null>(
+    null
+  );
+
+  const handleEnquirySubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = enquiryInput.trim();
+    if (!trimmed) return;
+
+    setEnquiryPrefill({ text: trimmed, nonce: Date.now() });
+    setEnquiryInput('');
+
+    const contactEl = document.getElementById('final-cta');
+    if (contactEl) {
+      contactEl.scrollIntoView({ behavior: 'smooth' });
+      window.setTimeout(() => {
+        const nameInput = document.getElementById('contact-name');
+        nameInput?.focus({ preventScroll: true });
+      }, 550);
+    }
+  };
 
   return (
     <>
       <section
         id="top"
-        className="relative min-h-[100svh] w-full overflow-hidden bg-[#F6F2EA] flex items-center px-5 sm:px-8 pt-24 pb-12"
+        className="relative min-h-[100svh] w-full overflow-hidden bg-[#F6F2EA] flex items-center justify-center px-5 sm:px-8 pt-28 pb-16"
       >
         {/* Slow Drifting Orbs Behind Static Fluted Glass */}
         <div className="pointer-events-none absolute inset-0 opacity-[0.28]">
           <ShaderBackground className="w-full h-full" />
         </div>
 
-        <div className="relative z-10 max-w-7xl w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-6 items-center">
-          {/* LEFT COLUMN: Headline, Subtext, CTAs & Compact Metrics */}
-          <div className="lg:col-span-6 space-y-7 text-left">
-            <div className="space-y-4">
-              <h1 className="font-hero-display text-4xl sm:text-5xl lg:text-[62px] font-bold tracking-[-0.03em] leading-[1.06] text-[#181716]">
-                <span className="block">We engineer</span>
-                <span className="block">what moves</span>
-                <span className="block font-serif-editorial italic font-normal text-[#F26422] tracking-normal">
-                  business forward.
-                </span>
-              </h1>
+        {/* Floating 3D Hardware (Left) & Software (Right) Models */}
+        <HeroFloatingModels />
 
-              <p className="max-w-lg text-base sm:text-[18px] text-[#3F3A34] leading-relaxed">
-                Purpose-built software and hardware solutions designed to make
-                everyday business operations effortless.
-              </p>
-            </div>
+        {/* CENTERED HERO COPY, ARTISTIC ENQUIRY BAR & CTAs */}
+        <div className="relative z-10 max-w-3xl w-full mx-auto text-center flex flex-col items-center">
+          <motion.h1
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+            className="font-hero-display text-4xl sm:text-6xl lg:text-[66px] font-bold tracking-[-0.03em] leading-[1.06] text-[#181716]"
+          >
+            <span className="block">We engineer what moves</span>
+            <span className="block font-serif-editorial italic font-normal text-[#F26422] tracking-normal text-[1.12em] mt-0.5">
+              business forward.
+            </span>
+          </motion.h1>
 
-            {/* Primary & Secondary CTA Buttons */}
-            <div className="flex flex-wrap items-center gap-3.5">
-              {onOpenSchoolErp && (
-                <button
-                  type="button"
-                  onClick={onOpenSchoolErp}
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-[#181716] text-[#F6F2EA] text-sm font-semibold hover:bg-[#F26422] transition-colors cursor-pointer group shadow-sm"
-                >
-                  <span>Explore School ERP</span>
-                  <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" />
-                </button>
-              )}
-              {onOpenAbout && (
-                <button
-                  type="button"
-                  onClick={onOpenAbout}
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-[#EFE9DD]/85 backdrop-blur-md border border-[#181716]/15 text-[#181716] text-sm font-semibold hover:border-[#F26422] hover:text-[#F26422] transition-colors cursor-pointer"
-                >
-                  <span>About Us</span>
-                </button>
-              )}
-            </div>
+          <motion.p
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+            className="max-w-xl mx-auto mt-5 text-base sm:text-[18px] text-[#3F3A34] leading-relaxed"
+          >
+            Purpose-built software and hardware solutions designed to make
+            everyday business operations effortless.
+          </motion.p>
 
-            {/* Compact Metrics / Highlights Row */}
-            <div className="pt-4 border-t border-[#181716]/12 grid grid-cols-3 gap-5 max-w-lg">
-              <div>
-                <div className="font-hero-display text-lg sm:text-xl font-bold tracking-tight text-[#181716]">
-                  4 Portals
-                </div>
-                <div className="text-xs text-[#3F3A34]/80">
-                  Unified School ERP
-                </div>
-              </div>
-              <div>
-                <div className="font-hero-display text-lg sm:text-xl font-bold tracking-tight text-[#181716]">
-                  0.4s
-                </div>
-                <div className="text-xs text-[#3F3A34]/80">
-                  Kitchen &amp; POS Sync
-                </div>
-              </div>
-              <div>
-                <div className="font-hero-display text-lg sm:text-xl font-bold tracking-tight text-[#181716]">
-                  Cloud + Edge
-                </div>
-                <div className="text-xs text-[#3F3A34]/80">
-                  Software &amp; Hardware
-                </div>
-              </div>
+          {/* Artistic Enquiry Chat Bar */}
+          <motion.form
+            onSubmit={handleEnquirySubmit}
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
+            className="w-full max-w-2xl mt-8 relative group"
+          >
+            {/* Subtle warm-orange ambient halo behind the bar */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -inset-1 rounded-[32px] bg-gradient-to-r from-[#F26422]/20 via-[#EFE9DD]/40 to-[#F26422]/20 blur-xl opacity-0 group-focus-within:opacity-100 transition-opacity duration-500"
+            />
+
+            <div className="relative flex items-center gap-2 sm:gap-3 rounded-[28px] bg-[#FAF7F2]/88 backdrop-blur-xl border border-[#181716]/12 group-focus-within:border-[#F26422]/60 shadow-[0_18px_46px_-14px_rgba(24,23,22,0.14)] group-focus-within:shadow-[0_22px_54px_-12px_rgba(242,100,34,0.2)] p-2 pl-3.5 sm:pl-4 transition-all duration-300">
+              <span
+                aria-hidden="true"
+                className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-[#F26422]/12 text-[#F26422] shrink-0"
+              >
+                <Sparkles className="w-4 h-4" />
+              </span>
+
+              <input
+                type="text"
+                value={enquiryInput}
+                onChange={(e) => setEnquiryInput(e.target.value)}
+                placeholder="Tell us what you want to build or automate..."
+                aria-label="Describe what you want to build or raise an enquiry"
+                className="flex-1 min-w-0 bg-transparent py-2.5 text-sm sm:text-[15px] text-[#181716] placeholder:text-[#3F3A34]/60 placeholder:font-serif-editorial placeholder:italic placeholder:text-base sm:placeholder:text-[17px] focus:outline-none"
+              />
+
+              <button
+                type="submit"
+                disabled={!enquiryInput.trim()}
+                className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold transition-all duration-200 shrink-0 ${
+                  enquiryInput.trim()
+                    ? 'bg-[#F26422] text-white hover:bg-[#181716] cursor-pointer shadow-sm'
+                    : 'bg-[#181716]/8 text-[#181716]/40 cursor-not-allowed'
+                }`}
+              >
+                <span>Send</span>
+                <SendHorizontal className="w-3.5 h-3.5" />
+              </button>
             </div>
-          </div>
+          </motion.form>
+
+          {/* Centered Primary & Secondary CTA Buttons */}
+          <motion.div
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            className="mt-6 flex flex-wrap items-center justify-center gap-3.5"
+          >
+            {onOpenSchoolErp && (
+              <button
+                type="button"
+                onClick={onOpenSchoolErp}
+                className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#181716] text-[#F6F2EA] text-sm font-semibold hover:bg-[#F26422] transition-colors cursor-pointer group shadow-sm"
+              >
+                <span>Explore School ERP</span>
+                <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+              </button>
+            )}
+            {onOpenAbout && (
+              <button
+                type="button"
+                onClick={onOpenAbout}
+                className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#EFE9DD]/85 backdrop-blur-md border border-[#181716]/15 text-[#181716] text-sm font-semibold hover:border-[#F26422] hover:text-[#F26422] transition-colors cursor-pointer"
+              >
+                <span>About Us</span>
+              </button>
+            )}
+          </motion.div>
         </div>
       </section>
 
@@ -203,7 +257,7 @@ export const CompanyHomePage: React.FC<CompanyHomePageProps> = ({
       </section>
 
       {/* CONTACT US SECTION */}
-      <FinalCtaSection variant="company" />
+      <FinalCtaSection variant="company" prefillEnquiry={enquiryPrefill} />
     </>
   );
 };

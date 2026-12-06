@@ -15,14 +15,22 @@ const COMPANY_NEED_OPTIONS = [
   'POS & billing systems',
   'RFID & biometric hardware',
   'a custom enterprise rollout',
+  'Custom enquiry',
 ];
+
+export interface EnquiryPrefill {
+  text: string;
+  nonce: number;
+}
 
 interface FinalCtaSectionProps {
   variant?: 'school-erp' | 'company';
+  prefillEnquiry?: EnquiryPrefill | null;
 }
 
 export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({
   variant = 'school-erp',
+  prefillEnquiry,
 }) => {
   const needOptions =
     variant === 'company' ? COMPANY_NEED_OPTIONS : SCHOOL_NEED_OPTIONS;
@@ -36,6 +44,14 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({
   const [isClickingCall, setIsClickingCall] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!prefillEnquiry || !prefillEnquiry.text.trim()) return;
+    setNotes(prefillEnquiry.text.trim());
+    setSelectedNeed('Custom enquiry');
+    setSubmitted(false);
+    setIsClickingCall(false);
+  }, [prefillEnquiry]);
 
   useEffect(() => {
     if (!dropdownOpen) return;

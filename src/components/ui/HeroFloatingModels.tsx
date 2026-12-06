@@ -1,0 +1,840 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { useReducedMotion } from 'framer-motion';
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+
+interface FloatingEntry {
+  group: THREE.Group;
+  side: 'left' | 'right';
+  offsetX: number;
+  offsetY: number;
+  offsetZ: number;
+  baseRot: [number, number, number];
+  basePos: THREE.Vector3;
+  floatSpeed: number;
+  floatAmp: number;
+  phase: number;
+  lockRotation?: boolean;
+}
+
+function drawRoundedRect(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number
+) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+function createRoundedSlabGeometry(
+  width: number,
+  height: number,
+  depth: number,
+  radius: number
+): THREE.BufferGeometry {
+  const hw = width / 2;
+  const hh = height / 2;
+  const r = Math.min(radius, hw * 0.45, hh * 0.45);
+  const shape = new THREE.Shape();
+  shape.moveTo(-hw + r, -hh);
+  shape.lineTo(hw - r, -hh);
+  shape.quadraticCurveTo(hw, -hh, hw, -hh + r);
+  shape.lineTo(hw, hh - r);
+  shape.quadraticCurveTo(hw, hh, hw - r, hh);
+  shape.lineTo(-hw + r, hh);
+  shape.quadraticCurveTo(-hw, hh, -hw, hh - r);
+  shape.lineTo(-hw, -hh + r);
+  shape.quadraticCurveTo(-hw, -hh, -hw + r, -hh);
+
+  const geo = new THREE.ExtrudeGeometry(shape, {
+    depth,
+    bevelEnabled: true,
+    bevelThickness: 0.008,
+    bevelSize: 0.008,
+    bevelSegments: 3,
+    curveSegments: 16,
+  });
+  geo.center();
+
+  // Normalize UVs on front/back faces to [0, 1]
+  const pos = geo.attributes.position;
+  const uv = geo.attributes.uv;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const y = pos.getY(i);
+    uv.setXY(i, x / width + 0.5, y / height + 0.5);
+  }
+  uv.needsUpdate = true;
+  return geo;
+}
+
+function createDashboardTexture(maxAniso: number): THREE.CanvasTexture {
+  const W = 1024;
+  const H = 682;
+  const canvas = document.createElement('canvas');
+  canvas.width = W * 2;
+  canvas.height = H * 2;
+  const ctx = canvas.getContext('2d')!;
+  ctx.scale(2, 2);
+
+  // Warm cream glass surface
+  ctx.fillStyle = '#F8F4EC';
+  ctx.fillRect(0, 0, W, H);
+
+  // Top browser chrome
+  ctx.fillStyle = '#EFE9DD';
+  ctx.fillRect(0, 0, W, 62);
+  ctx.fillStyle = 'rgba(24, 23, 22, 0.08)';
+  ctx.fillRect(0, 61, W, 1.5);
+
+  const dots = ['#F26422', '#E5A93B', '#3E8E63'];
+  dots.forEach((col, i) => {
+    ctx.fillStyle = col;
+    ctx.beginPath();
+    ctx.arc(36 + i * 24, 31, 7.5, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  // Search bar pill
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+  drawRoundedRect(ctx, 260, 16, 480, 30, 15);
+  ctx.fill();
+
+  // Left sidebar
+  ctx.fillStyle = '#F2ECE1';
+  ctx.fillRect(0, 62, 160, H - 62);
+  ctx.fillStyle = '#F26422';
+  drawRoundedRect(ctx, 24, 96, 44, 44, 12);
+  ctx.fill();
+  ctx.fillStyle = '#FFFFFF';
+  ctx.beginPath();
+  ctx.moveTo(46, 108);
+  ctx.lineTo(58, 118);
+  ctx.lineTo(58, 130);
+  ctx.lineTo(34, 130);
+  ctx.lineTo(34, 118);
+  ctx.closePath();
+  ctx.fill();
+
+  for (let i = 0; i < 4; i++) {
+    ctx.fillStyle = i === 0 ? 'rgba(242, 100, 34, 0.14)' : 'rgba(24, 23, 22, 0.07)';
+    drawRoundedRect(ctx, 24, 168 + i * 56, 112, 34, 10);
+    ctx.fill();
+  }
+
+  // Main Analytics Card (Bar Chart)
+  ctx.fillStyle = '#FFFFFF';
+  drawRoundedRect(ctx, 196, 98, 460, 370, 24);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(24, 23, 22, 0.06)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // Subtle horizontal grid lines
+  ctx.strokeStyle = 'rgba(24, 23, 22, 0.05)';
+  for (let g = 0; g < 4; g++) {
+    const gy = 175 + g * 64;
+    ctx.beginPath();
+    ctx.moveTo(226, gy);
+    ctx.lineTo(626, gy);
+    ctx.stroke();
+  }
+
+  const barHeights = [105, 165, 135, 230, 180, 255];
+  barHeights.forEach((bh, i) => {
+    const bx = 242 + i * 64;
+    const by = 428 - bh;
+    const grad = ctx.createLinearGradient(0, by, 0, 428);
+    grad.addColorStop(0, '#F26422');
+    grad.addColorStop(1, 'rgba(242, 100, 34, 0.45)');
+    ctx.fillStyle = grad;
+    drawRoundedRect(ctx, bx, by, 38, bh, 10);
+    ctx.fill();
+  });
+
+  // Right Calendar / Schedule Grid Card
+  ctx.fillStyle = '#FFFFFF';
+  drawRoundedRect(ctx, 684, 98, 304, 370, 24);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(24, 23, 22, 0.06)';
+  ctx.stroke();
+
+  ctx.fillStyle = '#181716';
+  ctx.font = '700 22px "Plus Jakarta Sans", Inter, sans-serif';
+  ctx.fillText('Schedule', 712, 144);
+
+  for (let row = 0; row < 4; row++) {
+    for (let col = 0; col < 5; col++) {
+      const cx = 712 + col * 52;
+      const cy = 176 + row * 58;
+      const highlight = (row === 1 && col === 2) || (row === 2 && col === 4);
+      ctx.fillStyle = highlight ? '#F26422' : '#F3EDE2';
+      drawRoundedRect(ctx, cx, cy, 40, 40, 10);
+      ctx.fill();
+    }
+  }
+
+  // Bottom Status Strip
+  ctx.fillStyle = '#FFFFFF';
+  drawRoundedRect(ctx, 196, 496, 792, 148, 22);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(242, 100, 34, 0.14)';
+  drawRoundedRect(ctx, 224, 528, 180, 32, 16);
+  ctx.fill();
+  ctx.fillStyle = '#F26422';
+  ctx.font = '700 15px "Plus Jakarta Sans", Inter, sans-serif';
+  ctx.fillText('CLOUD + EDGE LIVE', 242, 549);
+
+  ctx.fillStyle = '#181716';
+  ctx.font = '700 26px "Plus Jakarta Sans", Inter, sans-serif';
+  ctx.fillText('0.4s Real-time Sync · 4 Portals Active', 224, 602);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = maxAniso;
+  return tex;
+}
+
+function createCodeWindowTexture(maxAniso: number): THREE.CanvasTexture {
+  const W = 1024;
+  const H = 672;
+  const canvas = document.createElement('canvas');
+  canvas.width = W * 2;
+  canvas.height = H * 2;
+  const ctx = canvas.getContext('2d')!;
+  ctx.scale(2, 2);
+
+  ctx.fillStyle = '#181716';
+  ctx.fillRect(0, 0, W, H);
+
+  // Top bar
+  ctx.fillStyle = '#22201E';
+  ctx.fillRect(0, 0, W, 72);
+  const dots = ['#F26422', '#E5A93B', '#3E8E63'];
+  dots.forEach((col, i) => {
+    ctx.fillStyle = col;
+    ctx.beginPath();
+    ctx.arc(44 + i * 28, 36, 9, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  // </> badge
+  ctx.fillStyle = '#F26422';
+  ctx.font = '700 108px "JetBrains Mono", Consolas, monospace';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('</>', 86, 260);
+
+  // Code lines
+  const lines = [
+    { x: 350, y: 175, w: 380, col: 'rgba(246, 242, 234, 0.78)' },
+    { x: 350, y: 235, w: 490, col: 'rgba(242, 100, 34, 0.85)' },
+    { x: 390, y: 295, w: 410, col: 'rgba(246, 242, 234, 0.42)' },
+    { x: 390, y: 355, w: 320, col: 'rgba(246, 242, 234, 0.65)' },
+    { x: 350, y: 415, w: 460, col: 'rgba(242, 100, 34, 0.6)' },
+    { x: 100, y: 505, w: 540, col: 'rgba(246, 242, 234, 0.25)' },
+    { x: 100, y: 565, w: 360, col: 'rgba(246, 242, 234, 0.18)' },
+  ];
+  for (const l of lines) {
+    ctx.fillStyle = l.col;
+    drawRoundedRect(ctx, l.x, l.y, l.w, 22, 11);
+    ctx.fill();
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = maxAniso;
+  return tex;
+}
+
+function createShadowTexture(): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 256;
+  canvas.height = 256;
+  const ctx = canvas.getContext('2d')!;
+  const grad = ctx.createRadialGradient(128, 128, 10, 128, 128, 120);
+  grad.addColorStop(0, 'rgba(24, 23, 22, 0.18)');
+  grad.addColorStop(0.55, 'rgba(24, 23, 22, 0.06)');
+  grad.addColorStop(1, 'rgba(24, 23, 22, 0)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 256, 256);
+  const tex = new THREE.CanvasTexture(canvas);
+  return tex;
+}
+
+function createOrangeGlowTexture(): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 512;
+  const ctx = canvas.getContext('2d')!;
+  const grad = ctx.createRadialGradient(256, 256, 12, 256, 256, 250);
+  grad.addColorStop(0, 'rgba(242, 100, 34, 0.42)');
+  grad.addColorStop(0.42, 'rgba(242, 100, 34, 0.18)');
+  grad.addColorStop(0.75, 'rgba(242, 100, 34, 0.05)');
+  grad.addColorStop(1, 'rgba(242, 100, 34, 0)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 512, 512);
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+export const HeroFloatingModels: React.FC = () => {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const prefersReducedMotion = useReducedMotion();
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+
+    let disposed = false;
+    let rafId = 0;
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 50);
+    camera.position.set(0, 0, 10.5);
+
+    const renderer = new THREE.WebGLRenderer({
+      alpha: true,
+      antialias: true,
+      powerPreference: 'high-performance',
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 3));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.0;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.domElement.style.width = '100%';
+    renderer.domElement.style.height = '100%';
+    renderer.domElement.style.display = 'block';
+    container.appendChild(renderer.domElement);
+
+    const maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+
+    // Studio HDRI reflections for metals, bearings, silicon & glass
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const roomEnv = new RoomEnvironment();
+    const envTarget = pmrem.fromScene(roomEnv, 0.04);
+    scene.environment = envTarget.texture;
+    roomEnv.dispose();
+
+    const hemiLight = new THREE.HemisphereLight(0xf6f2ea, 0x181716, 0.55);
+    scene.add(hemiLight);
+
+    const keyLight = new THREE.DirectionalLight(0xfffaf0, 1.9);
+    keyLight.position.set(4, 6, 7);
+    scene.add(keyLight);
+
+    const rimLight = new THREE.DirectionalLight(0xf26422, 1.15);
+    rimLight.position.set(-6, -2, -4);
+    scene.add(rimLight);
+
+    const entries: FloatingEntry[] = [];
+    const shadowTex = createShadowTexture();
+    const shadows: Array<{ mesh: THREE.Mesh; side: 'left' | 'right' }> = [];
+
+    const addShadow = (side: 'left' | 'right') => {
+      const geo = new THREE.PlaneGeometry(3.6, 1.2);
+      const mat = new THREE.MeshBasicMaterial({
+        map: shadowTex,
+        transparent: true,
+        depthWrite: false,
+      });
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.rotation.x = -Math.PI / 2;
+      mesh.position.set(0, -1.75, 0);
+      scene.add(mesh);
+      shadows.push({ mesh, side });
+    };
+
+    addShadow('left');
+    addShadow('right');
+
+    const registerEntry = (
+      group: THREE.Group,
+      opts: Omit<FloatingEntry, 'group' | 'basePos'>
+    ) => {
+      group.rotation.set(opts.baseRot[0], opts.baseRot[1], opts.baseRot[2]);
+      scene.add(group);
+      entries.push({ ...opts, group, basePos: new THREE.Vector3() });
+    };
+
+    // --- LEFT: SOFTWARE ENGINEERING CLUSTER ---
+    const ringMat = new THREE.MeshStandardMaterial({
+      color: 0xf26422,
+      roughness: 0.32,
+      metalness: 0.15,
+      envMapIntensity: 0.85,
+      transparent: true,
+      opacity: 0.88,
+      depthTest: false,
+      depthWrite: false,
+    });
+    const orangeMat = new THREE.MeshStandardMaterial({
+      color: 0xf26422,
+      roughness: 0.32,
+      metalness: 0.15,
+      envMapIntensity: 0.85,
+    });
+    const silverMetalMat = new THREE.MeshStandardMaterial({
+      color: 0xd6d2ca,
+      roughness: 0.24,
+      metalness: 0.88,
+      envMapIntensity: 1.0,
+    });
+
+    const espGlowTex = createOrangeGlowTexture();
+
+    // 0. Left Software Orbit Ring (rendered behind glow & cards)
+    const orbitGeo = new THREE.TorusGeometry(1.3, 0.008, 16, 128);
+    const leftOrbitGroup = new THREE.Group();
+    const leftOrbitMesh = new THREE.Mesh(orbitGeo, ringMat);
+    leftOrbitMesh.renderOrder = 0;
+    leftOrbitGroup.add(leftOrbitMesh);
+    registerEntry(leftOrbitGroup, {
+      side: 'left',
+      offsetX: -0.2,
+      offsetY: -0.1,
+      offsetZ: -0.35,
+      baseRot: [1.22, 0.28, -0.4],
+      floatSpeed: 0.45,
+      floatAmp: 0.035,
+      phase: 0.6,
+    });
+
+    // Soft orange glow behind software cards (in front of ring)
+    const leftGlowMesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(3.4, 3.4),
+      new THREE.MeshBasicMaterial({
+        map: espGlowTex,
+        transparent: true,
+        depthTest: false,
+        depthWrite: false,
+      })
+    );
+    leftGlowMesh.renderOrder = 1;
+    const leftGlowGroup = new THREE.Group();
+    leftGlowGroup.add(leftGlowMesh);
+    registerEntry(leftGlowGroup, {
+      side: 'left',
+      offsetX: 0.0,
+      offsetY: -0.05,
+      offsetZ: -0.15,
+      baseRot: [0, 0, 0],
+      floatSpeed: 0.55,
+      floatAmp: 0.05,
+      phase: 0.2,
+      lockRotation: true,
+    });
+
+    // 1. Glassmorphic Light Dashboard Window — adjust `baseRot: [x, y, z]` to tilt
+    const dashTex = createDashboardTexture(maxAniso);
+    const dashGeo = createRoundedSlabGeometry(2.25, 1.5, 0.036, 0.11);
+    const dashGroup = new THREE.Group();
+    const dashMesh = new THREE.Mesh(dashGeo, [
+      new THREE.MeshPhysicalMaterial({
+        map: dashTex,
+        transparent: true,
+        opacity: 0.96,
+        roughness: 0.14,
+        metalness: 0.05,
+        clearcoat: 1.0,
+        clearcoatRoughness: 0.08,
+        envMapIntensity: 0.95,
+      }),
+      new THREE.MeshPhysicalMaterial({
+        color: 0xefe9dd,
+        transparent: true,
+        opacity: 0.72,
+        roughness: 0.18,
+        metalness: 0.15,
+        clearcoat: 1.0,
+      }),
+    ]);
+    dashMesh.renderOrder = 2;
+    dashGroup.add(dashMesh);
+    registerEntry(dashGroup, {
+      side: 'left',
+      offsetX: -0.1,
+      offsetY: 0.08,
+      offsetZ: 0.0,
+      baseRot: [0.06, 1.05, -0.06],
+      floatSpeed: 0.55,
+      floatAmp: 0.05,
+      phase: 0.2,
+    });
+
+    // 2. Glassmorphic Dark Code Window — adjust `baseRot: [x, y, z]` to tilt
+    const codeTex = createCodeWindowTexture(maxAniso);
+    const codeGeo = createRoundedSlabGeometry(1.28, 0.84, 0.032, 0.085);
+    const codeGroup = new THREE.Group();
+    const codeMesh = new THREE.Mesh(codeGeo, [
+      new THREE.MeshPhysicalMaterial({
+        map: codeTex,
+        transparent: true,
+        opacity: 0.9,
+        roughness: 0.16,
+        metalness: 0.08,
+        clearcoat: 1.0,
+        clearcoatRoughness: 0.1,
+        envMapIntensity: 0.9,
+      }),
+      new THREE.MeshPhysicalMaterial({
+        color: 0x262422,
+        transparent: true,
+        opacity: 0.8,
+        roughness: 0.22,
+        metalness: 0.25,
+        clearcoat: 1.0,
+      }),
+    ]);
+    codeMesh.renderOrder = 3;
+    codeGroup.add(codeMesh);
+    registerEntry(codeGroup, {
+      side: 'left',
+      offsetX: 0.36,
+      offsetY: -0.58,
+      offsetZ: 0.55,
+      baseRot: [0.06, 1.05, -0.04],
+      floatSpeed: 0.68,
+      floatAmp: 0.06,
+      phase: 1.4,
+    });
+
+    const orangeCubeGroup = new THREE.Group();
+    const orangeCubeMesh = new THREE.Mesh(
+      createRoundedSlabGeometry(0.24, 0.24, 0.24, 0.035),
+      orangeMat
+    );
+    orangeCubeMesh.renderOrder = 2;
+    orangeCubeGroup.add(orangeCubeMesh);
+    registerEntry(orangeCubeGroup, {
+      side: 'left',
+      offsetX: 0.42,
+      offsetY: 1.18,
+      offsetZ: 0.45,
+      baseRot: [0.55, 0.72, 0.25],
+      floatSpeed: 0.78,
+      floatAmp: 0.07,
+      phase: 2.1,
+    });
+
+    const leftSilverCubeGroup = new THREE.Group();
+    const leftSilverCubeMesh = new THREE.Mesh(
+      createRoundedSlabGeometry(0.16, 0.16, 0.16, 0.025),
+      silverMetalMat
+    );
+    leftSilverCubeMesh.renderOrder = 2;
+    leftSilverCubeGroup.add(leftSilverCubeMesh);
+    registerEntry(leftSilverCubeGroup, {
+      side: 'left',
+      offsetX: -1.18,
+      offsetY: -0.62,
+      offsetZ: 0.35,
+      baseRot: [0.42, -0.65, 0.3],
+      floatSpeed: 0.85,
+      floatAmp: 0.065,
+      phase: 3.1,
+    });
+
+    // --- RIGHT: HARDWARE ENGINEERING CLUSTER ---
+    const rightOrbitGroup = new THREE.Group();
+    const rightOrbitMesh = new THREE.Mesh(orbitGeo, ringMat);
+    rightOrbitMesh.renderOrder = 0;
+    rightOrbitGroup.add(rightOrbitMesh);
+    registerEntry(rightOrbitGroup, {
+      side: 'right',
+      offsetX: 0.3,
+      offsetY: -0.1,
+      offsetZ: -0.35,
+      baseRot: [1.22, -0.28, 0.4],
+      floatSpeed: 0.45,
+      floatAmp: 0.035,
+      phase: 1.1,
+    });
+
+    // Soft orange glow in front of the ring, behind the ESP32 board
+    const espGlowMesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(3.4, 3.4),
+      new THREE.MeshBasicMaterial({
+        map: espGlowTex,
+        transparent: true,
+        depthTest: false,
+        depthWrite: false,
+      })
+    );
+    espGlowMesh.renderOrder = 1;
+    const espGlowGroup = new THREE.Group();
+    espGlowGroup.add(espGlowMesh);
+    registerEntry(espGlowGroup, {
+      side: 'right',
+      offsetX: 0.0,
+      offsetY: -0.02,
+      offsetZ: -0.04,
+      baseRot: [0, 0, 0],
+      floatSpeed: 0.56,
+      floatAmp: 0.05,
+      phase: 0.4,
+      lockRotation: true,
+    });
+
+    const rightSilverCubeGroup = new THREE.Group();
+    const rightSilverCubeMesh = new THREE.Mesh(
+      createRoundedSlabGeometry(0.22, 0.22, 0.22, 0.03),
+      silverMetalMat
+    );
+    rightSilverCubeMesh.renderOrder = 2;
+    rightSilverCubeGroup.add(rightSilverCubeMesh);
+    registerEntry(rightSilverCubeGroup, {
+      side: 'right',
+      offsetX: -0.82,
+      offsetY: 0.56,
+      offsetZ: 0.55,
+      baseRot: [0.45, 0.62, -0.22],
+      floatSpeed: 0.76,
+      floatAmp: 0.07,
+      phase: 2.7,
+    });
+
+    const normalizeAndRegister = (
+      rawModel: THREE.Object3D,
+      targetSize: number,
+      opts: Omit<FloatingEntry, 'group' | 'basePos'>
+    ) => {
+      const box = new THREE.Box3().setFromObject(rawModel);
+      const size = new THREE.Vector3();
+      const center = new THREE.Vector3();
+      box.getSize(size);
+      box.getCenter(center);
+
+      const maxDim = Math.max(size.x, size.y, size.z) || 1;
+      const scale = targetSize / maxDim;
+
+      rawModel.traverse((obj) => {
+        if (obj instanceof THREE.Mesh) {
+          const mats = Array.isArray(obj.material)
+            ? obj.material
+            : [obj.material];
+          for (const m of mats) {
+            if (!m) continue;
+            if ('envMapIntensity' in m) {
+              m.envMapIntensity = 0.75;
+            }
+            for (const key of [
+              'map',
+              'normalMap',
+              'roughnessMap',
+              'metalnessMap',
+              'emissiveMap',
+              'aoMap',
+            ]) {
+              const tex = (m as unknown as Record<string, unknown>)[key];
+              if (tex instanceof THREE.Texture) {
+                tex.anisotropy = maxAniso;
+                tex.needsUpdate = true;
+              }
+            }
+            m.needsUpdate = true;
+          }
+        }
+      });
+
+      rawModel.position.sub(center);
+      const group = new THREE.Group();
+      const scaler = new THREE.Group();
+      scaler.scale.setScalar(scale);
+      scaler.add(rawModel);
+      group.add(scaler);
+      registerEntry(group, opts);
+    };
+
+    const dracoLoader = new DRACOLoader();
+    dracoLoader.setDecoderPath(
+      'https://www.gstatic.com/draco/versioned/decoders/1.5.7/'
+    );
+    const gltfLoader = new GLTFLoader();
+    gltfLoader.setDRACOLoader(dracoLoader);
+
+    // Load crisp static ESP32 Board PNG on a camera-facing plane
+    const texLoader = new THREE.TextureLoader();
+    const espTex = texLoader.load('/esp32-board.png', () => {
+      if (disposed) return;
+      setReady(true);
+    });
+    espTex.colorSpace = THREE.SRGBColorSpace;
+    espTex.minFilter = THREE.LinearFilter;
+    espTex.anisotropy = maxAniso;
+
+    const espW = 2.65;
+    const espH = espW * (1024 / 1536);
+    const espGeo = new THREE.PlaneGeometry(espW, espH);
+    const espMat = new THREE.MeshBasicMaterial({
+      map: espTex,
+      transparent: true,
+      alphaTest: 0.02,
+    });
+    const espMesh = new THREE.Mesh(espGeo, espMat);
+    espMesh.renderOrder = 2;
+    const espGroup = new THREE.Group();
+    espGroup.add(espMesh);
+    registerEntry(espGroup, {
+      side: 'right',
+      offsetX: 0.0,
+      offsetY: -0.02,
+      offsetZ: 0.14,
+      baseRot: [0, 0, 0],
+      floatSpeed: 0.56,
+      floatAmp: 0.05,
+      phase: 0.4,
+      lockRotation: true,
+    });
+
+    // Load 608ZZ Bearing
+    gltfLoader.load('/models/bearing_608z__608zz.glb', (gltf) => {
+      if (disposed) return;
+      normalizeAndRegister(gltf.scene, 0.56, {
+        side: 'right',
+        offsetX: 0.92,
+        offsetY: -0.95,
+        offsetZ: 0.45,
+        baseRot: [0.75, -0.55, 0.2],
+        floatSpeed: 0.68,
+        floatAmp: 0.06,
+        phase: 2.9,
+      });
+      updatePositions(
+        container.getBoundingClientRect().width,
+        container.getBoundingClientRect().height
+      );
+      setReady(true);
+    });
+
+    const updatePositions = (width: number, height: number) => {
+      const aspect = width / Math.max(1, height);
+      const visibleH =
+        2 * Math.tan((camera.fov * Math.PI) / 360) * camera.position.z;
+      const visibleW = visibleH * aspect;
+      const sideAnchorX = Math.max(3.3, Math.min(4.6, visibleW * 0.345));
+
+      for (const item of entries) {
+        const dir = item.side === 'left' ? -1 : 1;
+        item.basePos.set(
+          dir * sideAnchorX + item.offsetX,
+          item.offsetY,
+          item.offsetZ
+        );
+      }
+      for (const s of shadows) {
+        const dir = s.side === 'left' ? -1 : 1;
+        s.mesh.position.x = dir * sideAnchorX;
+      }
+    };
+
+    const resize = () => {
+      const rect = container.getBoundingClientRect();
+      const w = Math.max(1, rect.width);
+      const h = Math.max(1, rect.height);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 3));
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h, false);
+      updatePositions(w, h);
+    };
+
+    resize();
+    setReady(true);
+    window.addEventListener('resize', resize);
+
+    const clock = new THREE.Clock();
+
+    const animate = () => {
+      if (disposed) return;
+      const t = clock.getElapsedTime();
+
+      for (const item of entries) {
+        const { group, basePos } = item;
+        const floatY = prefersReducedMotion
+          ? 0
+          : Math.sin(t * item.floatSpeed + item.phase) * item.floatAmp;
+        const microTilt =
+          prefersReducedMotion || item.lockRotation
+            ? 0
+            : Math.cos(t * item.floatSpeed * 0.8 + item.phase) * 0.02;
+
+        group.position.set(basePos.x, basePos.y + floatY, basePos.z);
+
+        group.rotation.set(
+          item.baseRot[0] + microTilt,
+          item.baseRot[1],
+          item.baseRot[2] + microTilt * 0.4
+        );
+      }
+
+      renderer.render(scene, camera);
+      rafId = requestAnimationFrame(animate);
+    };
+
+    rafId = requestAnimationFrame(animate);
+
+    return () => {
+      disposed = true;
+      cancelAnimationFrame(rafId);
+      window.removeEventListener('resize', resize);
+      dracoLoader.dispose();
+      envTarget.dispose();
+      pmrem.dispose();
+      shadowTex.dispose();
+      dashTex.dispose();
+      codeTex.dispose();
+      espTex.dispose();
+      espGlowTex.dispose();
+
+      scene.traverse((obj) => {
+        if (obj instanceof THREE.Mesh) {
+          obj.geometry?.dispose();
+          const mats = Array.isArray(obj.material)
+            ? obj.material
+            : [obj.material];
+          for (const m of mats) {
+            if (!m) continue;
+            for (const key of Object.keys(m)) {
+              const val = (m as unknown as Record<string, unknown>)[key];
+              if (val instanceof THREE.Texture) {
+                val.dispose();
+              }
+            }
+            m.dispose();
+          }
+        }
+      });
+
+      renderer.dispose();
+      if (renderer.domElement.parentElement === container) {
+        container.removeChild(renderer.domElement);
+      }
+    };
+  }, [prefersReducedMotion]);
+
+  return (
+    <div
+      ref={containerRef}
+      aria-hidden="true"
+      className={`pointer-events-none absolute inset-0 z-[5] hidden lg:block transition-opacity duration-700 ${
+        ready ? 'opacity-100' : 'opacity-0'
+      }`}
+    />
+  );
+};

@@ -3,6 +3,7 @@ import { TopNav, type SitePage } from './components/TopNav';
 import { CompanyHomePage } from './components/CompanyHomePage';
 import { SchoolErpPage } from './components/SchoolErpPage';
 import { AboutUsPage } from './components/AboutUsPage';
+import { SiteLoader } from './components/ui/SiteLoader';
 
 function getPageFromHash(): SitePage {
   if (typeof window === 'undefined') return 'home';
@@ -71,6 +72,7 @@ export function App() {
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] text-[#18181B] flex flex-col">
+      <SiteLoader />
       <TopNav
         activePage={activePage}
         onNavigate={navigateTo}
