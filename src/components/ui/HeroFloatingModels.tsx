@@ -670,7 +670,7 @@ export const HeroFloatingModels: React.FC = () => {
 
     // Load crisp static ESP32 Board PNG on a camera-facing plane
     const texLoader = new THREE.TextureLoader();
-    const espTex = texLoader.load('/esp32-board.png', () => {
+    const espTex = texLoader.load('esp32-board.png', () => {
       if (disposed) return;
       setReady(true);
     });
@@ -703,7 +703,7 @@ export const HeroFloatingModels: React.FC = () => {
     });
 
     // Load 608ZZ Bearing
-    gltfLoader.load('/models/bearing_608z__608zz.glb', (gltf) => {
+    gltfLoader.load('models/bearing_608z__608zz.glb', (gltf) => {
       if (disposed) return;
       normalizeAndRegister(gltf.scene, 0.56, {
         side: 'right',
