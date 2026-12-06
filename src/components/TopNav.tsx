@@ -9,7 +9,7 @@ import {
   Cpu,
 } from 'lucide-react';
 
-export type SitePage = 'home' | 'school-erp' | 'about';
+export type SitePage = 'home' | 'school-erp' | 'pos' | 'biometric' | 'about';
 
 interface TopNavProps {
   activePage: SitePage;
@@ -42,17 +42,15 @@ const PRODUCT_ITEMS: ProductMenuItem[] = [
     description: 'Fast counter billing, inventory & cashless campus payments.',
     status: 'Coming Soon',
     icon: <CreditCard className="w-4 h-4" />,
-    page: 'home',
-    sectionId: 'products',
+    page: 'pos',
   },
   {
     id: 'hardware',
-    name: 'Hardware Automation',
+    name: 'Biometric & RFID System',
     description: 'RFID turnstiles, biometric readers & smart bell controllers.',
     status: 'Coming Soon',
     icon: <Cpu className="w-4 h-4" />,
-    page: 'home',
-    sectionId: 'products',
+    page: 'biometric',
   },
 ];
 
@@ -131,7 +129,10 @@ export const TopNav: React.FC<TopNavProps> = ({
               aria-expanded={productsOpen}
               aria-haspopup="menu"
               onMouseEnter={openProducts}
-              onClick={() => setProductsOpen((prev) => !prev)}
+              onClick={() => {
+                setProductsOpen(false);
+                onNavigate('home', 'products');
+              }}
               className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl text-[13px] font-medium text-white/90 hover:text-white hover:bg-white/12 transition-colors cursor-pointer"
             >
               <span>Products</span>
