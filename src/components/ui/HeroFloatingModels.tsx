@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { registerLoadingTask } from '../../lib/loadingRegistry';
 
 interface FloatingEntry {
   group: THREE.Group;
@@ -668,12 +669,23 @@ export const HeroFloatingModels: React.FC = () => {
     const gltfLoader = new GLTFLoader();
     gltfLoader.setDRACOLoader(dracoLoader);
 
+    const doneEspTask = registerLoadingTask('hero-esp32-image');
+    const doneBearingTask = registerLoadingTask('hero-bearing-model');
+
     // Load crisp static ESP32 Board PNG on a camera-facing plane
     const texLoader = new THREE.TextureLoader();
-    const espTex = texLoader.load('esp32-board.png', () => {
-      if (disposed) return;
-      setReady(true);
-    });
+    const espTex = texLoader.load(
+      'esp32-board.png',
+      () => {
+        doneEspTask();
+        if (disposed) return;
+        setReady(true);
+      },
+      undefined,
+      () => {
+        doneEspTask();
+      }
+    );
     espTex.colorSpace = THREE.SRGBColorSpace;
     espTex.minFilter = THREE.LinearFilter;
     espTex.anisotropy = maxAniso;
@@ -703,24 +715,35 @@ export const HeroFloatingModels: React.FC = () => {
     });
 
     // Load 608ZZ Bearing
-    gltfLoader.load('models/bearing_608z__608zz.glb', (gltf) => {
-      if (disposed) return;
-      normalizeAndRegister(gltf.scene, 0.56, {
-        side: 'right',
-        offsetX: 0.92,
-        offsetY: -0.95,
-        offsetZ: 0.45,
-        baseRot: [0.75, -0.55, 0.2],
-        floatSpeed: 0.68,
-        floatAmp: 0.06,
-        phase: 2.9,
-      });
-      updatePositions(
-        container.getBoundingClientRect().width,
-        container.getBoundingClientRect().height
-      );
-      setReady(true);
-    });
+    gltfLoader.load(
+      'models/bearing_608z__608zz.glb',
+      (gltf) => {
+        if (disposed) {
+          doneBearingTask();
+          return;
+        }
+        normalizeAndRegister(gltf.scene, 0.56, {
+          side: 'right',
+          offsetX: 0.92,
+          offsetY: -0.95,
+          offsetZ: 0.45,
+          baseRot: [0.75, -0.55, 0.2],
+          floatSpeed: 0.68,
+          floatAmp: 0.06,
+          phase: 2.9,
+        });
+        updatePositions(
+          container.getBoundingClientRect().width,
+          container.getBoundingClientRect().height
+        );
+        setReady(true);
+        requestAnimationFrame(() => doneBearingTask());
+      },
+      undefined,
+      () => {
+        doneBearingTask();
+      }
+    );
 
     const updatePositions = (width: number, height: number) => {
       const aspect = width / Math.max(1, height);
@@ -728,18 +751,20 @@ export const HeroFloatingModels: React.FC = () => {
         2 * Math.tan((camera.fov * Math.PI) / 360) * camera.position.z;
       const visibleW = visibleH * aspect;
       const sideAnchorX = Math.max(3.3, Math.min(4.6, visibleW * 0.345));
+      const clusterOffsetY = -0.48;
 
       for (const item of entries) {
         const dir = item.side === 'left' ? -1 : 1;
         item.basePos.set(
           dir * sideAnchorX + item.offsetX,
-          item.offsetY,
+          item.offsetY + clusterOffsetY,
           item.offsetZ
         );
       }
       for (const s of shadows) {
         const dir = s.side === 'left' ? -1 : 1;
         s.mesh.position.x = dir * sideAnchorX;
+        s.mesh.position.y = -1.75 + clusterOffsetY;
       }
     };
 
@@ -758,14 +783,51 @@ export const HeroFloatingModels: React.FC = () => {
     setReady(true);
     window.addEventListener('resize', resize);
 
+    let revealStartTime: number | null =
+      (window as unknown as { __ldoiRevealed?: boolean }).__ldoiRevealed ||
+      prefersReducedMotion
+        ? performance.now()
+        : null;
+
+    const onSiteRevealed = () => {
+      if (revealStartTime === null) {
+        revealStartTime = performance.now() + 180;
+      }
+    };
+    window.addEventListener('ldoi:site-revealed', onSiteRevealed, { once: true });
+
+    let smoothScrollY = window.scrollY || 0;
     const clock = new THREE.Clock();
 
     const animate = () => {
       if (disposed) return;
       const t = clock.getElapsedTime();
+      const now = performance.now();
 
-      for (const item of entries) {
+      const targetScrollY = window.scrollY || 0;
+      smoothScrollY += (targetScrollY - smoothScrollY) * 0.12;
+      const scrollFactor = prefersReducedMotion ? 0 : smoothScrollY * 0.0028;
+
+      entries.forEach((item, idx) => {
         const { group, basePos } = item;
+
+        let entranceScale = 1;
+        let entranceY = 0;
+        if (!prefersReducedMotion) {
+          if (revealStartTime === null) {
+            entranceScale = 0.001;
+            entranceY = -0.4;
+          } else {
+            const localT = Math.max(
+              0,
+              Math.min(1, (now - revealStartTime - idx * 45) / 780)
+            );
+            const ease = 1 - Math.pow(1 - localT, 4);
+            entranceScale = localT <= 0 ? 0.001 : 0.72 + 0.28 * ease;
+            entranceY = (1 - ease) * -0.45;
+          }
+        }
+
         const floatY = prefersReducedMotion
           ? 0
           : Math.sin(t * item.floatSpeed + item.phase) * item.floatAmp;
@@ -774,13 +836,23 @@ export const HeroFloatingModels: React.FC = () => {
             ? 0
             : Math.cos(t * item.floatSpeed * 0.8 + item.phase) * 0.02;
 
-        group.position.set(basePos.x, basePos.y + floatY, basePos.z);
+        const depthParallax = 1 + item.offsetZ * 0.25;
+        group.scale.setScalar(entranceScale);
+        group.position.set(
+          basePos.x,
+          basePos.y + floatY + entranceY + scrollFactor * depthParallax,
+          basePos.z
+        );
 
         group.rotation.set(
           item.baseRot[0] + microTilt,
           item.baseRot[1],
           item.baseRot[2] + microTilt * 0.4
         );
+      });
+
+      for (const s of shadows) {
+        s.mesh.position.y = -1.75 - 0.48 + scrollFactor;
       }
 
       renderer.render(scene, camera);
@@ -791,8 +863,11 @@ export const HeroFloatingModels: React.FC = () => {
 
     return () => {
       disposed = true;
+      doneEspTask();
+      doneBearingTask();
       cancelAnimationFrame(rafId);
       window.removeEventListener('resize', resize);
+      window.removeEventListener('ldoi:site-revealed', onSiteRevealed);
       dracoLoader.dispose();
       envTarget.dispose();
       pmrem.dispose();

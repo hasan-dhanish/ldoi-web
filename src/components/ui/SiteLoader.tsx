@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
+import { subscribeLoadingProgress } from '../../lib/loadingRegistry';
 
 export const SiteLoader: React.FC = () => {
   const prefersReducedMotion = useReducedMotion();
@@ -8,49 +9,141 @@ export const SiteLoader: React.FC = () => {
 
   useEffect(() => {
     if (prefersReducedMotion) {
-      const t = window.setTimeout(() => setPhase('done'), 120);
+      const t = window.setTimeout(() => {
+        (window as unknown as { __ldoiRevealed?: boolean }).__ldoiRevealed = true;
+        window.dispatchEvent(new CustomEvent('ldoi:site-revealed'));
+        setPhase('done');
+      }, 120);
       return () => window.clearTimeout(t);
     }
 
     let cancelled = false;
     let rafId = 0;
-    const duration = 850;
-    const start = performance.now();
+
+    let windowLoaded = document.readyState === 'complete';
+    let fontsLoaded = false;
+    let imagesLoaded = false;
+    let registryLoaded = false;
+    let registryReadyForCheck = false;
+    let registryFraction = 1;
+    let timedOut = false;
+
+    const startTime = performance.now();
+    const minHoldMs = 650;
+
+    // 1. Window load
+    const onWindowLoad = () => {
+      windowLoaded = true;
+    };
+    if (!windowLoaded) {
+      window.addEventListener('load', onWindowLoad, { once: true });
+    }
+
+    // 2. Document fonts
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(() => {
+        if (!cancelled) fontsLoaded = true;
+      });
+    } else {
+      fontsLoaded = true;
+    }
+
+    // 3. All DOM <img> elements
+    const waitForDomImages = () => {
+      const imgs = Array.from(document.images);
+      const pending = imgs.filter((img) => !img.complete);
+      if (pending.length === 0) {
+        imagesLoaded = true;
+        return;
+      }
+      let remaining = pending.length;
+      const onDone = () => {
+        remaining -= 1;
+        if (remaining <= 0 && !cancelled) {
+          imagesLoaded = true;
+        }
+      };
+      pending.forEach((img) => {
+        img.addEventListener('load', onDone, { once: true });
+        img.addEventListener('error', onDone, { once: true });
+      });
+    };
+
+    // Give React one frame to mount all initial DOM <img> and child 3D effects
+    const initTimer = window.setTimeout(() => {
+      if (cancelled) return;
+      waitForDomImages();
+      registryReadyForCheck = true;
+    }, 80);
+
+    // 4. 3D / async component registry
+    const unsubscribeRegistry = subscribeLoadingProgress((state) => {
+      if (state.total === 0) {
+        registryFraction = 1;
+        registryLoaded = true;
+      } else {
+        const doneCount = Math.max(0, state.total - state.pending);
+        registryFraction = doneCount / state.total;
+        registryLoaded = state.allDone;
+      }
+    });
+
+    // 5. Safety fallback so a blocked/offline asset never locks the screen forever
+    const safetyTimer = window.setTimeout(() => {
+      if (!cancelled) timedOut = true;
+    }, 12000);
+
+    let displayProgress = 0;
 
     const tick = (now: number) => {
       if (cancelled) return;
-      const t = Math.min(1, (now - start) / duration);
-      // Smooth cubic ease-out
-      const eased = 1 - Math.pow(1 - t, 3);
-      setProgress(Math.round(eased * 100));
-      if (t < 1) {
-        rafId = requestAnimationFrame(tick);
+      const elapsed = now - startTime;
+
+      const allReady =
+        timedOut ||
+        (windowLoaded &&
+          fontsLoaded &&
+          imagesLoaded &&
+          registryReadyForCheck &&
+          registryLoaded &&
+          elapsed >= minHoldMs);
+
+      const checkScore =
+        (windowLoaded ? 0.25 : 0.08) +
+        (fontsLoaded ? 0.2 : 0.05) +
+        (imagesLoaded ? 0.2 : 0.05) +
+        0.35 * registryFraction;
+
+      const target = allReady ? 100 : Math.min(94, Math.round(checkScore * 94));
+
+      // Smoothly ease displayed counter toward target
+      displayProgress += (target - displayProgress) * (allReady ? 0.22 : 0.1);
+      if (allReady && target - displayProgress < 0.6) {
+        displayProgress = 100;
       }
+
+      const rounded = Math.min(100, Math.round(displayProgress));
+      setProgress(rounded);
+
+      if (allReady && rounded >= 100) {
+        (window as unknown as { __ldoiRevealed?: boolean }).__ldoiRevealed = true;
+        window.dispatchEvent(new CustomEvent('ldoi:site-revealed'));
+        setPhase('revealing');
+        return;
+      }
+
+      rafId = requestAnimationFrame(tick);
     };
 
     rafId = requestAnimationFrame(tick);
 
-    const minHold = new Promise<void>((resolve) =>
-      window.setTimeout(resolve, duration + 120)
-    );
-    const fontsReady =
-      typeof document !== 'undefined' && document.fonts?.ready
-        ? Promise.race([
-            document.fonts.ready.then(() => undefined),
-            new Promise<void>((resolve) => window.setTimeout(resolve, 1100)),
-          ])
-        : Promise.resolve();
-
-    Promise.all([minHold, fontsReady]).then(() => {
-      if (!cancelled) {
-        setProgress(100);
-        setPhase('revealing');
-      }
-    });
-
     return () => {
       cancelled = true;
       cancelAnimationFrame(rafId);
+      window.removeEventListener('load', onWindowLoad);
+      window.clearTimeout(initTimer);
+      window.clearTimeout(safetyTimer);
+      unsubscribeRegistry();
     };
   }, [prefersReducedMotion]);
 

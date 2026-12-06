@@ -1,5 +1,10 @@
-import React, { useState } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  motion,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+} from 'framer-motion';
 import { ArrowRight, SendHorizontal, Sparkles } from 'lucide-react';
 import { ShaderBackground } from './ui/saddu';
 import { HeroFloatingModels } from './ui/HeroFloatingModels';
@@ -15,9 +20,43 @@ export const CompanyHomePage: React.FC<CompanyHomePageProps> = ({
   onOpenAbout,
 }) => {
   const prefersReducedMotion = useReducedMotion();
+  const heroRef = useRef<HTMLElement>(null);
   const [enquiryInput, setEnquiryInput] = useState('');
   const [enquiryPrefill, setEnquiryPrefill] = useState<EnquiryPrefill | null>(
     null
+  );
+  const [heroRevealed, setHeroRevealed] = useState<boolean>(() =>
+    Boolean((window as unknown as { __ldoiRevealed?: boolean }).__ldoiRevealed)
+  );
+
+  useEffect(() => {
+    if (heroRevealed || prefersReducedMotion) {
+      setHeroRevealed(true);
+      return;
+    }
+    const onRevealed = () => setHeroRevealed(true);
+    window.addEventListener('ldoi:site-revealed', onRevealed, { once: true });
+    return () => window.removeEventListener('ldoi:site-revealed', onRevealed);
+  }, [heroRevealed, prefersReducedMotion]);
+
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ['start start', 'end start'],
+  });
+  const bgParallaxY = useTransform(
+    scrollYProgress,
+    [0, 1],
+    prefersReducedMotion ? [0, 0] : [0, 70]
+  );
+  const heroCopyY = useTransform(
+    scrollYProgress,
+    [0, 1],
+    prefersReducedMotion ? [0, 0] : [0, -85]
+  );
+  const heroCopyOpacity = useTransform(
+    scrollYProgress,
+    [0, 0.85],
+    prefersReducedMotion ? [1, 1] : [1, 0.15]
   );
 
   const handleEnquirySubmit = (e: React.FormEvent) => {
@@ -42,22 +81,33 @@ export const CompanyHomePage: React.FC<CompanyHomePageProps> = ({
     <>
       <section
         id="top"
+        ref={heroRef}
         className="relative min-h-[100svh] w-full overflow-hidden bg-[#F6F2EA] flex items-center justify-center px-5 sm:px-8 pt-28 pb-16"
       >
         {/* Slow Drifting Orbs Behind Static Fluted Glass */}
-        <div className="pointer-events-none absolute inset-0 opacity-[0.28]">
+        <motion.div
+          style={{ y: bgParallaxY }}
+          className="pointer-events-none absolute inset-0 opacity-[0.28]"
+        >
           <ShaderBackground className="w-full h-full" />
-        </div>
+        </motion.div>
 
         {/* Floating 3D Hardware (Left) & Software (Right) Models */}
         <HeroFloatingModels />
 
         {/* CENTERED HERO COPY, ARTISTIC ENQUIRY BAR & CTAs */}
-        <div className="relative z-10 max-w-3xl w-full mx-auto text-center flex flex-col items-center">
+        <motion.div
+          style={{ y: heroCopyY, opacity: heroCopyOpacity }}
+          className="relative z-10 max-w-3xl w-full mx-auto text-center flex flex-col items-center"
+        >
           <motion.h1
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 22 }}
+            animate={
+              heroRevealed || prefersReducedMotion
+                ? { opacity: 1, y: 0 }
+                : { opacity: 0, y: 22 }
+            }
+            transition={{ duration: 0.65, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
             className="font-hero-display text-4xl sm:text-6xl lg:text-[66px] font-bold tracking-[-0.03em] leading-[1.06] text-[#181716]"
           >
             <span className="block">We engineer what moves</span>
@@ -67,9 +117,13 @@ export const CompanyHomePage: React.FC<CompanyHomePageProps> = ({
           </motion.h1>
 
           <motion.p
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
+            animate={
+              heroRevealed || prefersReducedMotion
+                ? { opacity: 1, y: 0 }
+                : { opacity: 0, y: 18 }
+            }
+            transition={{ duration: 0.65, delay: 0.22, ease: [0.22, 1, 0.36, 1] }}
             className="max-w-xl mx-auto mt-5 text-base sm:text-[18px] text-[#3F3A34] leading-relaxed"
           >
             Purpose-built software and hardware solutions designed to make
@@ -79,9 +133,13 @@ export const CompanyHomePage: React.FC<CompanyHomePageProps> = ({
           {/* Artistic Enquiry Chat Bar */}
           <motion.form
             onSubmit={handleEnquirySubmit}
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
+            animate={
+              heroRevealed || prefersReducedMotion
+                ? { opacity: 1, y: 0 }
+                : { opacity: 0, y: 20 }
+            }
+            transition={{ duration: 0.65, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
             className="w-full max-w-2xl mt-8 relative group"
           >
             {/* Subtle warm-orange ambient halo behind the bar */}
@@ -124,16 +182,20 @@ export const CompanyHomePage: React.FC<CompanyHomePageProps> = ({
 
           {/* Centered Primary & Secondary CTA Buttons */}
           <motion.div
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
+            animate={
+              heroRevealed || prefersReducedMotion
+                ? { opacity: 1, y: 0 }
+                : { opacity: 0, y: 18 }
+            }
+            transition={{ duration: 0.65, delay: 0.38, ease: [0.22, 1, 0.36, 1] }}
             className="mt-6 flex flex-wrap items-center justify-center gap-3.5"
           >
             {onOpenSchoolErp && (
               <button
                 type="button"
                 onClick={onOpenSchoolErp}
-                className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#181716] text-[#F6F2EA] text-sm font-semibold hover:bg-[#F26422] transition-colors cursor-pointer group shadow-sm"
+                className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#181716] text-[#F6F2EA] text-sm font-semibold hover:bg-[#F26422] active:bg-[#F26422] active:shadow-[0_0_28px_6px_rgba(242,100,34,0.48)] active:scale-[0.98] transition-all duration-200 cursor-pointer group shadow-sm"
               >
                 <span>Explore School ERP</span>
                 <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" />
@@ -143,13 +205,13 @@ export const CompanyHomePage: React.FC<CompanyHomePageProps> = ({
               <button
                 type="button"
                 onClick={onOpenAbout}
-                className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#EFE9DD]/85 backdrop-blur-md border border-[#181716]/15 text-[#181716] text-sm font-semibold hover:border-[#F26422] hover:text-[#F26422] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#EFE9DD]/85 backdrop-blur-md border border-[#181716]/15 text-[#181716] text-sm font-semibold hover:border-[#F26422] hover:text-[#F26422] active:bg-[#F26422]/15 active:border-[#F26422] active:text-[#F26422] active:shadow-[0_0_26px_5px_rgba(242,100,34,0.38)] active:scale-[0.98] transition-all duration-200 cursor-pointer"
               >
                 <span>About Us</span>
               </button>
             )}
           </motion.div>
-        </div>
+        </motion.div>
       </section>
 
       {/* ABOUT OUR COMPANY SUMMARY SECTION */}
