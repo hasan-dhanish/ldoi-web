@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  AnimatePresence,
   motion,
   useReducedMotion,
   useScroll,
@@ -8,8 +7,6 @@ import {
 } from 'framer-motion';
 import {
   ArrowRight,
-  ChevronLeft,
-  ChevronRight,
   SendHorizontal,
   Sparkles,
 } from 'lucide-react';
@@ -24,63 +21,8 @@ interface CompanyHomePageProps {
   onOpenAbout?: () => void;
 }
 
-interface FeaturedProduct {
-  id: 'pos' | 'school-erp' | 'biometric';
-  indexLabel: string;
-  tabLabel: string;
-  title: string;
-  status: string;
-  isLive?: boolean;
-  description: string;
-  highlights: string[];
-  imageSrc: string;
-  imageAlt: string;
-}
-
-const FEATURED_PRODUCTS: FeaturedProduct[] = [
-  {
-    id: 'pos',
-    indexLabel: '01',
-    tabLabel: 'POS System',
-    title: 'LDOI POS & Billing',
-    status: 'Coming Soon',
-    description:
-      'High-speed restaurant, café, and counter billing with 0.4s table-to-kitchen sync, live inventory tracking, and seamless cashless checkout.',
-    highlights: ['0.4s Kitchen Sync', 'Floor & Table Map', 'Cashless Checkout'],
-    imageSrc: 'images/products/pos-product.jpg',
-    imageAlt: 'LDOI Countertop POS Terminal',
-  },
-  {
-    id: 'school-erp',
-    indexLabel: '02',
-    tabLabel: 'School ERP',
-    title: 'LDOI School ERP',
-    status: 'Flagship · Live',
-    isLive: true,
-    description:
-      'A unified campus operating system connecting Admin, Teacher, Parent, and Student portals with attendance, fee ledgers, timetables, and RFID sync.',
-    highlights: ['4 Role Portals', 'Attendance & RFID', 'Fee Ledger'],
-    imageSrc: 'images/products/erp-product.jpg',
-    imageAlt: 'LDOI School ERP Dashboard on Laptop and Tablet',
-  },
-  {
-    id: 'biometric',
-    indexLabel: '03',
-    tabLabel: 'Biometric System',
-    title: 'LDOI Biometric & RFID',
-    status: 'Coming Soon',
-    description:
-      'Matte-black anodized RFID and biometric attendance terminals engineered for gates and walls—syncing every tap and scan straight to your ERP.',
-    highlights: ['< 0.3s Verify', 'ERP Native Sync', 'Smart Gate Relays'],
-    imageSrc: 'images/products/biometric-product.jpg',
-    imageAlt: 'LDOI Biometric and RFID Access Control Terminal',
-  },
-];
-
 export const CompanyHomePage: React.FC<CompanyHomePageProps> = ({
   onOpenSchoolErp,
-  onOpenPos,
-  onOpenBiometric,
   onOpenAbout,
 }) => {
   const prefersReducedMotion = useReducedMotion();
@@ -89,16 +31,6 @@ export const CompanyHomePage: React.FC<CompanyHomePageProps> = ({
   const [enquiryPrefill, setEnquiryPrefill] = useState<EnquiryPrefill | null>(
     null
   );
-  const [activeProductIdx, setActiveProductIdx] = useState(0);
-  const [productPaused, setProductPaused] = useState(false);
-
-  useEffect(() => {
-    if (prefersReducedMotion || productPaused) return;
-    const timer = window.setInterval(() => {
-      setActiveProductIdx((prev) => (prev + 1) % FEATURED_PRODUCTS.length);
-    }, 5500);
-    return () => window.clearInterval(timer);
-  }, [prefersReducedMotion, productPaused]);
   const [heroRevealed, setHeroRevealed] = useState<boolean>(() =>
     Boolean((window as unknown as { __ldoiRevealed?: boolean }).__ldoiRevealed)
   );
@@ -166,7 +98,7 @@ export const CompanyHomePage: React.FC<CompanyHomePageProps> = ({
           <ShaderBackground className="w-full h-full" />
         </motion.div>
 
-        {/* Floating 3D Hardware (Left) & Software (Right) Models */}
+        {/* Floating 3D Software (Left) & Hardware (Right) Elements */}
         <HeroFloatingModels />
 
         {/* CENTERED HERO COPY, ARTISTIC ENQUIRY BAR & CTAs */}
@@ -288,177 +220,39 @@ export const CompanyHomePage: React.FC<CompanyHomePageProps> = ({
         </motion.div>
       </section>
 
-      {/* OUR PRODUCTS SECTION — FULL-SECTION LOOPING SHOWCASE */}
+      {/* OUR PRODUCTS SECTION — SCHOOL ERP FULLSCREEN BACKGROUND + TITLE + CUTOUT */}
       <section
         id="products"
-        onMouseEnter={() => setProductPaused(true)}
-        onMouseLeave={() => setProductPaused(false)}
-        className="relative w-full min-h-[100svh] bg-[#F6F2EA] border-t border-[#181716]/10 pt-24 pb-10 px-5 sm:px-8 flex flex-col justify-center scroll-mt-0"
+        className="relative w-full h-[100svh] overflow-hidden border-t border-[#181716]/10 bg-[#EDE5D6] scroll-mt-0"
       >
-        <div className="max-w-6xl w-full mx-auto space-y-6 sm:space-y-8">
-          {/* Top Header + Product Switcher Tabs */}
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-            <div className="space-y-2">
-              <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#F26422]">
-                <span className="w-2 h-2 rounded-full bg-[#F26422]" />
-                Our Products
-              </span>
-              <h2 className="font-hero-display text-3xl sm:text-4xl lg:text-[42px] font-bold tracking-[-0.03em] leading-[1.08] text-[#181716]">
-                Engineered for{' '}
-                <span className="font-serif-editorial italic font-normal text-[#F26422] tracking-normal">
-                  real operations.
-                </span>
-              </h2>
-            </div>
-
-            {/* Loop Controls: Product Pills + Prev/Next */}
-            <div className="flex flex-wrap items-center gap-2">
-              {FEATURED_PRODUCTS.map((prod, idx) => {
-                const isActive = idx === activeProductIdx;
-                return (
-                  <button
-                    key={prod.id}
-                    type="button"
-                    onClick={() => setActiveProductIdx(idx)}
-                    className={`px-3.5 py-2 rounded-full text-xs font-semibold transition-all cursor-pointer ${
-                      isActive
-                        ? 'bg-[#181716] text-[#F6F2EA] shadow-sm'
-                        : 'bg-[#EFE9DD] text-[#3F3A34] hover:text-[#181716] border border-[#181716]/10'
-                    }`}
-                  >
-                    <span className="text-[#F26422] mr-1.5 font-mono">
-                      {prod.indexLabel}
-                    </span>
-                    {prod.tabLabel}
-                  </button>
-                );
-              })}
-
-              <div className="flex items-center gap-1.5 ml-1">
-                <button
-                  type="button"
-                  aria-label="Previous product"
-                  onClick={() =>
-                    setActiveProductIdx(
-                      (prev) =>
-                        (prev - 1 + FEATURED_PRODUCTS.length) %
-                        FEATURED_PRODUCTS.length
-                    )
-                  }
-                  className="w-9 h-9 rounded-full bg-[#EFE9DD] border border-[#181716]/12 flex items-center justify-center text-[#181716] hover:border-[#F26422] hover:text-[#F26422] transition-colors cursor-pointer"
-                >
-                  <ChevronLeft className="w-4 h-4" />
-                </button>
-                <button
-                  type="button"
-                  aria-label="Next product"
-                  onClick={() =>
-                    setActiveProductIdx(
-                      (prev) => (prev + 1) % FEATURED_PRODUCTS.length
-                    )
-                  }
-                  className="w-9 h-9 rounded-full bg-[#EFE9DD] border border-[#181716]/12 flex items-center justify-center text-[#181716] hover:border-[#F26422] hover:text-[#F26422] transition-colors cursor-pointer"
-                >
-                  <ChevronRight className="w-4 h-4" />
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* Full-Section Active Product Stage */}
-          <AnimatePresence mode="wait">
-            {(() => {
-              const current = FEATURED_PRODUCTS[activeProductIdx];
-              const handleSeeMore = () => {
-                if (current.id === 'school-erp') onOpenSchoolErp?.();
-                else if (current.id === 'pos') onOpenPos?.();
-                else onOpenBiometric?.();
-              };
-
-              return (
-                <motion.div
-                  key={current.id}
-                  initial={
-                    prefersReducedMotion
-                      ? false
-                      : { opacity: 0, y: 16, scale: 0.99 }
-                  }
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={
-                    prefersReducedMotion
-                      ? undefined
-                      : { opacity: 0, y: -12, scale: 0.99 }
-                  }
-                  transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
-                  className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center rounded-3xl bg-[#EFE9DD]/75 border border-[#181716]/12 p-5 sm:p-8 lg:p-9 shadow-[0_24px_60px_-24px_rgba(24,23,22,0.14)]"
-                >
-                  {/* Realistic Product Image */}
-                  <div className="lg:col-span-7">
-                    <div className="rounded-2xl overflow-hidden bg-[#EDE6D9] border border-[#181716]/10 aspect-[16/10] max-h-[52vh] w-full shadow-sm">
-                      <img
-                        src={current.imageSrc}
-                        alt={current.imageAlt}
-                        className="w-full h-full object-cover"
-                      />
-                    </div>
-                  </div>
-
-                  {/* Product Title, Short Description & See More CTA */}
-                  <div className="lg:col-span-5 space-y-6">
-                    <div className="flex items-center gap-3">
-                      <span className="font-mono text-xs font-bold tracking-[0.16em] text-[#F26422]">
-                        {current.indexLabel} / 03
-                      </span>
-                      <span
-                        className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold uppercase tracking-[0.12em] ${
-                          current.isLive
-                            ? 'bg-[#F26422]/15 border border-[#F26422]/30 text-[#F26422]'
-                            : 'bg-[#181716]/8 text-[#3F3A34]'
-                        }`}
-                      >
-                        {current.isLive && (
-                          <span className="w-1.5 h-1.5 rounded-full bg-[#F26422]" />
-                        )}
-                        {current.status}
-                      </span>
-                    </div>
-
-                    <div className="space-y-3">
-                      <h3 className="font-hero-display text-3xl sm:text-4xl font-bold tracking-[-0.025em] text-[#181716]">
-                        {current.title}
-                      </h3>
-                      <p className="text-base sm:text-[17px] text-[#3F3A34] leading-relaxed">
-                        {current.description}
-                      </p>
-                    </div>
-
-                    <div className="flex flex-wrap gap-2">
-                      {current.highlights.map((tag) => (
-                        <span
-                          key={tag}
-                          className="px-3 py-1.5 rounded-full bg-[#F6F2EA] border border-[#181716]/10 text-xs font-medium text-[#181716]"
-                        >
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-
-                    <div className="pt-2">
-                      <button
-                        type="button"
-                        onClick={handleSeeMore}
-                        className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-[#181716] text-[#F6F2EA] text-sm font-semibold hover:bg-[#F26422] active:bg-[#F26422] active:shadow-[0_0_26px_5px_rgba(242,100,34,0.42)] transition-all cursor-pointer group shadow-sm"
-                      >
-                        <span>See More</span>
-                        <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" />
-                      </button>
-                    </div>
-                  </div>
-                </motion.div>
-              );
-            })()}
-          </AnimatePresence>
+        <img
+          src="images/products/erp-bg.jpg"
+          alt="Modern School ERP office and campus backdrop"
+          className="absolute inset-x-0 -top-[6%] z-0 w-full h-[106%] object-cover object-center select-none"
+          draggable={false}
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-[9%] sm:top-[8%] z-10 w-full overflow-hidden px-2 flex justify-center select-none"
+        >
+          <h2 className="w-full text-center font-poster-block uppercase text-[20.5vw] leading-[0.82] tracking-[0.02em] text-[#F26422] whitespace-nowrap">
+            SCHOOL ERP
+          </h2>
         </div>
+        <img
+          src="images/products/erp-cutout.png"
+          alt="LDOI School ERP Dashboard on Laptop and Tablet"
+          className="absolute inset-x-0 -top-[6%] z-20 w-full h-[106%] object-cover object-center pointer-events-none select-none"
+          draggable={false}
+        />
+        <button
+          type="button"
+          onClick={() => onOpenSchoolErp?.()}
+          className="absolute right-[14%] sm:right-[15%] top-[calc(5%_+_15.8vw)] sm:top-[calc(6%_+_15.8vw)] z-30 inline-flex items-center justify-between gap-4 min-w-[230px] sm:min-w-[300px] px-6 py-3.5 rounded-2xl border border-white bg-[#181716] text-[#F6F2EA] text-xs sm:text-sm font-semibold shadow-[0_14px_32px_-8px_rgba(24,23,22,0.45)] hover:bg-[#F26422] hover:text-white transition-colors cursor-pointer group"
+        >
+          <span>Read more</span>
+          <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+        </button>
       </section>
 
       {/* ABOUT OUR COMPANY SUMMARY SECTION */}

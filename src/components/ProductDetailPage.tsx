@@ -28,7 +28,7 @@ const PRODUCT_CONFIGS: Record<DedicatedProductKey, ProductDetailConfig> = {
     italicAccent: 'counters & kitchens.',
     subtitle:
       'High-speed restaurant, café, and campus counter billing with 0.4s table-to-kitchen sync, live inventory tracking, and seamless cashless checkout.',
-    imageSrc: 'images/products/pos-product.jpg',
+    imageSrc: 'images/products/pos-cutout.png',
     imageAlt: 'LDOI Countertop POS Terminal',
     icon: CreditCard,
     highlights: [
@@ -175,7 +175,11 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                 <img
                   src={cfg.imageSrc}
                   alt={cfg.imageAlt}
-                  className="w-full h-full object-cover"
+                  className={
+                    cfg.id === 'pos'
+                      ? 'w-full h-full object-contain p-6'
+                      : 'w-full h-full object-cover'
+                  }
                 />
               </div>
             </motion.div>

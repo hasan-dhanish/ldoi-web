@@ -261,6 +261,252 @@ function createCodeWindowTexture(maxAniso: number): THREE.CanvasTexture {
   return tex;
 }
 
+function createHardwareSchematicTexture(maxAniso: number): THREE.CanvasTexture {
+  const W = 1024;
+  const H = 682;
+  const canvas = document.createElement('canvas');
+  canvas.width = W * 2;
+  canvas.height = H * 2;
+  const ctx = canvas.getContext('2d')!;
+  ctx.scale(2, 2);
+
+  // Warm cream glass surface matching the left dashboard window
+  ctx.fillStyle = '#F8F4EC';
+  ctx.fillRect(0, 0, W, H);
+
+  // Top header chrome
+  ctx.fillStyle = '#EFE9DD';
+  ctx.fillRect(0, 0, W, 62);
+  ctx.fillStyle = 'rgba(24, 23, 22, 0.08)';
+  ctx.fillRect(0, 61, W, 1.5);
+
+  const dots = ['#F26422', '#E5A93B', '#3E8E63'];
+  dots.forEach((col, i) => {
+    ctx.fillStyle = col;
+    ctx.beginPath();
+    ctx.arc(36 + i * 24, 31, 7.5, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  // Top pill label
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+  drawRoundedRect(ctx, 320, 16, 384, 30, 15);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(24, 23, 22, 0.6)';
+  ctx.font = '700 13px "JetBrains Mono", Consolas, monospace';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('LDOI · EDGE PCB SCHEMATIC REV 2.4', 512, 31);
+  ctx.textAlign = 'left';
+
+  // Left/Center PCB Blueprint Card
+  ctx.fillStyle = '#FFFFFF';
+  drawRoundedRect(ctx, 36, 94, 592, 376, 24);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(24, 23, 22, 0.07)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // Subtle PCB blueprint dot grid
+  ctx.fillStyle = 'rgba(24, 23, 22, 0.08)';
+  for (let gx = 68; gx <= 596; gx += 36) {
+    for (let gy = 126; gy <= 438; gy += 36) {
+      ctx.beginPath();
+      ctx.arc(gx, gy, 1.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  // Orthogonal + 45-deg PCB copper traces radiating from center IC
+  const cx = 332;
+  const cy = 282;
+  const tracePaths: Array<{ pts: Array<[number, number]>; orange?: boolean }> = [
+    { pts: [[cx - 72, cy - 36], [cx - 140, cy - 36], [cx - 172, cy - 68], [108, cy - 68]], orange: true },
+    { pts: [[cx - 72, cy], [cx - 130, cy], [cx - 160, cy + 28], [108, cy + 28]] },
+    { pts: [[cx - 72, cy + 36], [cx - 120, cy + 36], [cx - 150, cy + 88], [108, cy + 88]], orange: true },
+    { pts: [[cx + 72, cy - 36], [cx + 140, cy - 36], [cx + 170, cy - 72], [556, cy - 72]], orange: true },
+    { pts: [[cx + 72, cy], [cx + 135, cy], [cx + 165, cy + 24], [556, cy + 24]] },
+    { pts: [[cx + 72, cy + 36], [cx + 125, cy + 36], [cx + 155, cy + 88], [556, cy + 88]], orange: true },
+    { pts: [[cx - 28, cy - 72], [cx - 28, 146]], orange: true },
+    { pts: [[cx + 28, cy - 72], [cx + 28, 146]] },
+    { pts: [[cx - 28, cy + 72], [cx - 28, 418]] },
+    { pts: [[cx + 28, cy + 72], [cx + 28, 418]], orange: true },
+  ];
+
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  for (const tr of tracePaths) {
+    ctx.strokeStyle = tr.orange ? '#F26422' : 'rgba(24, 23, 22, 0.25)';
+    ctx.lineWidth = tr.orange ? 4.5 : 3;
+    ctx.beginPath();
+    tr.pts.forEach(([px, py], idx) => {
+      if (idx === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    });
+    ctx.stroke();
+
+    // Terminal via pad
+    const [ex, ey] = tr.pts[tr.pts.length - 1];
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath();
+    ctx.arc(ex, ey, 7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = tr.orange ? '#F26422' : 'rgba(24, 23, 22, 0.45)';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+  }
+
+  // Central QFN Silicon IC Package
+  ctx.fillStyle = '#181716';
+  drawRoundedRect(ctx, cx - 72, cy - 72, 144, 144, 18);
+  ctx.fill();
+  ctx.strokeStyle = '#F26422';
+  ctx.lineWidth = 3;
+  drawRoundedRect(ctx, cx - 54, cy - 54, 108, 108, 10);
+  ctx.stroke();
+
+  // Pin-1 orientation dot
+  ctx.fillStyle = '#F26422';
+  ctx.beginPath();
+  ctx.arc(cx - 38, cy - 38, 6, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = '#F6F2EA';
+  ctx.font = '700 20px "JetBrains Mono", Consolas, monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText('MCU', cx, cy + 2);
+  ctx.textAlign = 'left';
+
+  // Right Panel: I/O & Relay Port Matrix
+  ctx.fillStyle = '#FFFFFF';
+  drawRoundedRect(ctx, 656, 94, 332, 376, 24);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(24, 23, 22, 0.07)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  ctx.fillStyle = '#181716';
+  ctx.font = '700 22px "Plus Jakarta Sans", Inter, sans-serif';
+  ctx.fillText('I/O & Relays', 686, 138);
+
+  const ports = [
+    { label: 'GPIO', active: true },
+    { label: 'SPI', active: false },
+    { label: 'UART', active: false },
+    { label: 'RFID', active: true },
+    { label: 'BELL', active: true },
+    { label: '3.3V', active: false },
+    { label: '5.0V', active: false },
+    { label: 'GATE', active: true },
+  ];
+  ports.forEach((port, idx) => {
+    const col = idx % 2;
+    const row = Math.floor(idx / 2);
+    const px = 686 + col * 140;
+    const py = 170 + row * 68;
+    ctx.fillStyle = port.active ? '#F26422' : '#F3EDE2';
+    drawRoundedRect(ctx, px, py, 126, 52, 12);
+    ctx.fill();
+    ctx.fillStyle = port.active ? '#FFFFFF' : '#181716';
+    ctx.font = '700 16px "JetBrains Mono", Consolas, monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(port.label, px + 63, py + 27);
+  });
+  ctx.textAlign = 'left';
+
+  // Bottom Status Strip
+  ctx.fillStyle = '#FFFFFF';
+  drawRoundedRect(ctx, 36, 496, 952, 148, 22);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(242, 100, 34, 0.14)';
+  drawRoundedRect(ctx, 64, 528, 210, 32, 16);
+  ctx.fill();
+  ctx.fillStyle = '#F26422';
+  ctx.font = '700 15px "Plus Jakarta Sans", Inter, sans-serif';
+  ctx.fillText('EDGE RELAY READY', 82, 545);
+
+  ctx.fillStyle = '#181716';
+  ctx.font = '700 26px "Plus Jakarta Sans", Inter, sans-serif';
+  ctx.fillText('0.4ms Hardware Trigger · RFID & Bell Sync', 64, 600);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = maxAniso;
+  return tex;
+}
+
+function createEdgeTelemetryTexture(maxAniso: number): THREE.CanvasTexture {
+  const W = 1024;
+  const H = 672;
+  const canvas = document.createElement('canvas');
+  canvas.width = W * 2;
+  canvas.height = H * 2;
+  const ctx = canvas.getContext('2d')!;
+  ctx.scale(2, 2);
+
+  ctx.fillStyle = '#181716';
+  ctx.fillRect(0, 0, W, H);
+
+  // Top bar
+  ctx.fillStyle = '#22201E';
+  ctx.fillRect(0, 0, W, 72);
+  const dots = ['#F26422', '#E5A93B', '#3E8E63'];
+  dots.forEach((col, i) => {
+    ctx.fillStyle = col;
+    ctx.beginPath();
+    ctx.arc(44 + i * 28, 36, 9, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  ctx.fillStyle = 'rgba(246, 242, 234, 0.55)';
+  ctx.font = '700 18px "JetBrains Mono", Consolas, monospace';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('EDGE TELEMETRY', 152, 36);
+
+  // Crisp square-wave / PWM signal trace
+  ctx.strokeStyle = '#F26422';
+  ctx.lineWidth = 10;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  const baseY = 260;
+  const highY = 155;
+  ctx.moveTo(86, baseY);
+  ctx.lineTo(175, baseY);
+  ctx.lineTo(175, highY);
+  ctx.lineTo(310, highY);
+  ctx.lineTo(310, baseY);
+  ctx.lineTo(430, baseY);
+  ctx.lineTo(430, highY);
+  ctx.lineTo(595, highY);
+  ctx.lineTo(595, baseY);
+  ctx.lineTo(725, baseY);
+  ctx.lineTo(725, highY);
+  ctx.lineTo(865, highY);
+  ctx.lineTo(865, baseY);
+  ctx.lineTo(938, baseY);
+  ctx.stroke();
+
+  // Telemetry bars below waveform
+  const bars = [
+    { x: 86, y: 365, w: 320, col: '#F26422' },
+    { x: 434, y: 365, w: 504, col: 'rgba(246, 242, 234, 0.65)' },
+    { x: 86, y: 440, w: 560, col: 'rgba(246, 242, 234, 0.35)' },
+    { x: 674, y: 440, w: 264, col: 'rgba(242, 100, 34, 0.7)' },
+    { x: 86, y: 515, w: 420, col: 'rgba(246, 242, 234, 0.22)' },
+  ];
+  for (const b of bars) {
+    ctx.fillStyle = b.col;
+    drawRoundedRect(ctx, b.x, b.y, b.w, 24, 12);
+    ctx.fill();
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = maxAniso;
+  return tex;
+}
+
 function createShadowTexture(): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
   canvas.width = 256;
@@ -567,7 +813,7 @@ export const HeroFloatingModels: React.FC = () => {
       phase: 1.1,
     });
 
-    // Soft orange glow in front of the ring, behind the ESP32 board
+    // Soft orange glow in front of the ring, behind the hardware cards
     const espGlowMesh = new THREE.Mesh(
       new THREE.PlaneGeometry(3.4, 3.4),
       new THREE.MeshBasicMaterial({
@@ -583,13 +829,85 @@ export const HeroFloatingModels: React.FC = () => {
     registerEntry(espGlowGroup, {
       side: 'right',
       offsetX: 0.0,
-      offsetY: -0.02,
-      offsetZ: -0.04,
+      offsetY: -0.05,
+      offsetZ: -0.15,
       baseRot: [0, 0, 0],
-      floatSpeed: 0.56,
+      floatSpeed: 0.55,
       floatAmp: 0.05,
       phase: 0.4,
       lockRotation: true,
+    });
+
+    // 1. Glassmorphic Light Hardware Schematic Card (mirrors left Dashboard card)
+    const hwSchematicTex = createHardwareSchematicTexture(maxAniso);
+    const hwSchematicGroup = new THREE.Group();
+    const hwSchematicMesh = new THREE.Mesh(dashGeo, [
+      new THREE.MeshPhysicalMaterial({
+        map: hwSchematicTex,
+        transparent: true,
+        opacity: 0.96,
+        roughness: 0.14,
+        metalness: 0.05,
+        clearcoat: 1.0,
+        clearcoatRoughness: 0.08,
+        envMapIntensity: 0.95,
+      }),
+      new THREE.MeshPhysicalMaterial({
+        color: 0xefe9dd,
+        transparent: true,
+        opacity: 0.72,
+        roughness: 0.18,
+        metalness: 0.15,
+        clearcoat: 1.0,
+      }),
+    ]);
+    hwSchematicMesh.renderOrder = 2;
+    hwSchematicGroup.add(hwSchematicMesh);
+    registerEntry(hwSchematicGroup, {
+      side: 'right',
+      offsetX: 0.1,
+      offsetY: 0.08,
+      offsetZ: 0.0,
+      baseRot: [0.06, -1, 0.06],
+      floatSpeed: 0.55,
+      floatAmp: 0.05,
+      phase: 0.4,
+    });
+
+    // 2. Glassmorphic Dark Edge Telemetry Card (mirrors left Code card)
+    const hwTelemetryTex = createEdgeTelemetryTexture(maxAniso);
+    const hwTelemetryGroup = new THREE.Group();
+    const hwTelemetryMesh = new THREE.Mesh(codeGeo, [
+      new THREE.MeshPhysicalMaterial({
+        map: hwTelemetryTex,
+        transparent: true,
+        opacity: 0.9,
+        roughness: 0.16,
+        metalness: 0.08,
+        clearcoat: 1.0,
+        clearcoatRoughness: 0.1,
+        envMapIntensity: 0.9,
+      }),
+      new THREE.MeshPhysicalMaterial({
+        color: 0x262422,
+        transparent: true,
+        opacity: 0.8,
+        roughness: 0.22,
+        metalness: 0.25,
+        clearcoat: 1.0,
+      }),
+    ]);
+    hwTelemetryMesh.renderOrder = 3;
+    hwTelemetryGroup.add(hwTelemetryMesh);
+    registerEntry(hwTelemetryGroup, {
+      side: 'right',
+      offsetX: -0.36,
+      offsetY: -0.58,
+      offsetZ: 0.55,
+      baseRot: [0.06, -1, 0.04],
+      floatSpeed: 0.68,
+      floatAmp: 0.06,
+      phase: 1.9,
     });
 
     const rightSilverCubeGroup = new THREE.Group();
@@ -601,8 +919,8 @@ export const HeroFloatingModels: React.FC = () => {
     rightSilverCubeGroup.add(rightSilverCubeMesh);
     registerEntry(rightSilverCubeGroup, {
       side: 'right',
-      offsetX: -0.82,
-      offsetY: 0.56,
+      offsetX: -0.58,
+      offsetY: 1.18,
       offsetZ: 0.55,
       baseRot: [0.45, 0.62, -0.22],
       floatSpeed: 0.76,
@@ -669,50 +987,7 @@ export const HeroFloatingModels: React.FC = () => {
     const gltfLoader = new GLTFLoader();
     gltfLoader.setDRACOLoader(dracoLoader);
 
-    const doneEspTask = registerLoadingTask('hero-esp32-image');
     const doneBearingTask = registerLoadingTask('hero-bearing-model');
-
-    // Load crisp static ESP32 Board PNG on a camera-facing plane
-    const texLoader = new THREE.TextureLoader();
-    const espTex = texLoader.load(
-      'esp32-board.png',
-      () => {
-        doneEspTask();
-        if (disposed) return;
-        setReady(true);
-      },
-      undefined,
-      () => {
-        doneEspTask();
-      }
-    );
-    espTex.colorSpace = THREE.SRGBColorSpace;
-    espTex.minFilter = THREE.LinearFilter;
-    espTex.anisotropy = maxAniso;
-
-    const espW = 2.65;
-    const espH = espW * (1024 / 1536);
-    const espGeo = new THREE.PlaneGeometry(espW, espH);
-    const espMat = new THREE.MeshBasicMaterial({
-      map: espTex,
-      transparent: true,
-      alphaTest: 0.02,
-    });
-    const espMesh = new THREE.Mesh(espGeo, espMat);
-    espMesh.renderOrder = 2;
-    const espGroup = new THREE.Group();
-    espGroup.add(espMesh);
-    registerEntry(espGroup, {
-      side: 'right',
-      offsetX: 0.0,
-      offsetY: -0.02,
-      offsetZ: 0.14,
-      baseRot: [0, 0, 0],
-      floatSpeed: 0.56,
-      floatAmp: 0.05,
-      phase: 0.4,
-      lockRotation: true,
-    });
 
     // Load 608ZZ Bearing
     gltfLoader.load(
@@ -815,16 +1090,16 @@ export const HeroFloatingModels: React.FC = () => {
         let entranceY = 0;
         if (!prefersReducedMotion) {
           if (revealStartTime === null) {
-            entranceScale = 0.001;
-            entranceY = -0.4;
+            entranceScale = 0.88;
+            entranceY = -4.2;
           } else {
             const localT = Math.max(
               0,
-              Math.min(1, (now - revealStartTime - idx * 45) / 780)
+              Math.min(1, (now - revealStartTime - idx * 60) / 950)
             );
             const ease = 1 - Math.pow(1 - localT, 4);
-            entranceScale = localT <= 0 ? 0.001 : 0.72 + 0.28 * ease;
-            entranceY = (1 - ease) * -0.45;
+            entranceScale = 0.88 + 0.12 * ease;
+            entranceY = (1 - ease) * -4.2;
           }
         }
 
@@ -863,7 +1138,6 @@ export const HeroFloatingModels: React.FC = () => {
 
     return () => {
       disposed = true;
-      doneEspTask();
       doneBearingTask();
       cancelAnimationFrame(rafId);
       window.removeEventListener('resize', resize);
@@ -874,7 +1148,8 @@ export const HeroFloatingModels: React.FC = () => {
       shadowTex.dispose();
       dashTex.dispose();
       codeTex.dispose();
-      espTex.dispose();
+      hwSchematicTex.dispose();
+      hwTelemetryTex.dispose();
       espGlowTex.dispose();
 
       scene.traverse((obj) => {

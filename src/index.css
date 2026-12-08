@@ -58,6 +58,10 @@
   font-family: "Plus Jakarta Sans", "Manrope", -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
+.font-poster-block {
+  font-family: "Bebas Neue", "Plus Jakarta Sans", sans-serif;
+}
+
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }

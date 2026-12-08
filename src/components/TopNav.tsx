@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Menu,
   X,
@@ -62,7 +62,30 @@ export const TopNav: React.FC<TopNavProps> = ({
   const [mobileOpen, setMobileOpen] = useState(false);
   const [productsOpen, setProductsOpen] = useState(false);
   const [mobileProductsOpen, setMobileProductsOpen] = useState(true);
+  const [isNotched, setIsNotched] = useState(activePage !== 'home');
   const closeTimeoutRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    const updateNotch = () => {
+      if (activePage !== 'home') {
+        setIsNotched(true);
+        return;
+      }
+      const heroEl = document.getElementById('top');
+      const threshold = heroEl
+        ? heroEl.offsetHeight * 0.72
+        : window.innerHeight * 0.72;
+      setIsNotched(window.scrollY >= threshold);
+    };
+
+    updateNotch();
+    window.addEventListener('scroll', updateNotch, { passive: true });
+    window.addEventListener('resize', updateNotch, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', updateNotch);
+      window.removeEventListener('resize', updateNotch);
+    };
+  }, [activePage]);
 
   const openProducts = () => {
     if (closeTimeoutRef.current) {
@@ -89,30 +112,62 @@ export const TopNav: React.FC<TopNavProps> = ({
   };
 
   return (
-    <header className="fixed top-5 inset-x-0 z-50 px-5 sm:px-8 pointer-events-none">
-      <div className="mx-auto max-w-7xl flex items-center justify-between gap-4">
-        {/* Top Left: Glassmorphic Brand Wordmark */}
+    <header
+      className={`fixed inset-x-0 z-50 pointer-events-none transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        isNotched ? 'top-0 px-3 sm:px-6' : 'top-5 px-5 sm:px-8'
+      }`}
+    >
+      <div
+        className={`relative mx-auto flex items-center transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          isNotched
+            ? 'glass-nav-top !border-t-0 w-fit max-w-[calc(100vw-1.5rem)] justify-center gap-2 sm:gap-2.5 px-2.5 sm:px-3 py-1.5 rounded-t-none rounded-b-[22px] pointer-events-auto'
+            : 'max-w-7xl justify-between gap-4'
+        }`}
+      >
+
+        {/* Brand Wordmark */}
         <button
           type="button"
           onClick={() => onNavigate('home', 'top')}
-          className="pointer-events-auto glass-nav-top flex items-center gap-2.5 px-3.5 py-1.5 rounded-2xl text-[#F8FAFC] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D9FF43]"
+          className={`pointer-events-auto flex items-center text-[#F8FAFC] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D9FF43] transition-all duration-300 ${
+            isNotched
+              ? 'gap-2 px-2.5 py-1 rounded-xl hover:bg-white/10'
+              : 'glass-nav-top gap-2.5 px-3.5 py-1.5 rounded-2xl'
+          }`}
         >
           <img
             src="images/ldoi-logo.jpg"
             alt="LDOI Logo"
             className="w-6 h-6 rounded-lg object-cover ring-1 ring-white/15 shrink-0"
           />
-          <span className="text-[19px] font-bold tracking-tight">LDOI</span>
+          <span
+            className={`font-bold tracking-tight transition-all duration-300 ${
+              isNotched ? 'text-[16px]' : 'text-[19px]'
+            }`}
+          >
+            LDOI
+          </span>
         </button>
 
-        {/* Top Center: Glassmorphic Menu Bar + Sibling Dropdown (avoids Chromium nested backdrop-filter bug) */}
+        {isNotched && (
+          <span
+            aria-hidden="true"
+            className="hidden md:block h-4 w-px bg-white/15"
+          />
+        )}
+
+        {/* Center: Menu Bar + Sibling Dropdown */}
         <div
           className="hidden md:block relative pointer-events-auto"
           onMouseLeave={scheduleCloseProducts}
         >
           <nav
             aria-label="Primary Navigation"
-            className="flex glass-nav-top items-center gap-1 rounded-2xl px-3 py-1.5 text-white"
+            className={`flex items-center gap-0.5 text-white transition-all duration-300 ${
+              isNotched
+                ? 'px-1 py-0.5 rounded-xl bg-transparent'
+                : 'glass-nav-top gap-1 rounded-2xl px-3 py-1.5'
+            }`}
           >
             <button
               type="button"
@@ -198,12 +253,23 @@ export const TopNav: React.FC<TopNavProps> = ({
           )}
         </div>
 
-        {/* Top Right: Detached Glassmorphic Book a Demo Button (dynamic primary theme per tab) */}
+        {isNotched && (
+          <span
+            aria-hidden="true"
+            className="hidden md:block h-4 w-px bg-white/15"
+          />
+        )}
+
+        {/* Right: Book a Call Button (attached inside notch when docked) */}
         <div className="hidden md:flex pointer-events-auto items-center">
           <button
             type="button"
             onClick={onOpenDemoModal}
-            className="group relative overflow-hidden glass-nav-top inline-flex items-center gap-2.5 pl-4 pr-2 py-1.5 rounded-2xl text-[13px] font-semibold text-[#F8FAFC] transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D9FF43]"
+            className={`group relative overflow-hidden inline-flex items-center gap-2 pl-3.5 pr-1.5 py-1 text-[13px] font-semibold text-[#F8FAFC] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D9FF43] ${
+              isNotched
+                ? 'rounded-full bg-white/8 hover:bg-white/14 border border-white/12'
+                : 'glass-nav-top gap-2.5 pl-4 pr-2 py-1.5 rounded-2xl'
+            }`}
           >
             <span
               aria-hidden="true"
@@ -214,7 +280,7 @@ export const TopNav: React.FC<TopNavProps> = ({
             <span className="relative z-10">Book a Call</span>
             <span
               aria-hidden="true"
-              className={`relative z-10 w-7 h-7 rounded-full flex items-center justify-center border transition-transform duration-300 group-hover:translate-x-0.5 group-hover:border-transparent ${
+              className={`relative z-10 w-6 h-6 rounded-full flex items-center justify-center border transition-transform duration-300 group-hover:translate-x-0.5 group-hover:border-transparent ${
                 activePage === 'home'
                   ? 'text-white border-[#F25C19]/45'
                   : 'text-[#D9FF43] border-[#10B981]/35'
@@ -231,7 +297,9 @@ export const TopNav: React.FC<TopNavProps> = ({
           onClick={() => setMobileOpen((prev) => !prev)}
           aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
           aria-expanded={mobileOpen}
-          className="md:hidden pointer-events-auto glass-nav-top p-2 rounded-xl text-white transition-colors cursor-pointer"
+          className={`md:hidden pointer-events-auto p-2 rounded-xl text-white transition-colors cursor-pointer ${
+            isNotched ? 'hover:bg-white/10' : 'glass-nav-top'
+          }`}
         >
           {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
         </button>
