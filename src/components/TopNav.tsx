@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { LayoutGroup, motion, useReducedMotion } from 'framer-motion';
 import {
   Menu,
   X,
@@ -63,7 +64,12 @@ export const TopNav: React.FC<TopNavProps> = ({
   const [productsOpen, setProductsOpen] = useState(false);
   const [mobileProductsOpen, setMobileProductsOpen] = useState(true);
   const [isNotched, setIsNotched] = useState(activePage !== 'home');
+  const prefersReducedMotion = useReducedMotion();
   const closeTimeoutRef = useRef<number | null>(null);
+
+  const notchTransition = prefersReducedMotion
+    ? { duration: 0 }
+    : { type: 'spring' as const, stiffness: 280, damping: 28, mass: 0.85 };
 
   useEffect(() => {
     const updateNotch = () => {
@@ -112,55 +118,64 @@ export const TopNav: React.FC<TopNavProps> = ({
   };
 
   return (
-    <header
-      className={`fixed inset-x-0 z-50 pointer-events-none transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-        isNotched ? 'top-0 px-3 sm:px-6' : 'top-5 px-5 sm:px-8'
-      }`}
-    >
-      <div
-        className={`relative mx-auto flex items-center transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-          isNotched
-            ? 'glass-nav-top !border-t-0 w-fit max-w-[calc(100vw-1.5rem)] justify-center gap-2 sm:gap-2.5 px-2.5 sm:px-3 py-1.5 rounded-t-none rounded-b-[22px] pointer-events-auto'
-            : 'max-w-7xl justify-between gap-4'
+    <LayoutGroup>
+      <header
+        className={`fixed inset-x-0 z-50 pointer-events-none transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          isNotched ? 'top-0 px-3 sm:px-6' : 'top-5 px-5 sm:px-8'
         }`}
       >
-
-        {/* Brand Wordmark */}
-        <button
-          type="button"
-          onClick={() => onNavigate('home', 'top')}
-          className={`pointer-events-auto flex items-center text-[#F8FAFC] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D9FF43] transition-all duration-300 ${
+        <motion.div
+          layout
+          transition={notchTransition}
+          className={`relative mx-auto flex items-center ${
             isNotched
-              ? 'gap-2 px-2.5 py-1 rounded-xl hover:bg-white/10'
-              : 'glass-nav-top gap-2.5 px-3.5 py-1.5 rounded-2xl'
+              ? 'glass-nav-top !border-t-0 w-fit max-w-[calc(100vw-1.5rem)] justify-center gap-2 sm:gap-2.5 px-2.5 sm:px-3 py-1.5 rounded-t-none rounded-b-[22px] pointer-events-auto'
+              : 'w-full max-w-7xl justify-between gap-4'
           }`}
         >
-          <img
-            src="images/ldoi-logo.jpg"
-            alt="LDOI Logo"
-            className="w-6 h-6 rounded-lg object-cover ring-1 ring-white/15 shrink-0"
-          />
-          <span
-            className={`font-bold tracking-tight transition-all duration-300 ${
-              isNotched ? 'text-[16px]' : 'text-[19px]'
+          {/* Brand Wordmark */}
+          <motion.button
+            layout="position"
+            transition={notchTransition}
+            type="button"
+            onClick={() => onNavigate('home', 'top')}
+            className={`pointer-events-auto flex items-center text-[#F8FAFC] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D9FF43] transition-colors duration-300 ${
+              isNotched
+                ? 'gap-2 px-2.5 py-1 rounded-xl hover:bg-white/10'
+                : 'glass-nav-top gap-2.5 px-3.5 py-1.5 rounded-2xl'
             }`}
           >
-            LDOI
-          </span>
-        </button>
+            <img
+              src="images/ldoi-logo.jpg"
+              alt="LDOI Logo"
+              className="w-6 h-6 rounded-lg object-cover ring-1 ring-white/15 shrink-0"
+            />
+            <span
+              className={`font-bold tracking-tight transition-all duration-300 ${
+                isNotched ? 'text-[16px]' : 'text-[19px]'
+              }`}
+            >
+              LDOI
+            </span>
+          </motion.button>
 
-        {isNotched && (
-          <span
-            aria-hidden="true"
-            className="hidden md:block h-4 w-px bg-white/15"
-          />
-        )}
+          {isNotched && (
+            <motion.span
+              initial={prefersReducedMotion ? false : { opacity: 0, scaleY: 0.4 }}
+              animate={{ opacity: 1, scaleY: 1 }}
+              transition={{ duration: 0.25 }}
+              aria-hidden="true"
+              className="hidden md:block h-4 w-px bg-white/15"
+            />
+          )}
 
-        {/* Center: Menu Bar + Sibling Dropdown */}
-        <div
-          className="hidden md:block relative pointer-events-auto"
-          onMouseLeave={scheduleCloseProducts}
-        >
+          {/* Center: Menu Bar + Sibling Dropdown */}
+          <motion.div
+            layout="position"
+            transition={notchTransition}
+            className="hidden md:block relative pointer-events-auto"
+            onMouseLeave={scheduleCloseProducts}
+          >
           <nav
             aria-label="Primary Navigation"
             className={`flex items-center gap-0.5 text-white transition-all duration-300 ${
@@ -251,59 +266,68 @@ export const TopNav: React.FC<TopNavProps> = ({
               })}
             </div>
           )}
-        </div>
+          </motion.div>
 
-        {isNotched && (
-          <span
-            aria-hidden="true"
-            className="hidden md:block h-4 w-px bg-white/15"
-          />
-        )}
-
-        {/* Right: Book a Call Button (attached inside notch when docked) */}
-        <div className="hidden md:flex pointer-events-auto items-center">
-          <button
-            type="button"
-            onClick={onOpenDemoModal}
-            className={`group relative overflow-hidden inline-flex items-center gap-2 pl-3.5 pr-1.5 py-1 text-[13px] font-semibold text-[#F8FAFC] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D9FF43] ${
-              isNotched
-                ? 'rounded-full bg-white/8 hover:bg-white/14 border border-white/12'
-                : 'glass-nav-top gap-2.5 pl-4 pr-2 py-1.5 rounded-2xl'
-            }`}
-          >
-            <span
+          {isNotched && (
+            <motion.span
+              initial={prefersReducedMotion ? false : { opacity: 0, scaleY: 0.4 }}
+              animate={{ opacity: 1, scaleY: 1 }}
+              transition={{ duration: 0.25 }}
               aria-hidden="true"
-              className={`pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[14] ${
-                activePage === 'home' ? 'bg-[#F25C19]' : 'bg-[#064E3B]'
-              }`}
+              className="hidden md:block h-4 w-px bg-white/15"
             />
-            <span className="relative z-10">Book a Call</span>
-            <span
-              aria-hidden="true"
-              className={`relative z-10 w-6 h-6 rounded-full flex items-center justify-center border transition-transform duration-300 group-hover:translate-x-0.5 group-hover:border-transparent ${
-                activePage === 'home'
-                  ? 'text-white border-[#F25C19]/45'
-                  : 'text-[#D9FF43] border-[#10B981]/35'
+          )}
+
+          {/* Right: Book a Call Button (attached inside notch when docked) */}
+          <motion.div
+            layout="position"
+            transition={notchTransition}
+            className="hidden md:flex pointer-events-auto items-center"
+          >
+            <button
+              type="button"
+              onClick={onOpenDemoModal}
+              className={`group relative overflow-hidden inline-flex items-center gap-2 pl-3.5 pr-1.5 py-1 text-[13px] font-semibold text-[#F8FAFC] transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D9FF43] ${
+                isNotched
+                  ? 'rounded-full bg-white/8 hover:bg-white/14 border border-white/12'
+                  : 'glass-nav-top gap-2.5 pl-4 pr-2 py-1.5 rounded-2xl'
               }`}
             >
-              <ArrowRight className="w-3.5 h-3.5" />
-            </span>
-          </button>
-        </div>
+              <span
+                aria-hidden="true"
+                className={`pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[14] ${
+                  activePage === 'home' ? 'bg-[#F25C19]' : 'bg-[#064E3B]'
+                }`}
+              />
+              <span className="relative z-10">Book a Call</span>
+              <span
+                aria-hidden="true"
+                className={`relative z-10 w-6 h-6 rounded-full flex items-center justify-center border transition-transform duration-300 group-hover:translate-x-0.5 group-hover:border-transparent ${
+                  activePage === 'home'
+                    ? 'text-white border-[#F25C19]/45'
+                    : 'text-[#D9FF43] border-[#10B981]/35'
+                }`}
+              >
+                <ArrowRight className="w-3.5 h-3.5" />
+              </span>
+            </button>
+          </motion.div>
 
-        {/* Mobile Toggle */}
-        <button
-          type="button"
-          onClick={() => setMobileOpen((prev) => !prev)}
-          aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
-          aria-expanded={mobileOpen}
-          className={`md:hidden pointer-events-auto p-2 rounded-xl text-white transition-colors cursor-pointer ${
-            isNotched ? 'hover:bg-white/10' : 'glass-nav-top'
-          }`}
-        >
-          {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-        </button>
-      </div>
+          {/* Mobile Toggle */}
+          <motion.button
+            layout="position"
+            transition={notchTransition}
+            type="button"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={mobileOpen}
+            className={`md:hidden pointer-events-auto p-2 rounded-xl text-white transition-colors cursor-pointer ${
+              isNotched ? 'hover:bg-white/10' : 'glass-nav-top'
+            }`}
+          >
+            {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </motion.button>
+        </motion.div>
 
       {/* Mobile Drawer */}
       {mobileOpen && (
@@ -402,6 +426,7 @@ export const TopNav: React.FC<TopNavProps> = ({
           </div>
         </div>
       )}
-    </header>
+      </header>
+    </LayoutGroup>
   );
 };
