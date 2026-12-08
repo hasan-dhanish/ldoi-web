@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
+  AnimatePresence,
   motion,
   useReducedMotion,
   useScroll,
@@ -7,6 +8,8 @@ import {
 } from 'framer-motion';
 import {
   ArrowRight,
+  ChevronLeft,
+  ChevronRight,
   SendHorizontal,
   Sparkles,
 } from 'lucide-react';
@@ -21,8 +24,40 @@ interface CompanyHomePageProps {
   onOpenAbout?: () => void;
 }
 
+interface ShowcaseSlide {
+  id: 'school-erp' | 'pos';
+  label: string;
+  bigTitle: string;
+  bgSrc: string;
+  bgAlt: string;
+  cutoutSrc: string;
+  cutoutAlt: string;
+}
+
+const SHOWCASE_SLIDES: ShowcaseSlide[] = [
+  {
+    id: 'school-erp',
+    label: 'School ERP',
+    bigTitle: 'SCHOOL ERP',
+    bgSrc: 'images/products/erp-bg.jpg',
+    bgAlt: 'Modern School ERP office and campus backdrop',
+    cutoutSrc: 'images/products/erp-cutout.png',
+    cutoutAlt: 'LDOI School ERP Dashboard on Laptop and Tablet',
+  },
+  {
+    id: 'pos',
+    label: 'POS System',
+    bigTitle: 'POS SYSTEM',
+    bgSrc: 'images/products/pos-bg.jpg',
+    bgAlt: 'Modern restaurant and café counter backdrop',
+    cutoutSrc: 'images/products/pos-cutout.png',
+    cutoutAlt: 'LDOI Restaurant Billing POS Terminal and Kitchen Tablet',
+  },
+];
+
 export const CompanyHomePage: React.FC<CompanyHomePageProps> = ({
   onOpenSchoolErp,
+  onOpenPos,
   onOpenAbout,
 }) => {
   const prefersReducedMotion = useReducedMotion();
@@ -31,6 +66,28 @@ export const CompanyHomePage: React.FC<CompanyHomePageProps> = ({
   const [enquiryPrefill, setEnquiryPrefill] = useState<EnquiryPrefill | null>(
     null
   );
+  const [activeIdx, setActiveIdx] = useState(0);
+  const [direction, setDirection] = useState(1);
+  const [paused, setPaused] = useState(false);
+
+  const goToSlide = (nextIdx: number) => {
+    const normalized =
+      (nextIdx + SHOWCASE_SLIDES.length) % SHOWCASE_SLIDES.length;
+    if (normalized === activeIdx) return;
+    setDirection(nextIdx > activeIdx ? 1 : -1);
+    setActiveIdx(normalized);
+  };
+
+  useEffect(() => {
+    if (prefersReducedMotion || paused) return;
+    const timer = window.setInterval(() => {
+      setDirection(1);
+      setActiveIdx((prev) => (prev + 1) % SHOWCASE_SLIDES.length);
+    }, 5500);
+    return () => window.clearInterval(timer);
+  }, [prefersReducedMotion, paused]);
+
+  const currentSlide = SHOWCASE_SLIDES[activeIdx];
   const [heroRevealed, setHeroRevealed] = useState<boolean>(() =>
     Boolean((window as unknown as { __ldoiRevealed?: boolean }).__ldoiRevealed)
   );
@@ -88,7 +145,7 @@ export const CompanyHomePage: React.FC<CompanyHomePageProps> = ({
       <section
         id="top"
         ref={heroRef}
-        className="relative min-h-[100svh] w-full overflow-hidden bg-[#F6F2EA] flex items-center justify-center px-5 sm:px-8 pt-28 pb-16"
+        className="snap-start relative min-h-[100svh] w-full overflow-hidden bg-[#F6F2EA] flex items-center justify-center px-5 sm:px-8 pt-28 pb-16"
       >
         {/* Slow Drifting Orbs Behind Static Fluted Glass */}
         <motion.div
@@ -220,39 +277,144 @@ export const CompanyHomePage: React.FC<CompanyHomePageProps> = ({
         </motion.div>
       </section>
 
-      {/* OUR PRODUCTS SECTION — SCHOOL ERP FULLSCREEN BACKGROUND + TITLE + CUTOUT */}
+      {/* OUR PRODUCTS SECTION — SINGLE FULLSCREEN AUTO-ADVANCING CAROUSEL */}
       <section
         id="products"
-        className="relative w-full h-[100svh] overflow-hidden border-t border-[#181716]/10 bg-[#EDE5D6] scroll-mt-0"
+        onMouseEnter={() => setPaused(true)}
+        onMouseLeave={() => setPaused(false)}
+        className="snap-start snap-always relative w-full h-[100svh] overflow-hidden border-t border-[#181716]/10 bg-[#EDE5D6] scroll-mt-0"
       >
-        <img
-          src="images/products/erp-bg.jpg"
-          alt="Modern School ERP office and campus backdrop"
-          className="absolute inset-x-0 -top-[6%] z-0 w-full h-[106%] object-cover object-center select-none"
-          draggable={false}
-        />
-        <div
+        {/* LAYER 1: Real-life Background (fade-in / fade-out) */}
+        <AnimatePresence initial={false} mode="sync">
+          <motion.img
+            key={`bg-${currentSlide.id}`}
+            src={currentSlide.bgSrc}
+            alt={currentSlide.bgAlt}
+            initial={prefersReducedMotion ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={prefersReducedMotion ? undefined : { opacity: 0 }}
+            transition={{ duration: 0.65, ease: 'easeInOut' }}
+            className="absolute inset-x-0 -top-[6%] z-0 w-full h-[106%] object-cover object-center select-none"
+            draggable={false}
+          />
+        </AnimatePresence>
+
+        {/* LAYER 2: Giant Product Title (animates in on scroll from Hero + slides between products) */}
+        <motion.div
           aria-hidden="true"
+          initial={
+            prefersReducedMotion ? false : { opacity: 0, y: 56, scale: 0.96 }
+          }
+          whileInView={{ opacity: 1, y: 0, scale: 1 }}
+          viewport={{ once: false, amount: 0.35 }}
+          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
           className="pointer-events-none absolute inset-x-0 top-[9%] sm:top-[8%] z-10 w-full overflow-hidden px-2 flex justify-center select-none"
         >
-          <h2 className="w-full text-center font-poster-block uppercase text-[20.5vw] leading-[0.82] tracking-[0.02em] text-[#F26422] whitespace-nowrap">
-            SCHOOL ERP
-          </h2>
-        </div>
-        <img
-          src="images/products/erp-cutout.png"
-          alt="LDOI School ERP Dashboard on Laptop and Tablet"
-          className="absolute inset-x-0 -top-[6%] z-20 w-full h-[106%] object-cover object-center pointer-events-none select-none"
-          draggable={false}
-        />
+          <AnimatePresence initial={false} custom={direction} mode="wait">
+            <motion.h2
+              key={`title-${currentSlide.id}`}
+              custom={direction}
+              initial={
+                prefersReducedMotion
+                  ? false
+                  : { opacity: 0, x: direction * 64 }
+              }
+              animate={{ opacity: 1, x: 0 }}
+              exit={
+                prefersReducedMotion
+                  ? undefined
+                  : { opacity: 0, x: -direction * 64 }
+              }
+              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+              className="w-full text-center font-poster-block uppercase text-[20.5vw] leading-[0.82] tracking-[0.02em] text-[#F26422] whitespace-nowrap"
+            >
+              {currentSlide.bigTitle}
+            </motion.h2>
+          </AnimatePresence>
+        </motion.div>
+
+        {/* LAYER 3: Aligned Transparent Cutout (fade-in / fade-out) */}
+        <AnimatePresence initial={false} mode="sync">
+          <motion.img
+            key={`cutout-${currentSlide.id}`}
+            src={currentSlide.cutoutSrc}
+            alt={currentSlide.cutoutAlt}
+            initial={prefersReducedMotion ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={prefersReducedMotion ? undefined : { opacity: 0 }}
+            transition={{ duration: 0.55, ease: 'easeInOut' }}
+            className="absolute inset-x-0 -top-[6%] z-20 w-full h-[106%] object-cover object-center pointer-events-none select-none"
+            draggable={false}
+          />
+        </AnimatePresence>
+
+        {/* CTA Button (animates in with stagger on scroll from Hero) */}
+        <motion.div
+          initial={
+            prefersReducedMotion ? false : { opacity: 0, y: 24, scale: 0.95 }
+          }
+          whileInView={{ opacity: 1, y: 0, scale: 1 }}
+          viewport={{ once: false, amount: 0.35 }}
+          transition={{ duration: 0.55, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
+          className="absolute right-[14%] sm:right-[15%] top-[calc(5%_+_15.8vw)] sm:top-[calc(6%_+_15.8vw)] z-30"
+        >
+          <button
+            type="button"
+            onClick={() =>
+              currentSlide.id === 'school-erp'
+                ? onOpenSchoolErp?.()
+                : onOpenPos?.()
+            }
+            className="inline-flex items-center justify-between gap-4 min-w-[230px] sm:min-w-[300px] px-6 py-3.5 rounded-2xl border border-white bg-[#181716] text-[#F6F2EA] text-xs sm:text-sm font-semibold shadow-[0_14px_32px_-8px_rgba(24,23,22,0.45)] hover:bg-[#F26422] hover:text-white transition-colors cursor-pointer group"
+          >
+            <span>Read more</span>
+            <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+          </button>
+        </motion.div>
+
+        {/* Left & Right Carousel Navigation Buttons */}
         <button
           type="button"
-          onClick={() => onOpenSchoolErp?.()}
-          className="absolute right-[14%] sm:right-[15%] top-[calc(5%_+_15.8vw)] sm:top-[calc(6%_+_15.8vw)] z-30 inline-flex items-center justify-between gap-4 min-w-[230px] sm:min-w-[300px] px-6 py-3.5 rounded-2xl border border-white bg-[#181716] text-[#F6F2EA] text-xs sm:text-sm font-semibold shadow-[0_14px_32px_-8px_rgba(24,23,22,0.45)] hover:bg-[#F26422] hover:text-white transition-colors cursor-pointer group"
+          aria-label="Previous product"
+          onClick={() => goToSlide(activeIdx - 1)}
+          className="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 z-30 w-10 h-10 sm:w-11 sm:h-11 rounded-full glass-nav-top flex items-center justify-center text-white hover:bg-[#F26422] hover:border-[#F26422] transition-colors cursor-pointer shadow-lg"
         >
-          <span>Read more</span>
-          <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+          <ChevronLeft className="w-5 h-5" />
         </button>
+        <button
+          type="button"
+          aria-label="Next product"
+          onClick={() => goToSlide(activeIdx + 1)}
+          className="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 z-30 w-10 h-10 sm:w-11 sm:h-11 rounded-full glass-nav-top flex items-center justify-center text-white hover:bg-[#F26422] hover:border-[#F26422] transition-colors cursor-pointer shadow-lg"
+        >
+          <ChevronRight className="w-5 h-5" />
+        </button>
+
+        {/* Bottom Pagination Dots */}
+        <div
+          role="tablist"
+          aria-label="Products pagination"
+          className="absolute bottom-5 sm:bottom-7 left-1/2 -translate-x-1/2 z-30 inline-flex items-center gap-2 px-3.5 py-2 rounded-full glass-nav-top shadow-lg"
+        >
+          {SHOWCASE_SLIDES.map((slide, idx) => {
+            const isActive = idx === activeIdx;
+            return (
+              <button
+                key={slide.id}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                aria-label={`View ${slide.label}`}
+                onClick={() => goToSlide(idx)}
+                className={`h-2.5 rounded-full transition-all duration-300 cursor-pointer ${
+                  isActive
+                    ? 'w-7 bg-[#F26422]'
+                    : 'w-2.5 bg-white/60 hover:bg-white'
+                }`}
+              />
+            );
+          })}
+        </div>
       </section>
 
       {/* ABOUT OUR COMPANY SUMMARY SECTION */}

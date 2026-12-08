@@ -1,5 +1,11 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { LayoutGroup, motion, useReducedMotion } from 'framer-motion';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import {
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+  useTransform,
+} from 'framer-motion';
 import {
   Menu,
   X,
@@ -63,35 +69,105 @@ export const TopNav: React.FC<TopNavProps> = ({
   const [mobileOpen, setMobileOpen] = useState(false);
   const [productsOpen, setProductsOpen] = useState(false);
   const [mobileProductsOpen, setMobileProductsOpen] = useState(true);
-  const [isNotched, setIsNotched] = useState(activePage !== 'home');
   const prefersReducedMotion = useReducedMotion();
   const closeTimeoutRef = useRef<number | null>(null);
 
-  const notchTransition = prefersReducedMotion
-    ? { duration: 0 }
-    : { type: 'spring' as const, stiffness: 280, damping: 28, mass: 0.85 };
+  const barRef = useRef<HTMLDivElement>(null);
+  const leftRef = useRef<HTMLButtonElement>(null);
+  const centerRef = useRef<HTMLDivElement>(null);
+  const rightRef = useRef<HTMLDivElement>(null);
+  const mobileBtnRef = useRef<HTMLButtonElement>(null);
+
+  const [metrics, setMetrics] = useState({
+    leftShift: 0,
+    rightShift: 0,
+    notchWidth: 580,
+  });
+
+  // Continuous 0 -> 1 progress: 0 = floating in Hero, 1 = unified Apple notch
+  const rawProgress = useMotionValue(activePage !== 'home' ? 1 : 0);
+  const smoothProgress = useSpring(
+    rawProgress,
+    prefersReducedMotion
+      ? { stiffness: 1000, damping: 100 }
+      : { stiffness: 170, damping: 28, mass: 0.6 }
+  );
+
+  // Measure exact horizontal distances so Logo & Book a Call glide smoothly to meet Center Nav
+  useLayoutEffect(() => {
+    const measure = () => {
+      const bar = barRef.current;
+      const left = leftRef.current;
+      if (!bar || !left) return;
+
+      const barRect = bar.getBoundingClientRect();
+      const leftRect = left.getBoundingClientRect();
+      const center = centerRef.current;
+      const right = rightRef.current;
+      const mobileBtn = mobileBtnRef.current;
+
+      const isDesktop =
+        center &&
+        right &&
+        window.getComputedStyle(center).display !== 'none';
+
+      if (isDesktop && center && right) {
+        const centerRect = center.getBoundingClientRect();
+        const rightRect = right.getBoundingClientRect();
+        const gap = 8;
+        const leftShift = Math.max(0, centerRect.left - leftRect.right - gap);
+        const rightShift = Math.max(0, rightRect.left - centerRect.right - gap);
+        const notchWidth =
+          leftRect.width + centerRect.width + rightRect.width + gap * 2 + 12;
+        setMetrics({ leftShift, rightShift, notchWidth });
+      } else if (mobileBtn) {
+        const mobRect = mobileBtn.getBoundingClientRect();
+        const gap = 12;
+        const total = leftRect.width + mobRect.width + gap + 24;
+        const barCenter = barRect.left + barRect.width / 2;
+        const targetLeftX = barCenter - total / 2 + 12;
+        const targetMobX = barCenter + total / 2 - 12 - mobRect.width;
+        const leftShift = Math.max(0, targetLeftX - leftRect.left);
+        const rightShift = Math.max(0, mobRect.left - targetMobX);
+        setMetrics({ leftShift, rightShift, notchWidth: total });
+      }
+    };
+
+    measure();
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, [activePage]);
 
   useEffect(() => {
-    const updateNotch = () => {
+    const updateProgress = () => {
       if (activePage !== 'home') {
-        setIsNotched(true);
+        rawProgress.set(1);
         return;
       }
       const heroEl = document.getElementById('top');
-      const threshold = heroEl
-        ? heroEl.offsetHeight * 0.72
-        : window.innerHeight * 0.72;
-      setIsNotched(window.scrollY >= threshold);
+      const heroH = heroEl ? heroEl.offsetHeight : window.innerHeight;
+      const start = heroH * 0.28;
+      const end = heroH * 0.85;
+      const p = Math.min(1, Math.max(0, (window.scrollY - start) / (end - start)));
+      rawProgress.set(p);
     };
 
-    updateNotch();
-    window.addEventListener('scroll', updateNotch, { passive: true });
-    window.addEventListener('resize', updateNotch, { passive: true });
+    updateProgress();
+    window.addEventListener('scroll', updateProgress, { passive: true });
+    window.addEventListener('resize', updateProgress, { passive: true });
     return () => {
-      window.removeEventListener('scroll', updateNotch);
-      window.removeEventListener('resize', updateNotch);
+      window.removeEventListener('scroll', updateProgress);
+      window.removeEventListener('resize', updateProgress);
     };
-  }, [activePage]);
+  }, [activePage, rawProgress]);
+
+  const headerTop = useTransform(smoothProgress, [0, 1], [20, 0]);
+  const leftX = useTransform(smoothProgress, [0, 1], [0, metrics.leftShift]);
+  const rightX = useTransform(smoothProgress, [0, 1], [0, -metrics.rightShift]);
+  const pillBgOpacity = useTransform(smoothProgress, [0, 0.72], [1, 0]);
+  const notchShellOpacity = useTransform(smoothProgress, [0.45, 0.95], [0, 1]);
+  const notchShellScaleX = useTransform(smoothProgress, [0.45, 1], [1.06, 1]);
+  const dividerOpacity = useTransform(smoothProgress, [0.75, 1], [0, 1]);
 
   const openProducts = () => {
     if (closeTimeoutRef.current) {
@@ -118,79 +194,74 @@ export const TopNav: React.FC<TopNavProps> = ({
   };
 
   return (
-    <LayoutGroup>
-      <header
-        className={`fixed inset-x-0 z-50 pointer-events-none transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-          isNotched ? 'top-0 px-3 sm:px-6' : 'top-5 px-5 sm:px-8'
-        }`}
+    <motion.header
+      style={{ top: headerTop }}
+      className="fixed inset-x-0 z-50 px-5 sm:px-8 pointer-events-none"
+    >
+      <div
+        ref={barRef}
+        className="relative mx-auto max-w-7xl flex items-center justify-between gap-4 py-0.5"
       >
+        {/* Unified Notch Glass Shell (fades in smoothly as Logo & CTA converge) */}
         <motion.div
-          layout
-          transition={notchTransition}
-          className={`relative mx-auto flex items-center ${
-            isNotched
-              ? 'w-fit max-w-[calc(100vw-1.5rem)] justify-center gap-2 sm:gap-2.5 px-2.5 sm:px-3 py-1.5 pointer-events-auto'
-              : 'w-full max-w-7xl justify-between gap-4'
-          }`}
+          aria-hidden="true"
+          style={{
+            width: metrics.notchWidth,
+            opacity: notchShellOpacity,
+            scaleX: notchShellScaleX,
+          }}
+          className="pointer-events-none absolute left-1/2 -translate-x-1/2 top-0 bottom-0.5 -z-10 max-w-[calc(100vw-1rem)] glass-nav-top !border-t-0 rounded-t-none rounded-b-[18px]"
+        />
+
+        {/* Brand Wordmark (glides smoothly from left edge toward center) */}
+        <motion.button
+          ref={leftRef}
+          style={{ x: leftX }}
+          type="button"
+          onClick={() => onNavigate('home', 'top')}
+          className="relative pointer-events-auto flex items-center gap-2.5 px-3.5 py-1.5 rounded-2xl text-[#F8FAFC] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D9FF43]"
         >
-          {/* Sibling glassmorphic shell so nested dropdown keeps full Chromium backdrop-filter blur */}
-          {isNotched && (
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 -z-10 glass-nav-top !border-t-0 rounded-t-none rounded-b-[22px]"
-            />
-          )}
-          {/* Brand Wordmark */}
-          <motion.button
-            layout="position"
-            transition={notchTransition}
-            type="button"
-            onClick={() => onNavigate('home', 'top')}
-            className={`pointer-events-auto flex items-center text-[#F8FAFC] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D9FF43] transition-colors duration-300 ${
-              isNotched
-                ? 'gap-2 px-2.5 py-1 rounded-xl hover:bg-white/10'
-                : 'glass-nav-top gap-2.5 px-3.5 py-1.5 rounded-2xl'
-            }`}
-          >
-            <img
-              src="images/ldoi-logo.jpg"
-              alt="LDOI Logo"
-              className="w-6 h-6 rounded-lg object-cover ring-1 ring-white/15 shrink-0"
-            />
-            <span
-              className={`font-bold tracking-tight transition-all duration-300 ${
-                isNotched ? 'text-[16px]' : 'text-[19px]'
-              }`}
-            >
-              LDOI
-            </span>
-          </motion.button>
+          <motion.span
+            aria-hidden="true"
+            style={{ opacity: pillBgOpacity }}
+            className="pointer-events-none absolute inset-0 -z-10 glass-nav-top rounded-2xl"
+          />
+          <img
+            src="images/ldoi-logo.jpg"
+            alt="LDOI Logo"
+            className="w-6 h-6 rounded-lg object-cover ring-1 ring-white/15 shrink-0"
+          />
+          <span className="text-[18px] font-bold tracking-tight">LDOI</span>
+        </motion.button>
 
-          {isNotched && (
-            <motion.span
-              initial={prefersReducedMotion ? false : { opacity: 0, scaleY: 0.4 }}
-              animate={{ opacity: 1, scaleY: 1 }}
-              transition={{ duration: 0.25 }}
-              aria-hidden="true"
-              className="hidden md:block h-4 w-px bg-white/15"
-            />
-          )}
+        {/* Center: Menu Bar + Sibling Dropdown */}
+        <div
+          ref={centerRef}
+          className="hidden md:block relative pointer-events-auto"
+          onMouseLeave={scheduleCloseProducts}
+        >
+          {/* Left Notch Divider */}
+          <motion.span
+            aria-hidden="true"
+            style={{ opacity: dividerOpacity }}
+            className="pointer-events-none absolute -left-2 top-1/2 -translate-y-1/2 h-4 w-px bg-white/18"
+          />
+          {/* Right Notch Divider */}
+          <motion.span
+            aria-hidden="true"
+            style={{ opacity: dividerOpacity }}
+            className="pointer-events-none absolute -right-2 top-1/2 -translate-y-1/2 h-4 w-px bg-white/18"
+          />
 
-          {/* Center: Menu Bar + Sibling Dropdown */}
-          <motion.div
-            layout="position"
-            transition={notchTransition}
-            className="hidden md:block relative pointer-events-auto"
-            onMouseLeave={scheduleCloseProducts}
-          >
           <nav
             aria-label="Primary Navigation"
-            className={`flex items-center gap-0.5 text-white transition-all duration-300 ${
-              isNotched
-                ? 'px-1 py-0.5 rounded-xl bg-transparent'
-                : 'glass-nav-top gap-1 rounded-2xl px-3 py-1.5'
-            }`}
+            className="relative flex items-center gap-1 rounded-2xl px-3 py-1.5 text-white"
           >
+            <motion.span
+              aria-hidden="true"
+              style={{ opacity: pillBgOpacity }}
+              className="pointer-events-none absolute inset-0 -z-10 glass-nav-top rounded-2xl"
+            />
             <button
               type="button"
               onClick={() => onNavigate('home', 'top')}
@@ -273,68 +344,62 @@ export const TopNav: React.FC<TopNavProps> = ({
               })}
             </div>
           )}
-          </motion.div>
+        </div>
 
-          {isNotched && (
-            <motion.span
-              initial={prefersReducedMotion ? false : { opacity: 0, scaleY: 0.4 }}
-              animate={{ opacity: 1, scaleY: 1 }}
-              transition={{ duration: 0.25 }}
-              aria-hidden="true"
-              className="hidden md:block h-4 w-px bg-white/15"
-            />
-          )}
-
-          {/* Right: Book a Call Button (attached inside notch when docked) */}
-          <motion.div
-            layout="position"
-            transition={notchTransition}
-            className="hidden md:flex pointer-events-auto items-center"
+        {/* Right: Book a Call Button (glides smoothly from right edge toward center) */}
+        <motion.div
+          ref={rightRef}
+          style={{ x: rightX }}
+          className="hidden md:flex pointer-events-auto items-center"
+        >
+          <button
+            type="button"
+            onClick={onOpenDemoModal}
+            className="group relative overflow-hidden inline-flex items-center gap-2.5 pl-4 pr-2 py-1.5 rounded-2xl text-[13px] font-semibold text-[#F8FAFC] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D9FF43]"
           >
-            <button
-              type="button"
-              onClick={onOpenDemoModal}
-              className={`group relative overflow-hidden inline-flex items-center gap-2 pl-3.5 pr-1.5 py-1 text-[13px] font-semibold text-[#F8FAFC] transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D9FF43] ${
-                isNotched
-                  ? 'rounded-full bg-white/8 hover:bg-white/14 border border-white/12'
-                  : 'glass-nav-top gap-2.5 pl-4 pr-2 py-1.5 rounded-2xl'
+            <motion.span
+              aria-hidden="true"
+              style={{ opacity: pillBgOpacity }}
+              className="pointer-events-none absolute inset-0 -z-10 glass-nav-top rounded-2xl"
+            />
+            <span
+              aria-hidden="true"
+              className={`pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[14] ${
+                activePage === 'home' ? 'bg-[#F25C19]' : 'bg-[#064E3B]'
+              }`}
+            />
+            <span className="relative z-10">Book a Call</span>
+            <span
+              aria-hidden="true"
+              className={`relative z-10 w-7 h-7 rounded-full flex items-center justify-center border transition-transform duration-300 group-hover:translate-x-0.5 group-hover:border-transparent ${
+                activePage === 'home'
+                  ? 'text-white border-[#F25C19]/45'
+                  : 'text-[#D9FF43] border-[#10B981]/35'
               }`}
             >
-              <span
-                aria-hidden="true"
-                className={`pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[14] ${
-                  activePage === 'home' ? 'bg-[#F25C19]' : 'bg-[#064E3B]'
-                }`}
-              />
-              <span className="relative z-10">Book a Call</span>
-              <span
-                aria-hidden="true"
-                className={`relative z-10 w-6 h-6 rounded-full flex items-center justify-center border transition-transform duration-300 group-hover:translate-x-0.5 group-hover:border-transparent ${
-                  activePage === 'home'
-                    ? 'text-white border-[#F25C19]/45'
-                    : 'text-[#D9FF43] border-[#10B981]/35'
-                }`}
-              >
-                <ArrowRight className="w-3.5 h-3.5" />
-              </span>
-            </button>
-          </motion.div>
-
-          {/* Mobile Toggle */}
-          <motion.button
-            layout="position"
-            transition={notchTransition}
-            type="button"
-            onClick={() => setMobileOpen((prev) => !prev)}
-            aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
-            aria-expanded={mobileOpen}
-            className={`md:hidden pointer-events-auto p-2 rounded-xl text-white transition-colors cursor-pointer ${
-              isNotched ? 'hover:bg-white/10' : 'glass-nav-top'
-            }`}
-          >
-            {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-          </motion.button>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </span>
+          </button>
         </motion.div>
+
+        {/* Mobile Toggle */}
+        <motion.button
+          ref={mobileBtnRef}
+          style={{ x: rightX }}
+          type="button"
+          onClick={() => setMobileOpen((prev) => !prev)}
+          aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+          aria-expanded={mobileOpen}
+          className="relative md:hidden pointer-events-auto p-2 rounded-xl text-white transition-colors cursor-pointer"
+        >
+          <motion.span
+            aria-hidden="true"
+            style={{ opacity: pillBgOpacity }}
+            className="pointer-events-none absolute inset-0 -z-10 glass-nav-top rounded-xl"
+          />
+          {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+        </motion.button>
+      </div>
 
       {/* Mobile Drawer */}
       {mobileOpen && (
@@ -433,7 +498,6 @@ export const TopNav: React.FC<TopNavProps> = ({
           </div>
         </div>
       )}
-      </header>
-    </LayoutGroup>
+    </motion.header>
   );
 };
