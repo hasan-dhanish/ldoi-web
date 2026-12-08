@@ -129,10 +129,17 @@ export const TopNav: React.FC<TopNavProps> = ({
           transition={notchTransition}
           className={`relative mx-auto flex items-center ${
             isNotched
-              ? 'glass-nav-top !border-t-0 w-fit max-w-[calc(100vw-1.5rem)] justify-center gap-2 sm:gap-2.5 px-2.5 sm:px-3 py-1.5 rounded-t-none rounded-b-[22px] pointer-events-auto'
+              ? 'w-fit max-w-[calc(100vw-1.5rem)] justify-center gap-2 sm:gap-2.5 px-2.5 sm:px-3 py-1.5 pointer-events-auto'
               : 'w-full max-w-7xl justify-between gap-4'
           }`}
         >
+          {/* Sibling glassmorphic shell so nested dropdown keeps full Chromium backdrop-filter blur */}
+          {isNotched && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 -z-10 glass-nav-top !border-t-0 rounded-t-none rounded-b-[22px]"
+            />
+          )}
           {/* Brand Wordmark */}
           <motion.button
             layout="position"
