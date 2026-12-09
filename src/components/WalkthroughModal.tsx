@@ -1,5 +1,11 @@
 import React, { useState } from 'react';
 import { X, CheckCircle2, ChevronDown, ArrowRight } from 'lucide-react';
+import {
+  OWNER_EMAIL,
+  OWNER_WHATSAPP_NUMBER,
+  submitEnquiry,
+  type EnquiryChannel,
+} from '../lib/enquiry';
 
 interface WalkthroughModalProps {
   isOpen: boolean;
@@ -19,21 +25,64 @@ export const WalkthroughModal: React.FC<WalkthroughModalProps> = ({
 }) => {
   const [contactName, setContactName] = useState('');
   const [schoolName, setSchoolName] = useState('');
+  const [channel, setChannel] = useState<EnquiryChannel>('whatsapp');
+  const [contactInfo, setContactInfo] = useState('');
   const [selectedNeed, setSelectedNeed] = useState(NEED_OPTIONS[0]);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [fallbackUrl, setFallbackUrl] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
 
   if (!isOpen) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!contactName.trim() || !schoolName.trim()) return;
+    setSubmitError(null);
+    if (!contactName.trim() || !schoolName.trim() || !contactInfo.trim()) return;
+
+    if (channel === 'email' && !contactInfo.includes('@')) {
+      setSubmitError('Please enter a valid email address.');
+      return;
+    }
+    if (channel === 'whatsapp' && contactInfo.replace(/\D/g, '').length < 7) {
+      setSubmitError('Please enter a valid WhatsApp mobile number.');
+      return;
+    }
+
+    setSubmitting(true);
+    const res = await submitEnquiry({
+      channel,
+      name: contactName.trim(),
+      organization: schoolName.trim(),
+      need: selectedNeed,
+      contact: contactInfo.trim(),
+      source: 'Book a Call Modal',
+    });
+    setSubmitting(false);
+
+    if (!res.ok) {
+      setSubmitError(res.error || 'Could not send enquiry. Please try again.');
+      return;
+    }
+
+    if (res.mode === 'fallback' && res.fallbackUrl) {
+      setFallbackUrl(res.fallbackUrl);
+      window.open(res.fallbackUrl, '_blank', 'noopener,noreferrer');
+    } else {
+      setFallbackUrl(null);
+    }
     setSubmitted(true);
   };
 
   const handleResetAndClose = () => {
     setSubmitted(false);
+    setSubmitting(false);
+    setSubmitError(null);
+    setFallbackUrl(null);
     setContactName('');
     setSchoolName('');
+    setChannel('whatsapp');
+    setContactInfo('');
     setSelectedNeed(NEED_OPTIONS[0]);
     onClose();
   };
@@ -87,8 +136,24 @@ export const WalkthroughModal: React.FC<WalkthroughModalProps> = ({
               <p className="text-sm text-white/70 max-w-md leading-relaxed">
                 Our campus onboarding team received your request for{' '}
                 <span className="text-white font-medium">{selectedNeed}</span>{' '}
-                and will reach out shortly with tailored walkthrough slots.
+                and will reply via{' '}
+                <span className="text-white font-medium">
+                  {channel === 'whatsapp' ? 'WhatsApp' : 'Email'}
+                </span>{' '}
+                ({contactInfo}) shortly.
               </p>
+              {fallbackUrl && (
+                <a
+                  href={fallbackUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-block pt-1 text-xs font-semibold text-[#D9FF43] underline underline-offset-4 hover:text-white"
+                >
+                  {channel === 'whatsapp'
+                    ? 'Open pre-filled WhatsApp message →'
+                    : 'Open in Email app →'}
+                </a>
+              )}
             </div>
 
             <button
@@ -171,15 +236,81 @@ export const WalkthroughModal: React.FC<WalkthroughModalProps> = ({
                 <ChevronDown className="w-4 h-4 text-[#D9FF43] pointer-events-none absolute right-1" />
               </span>
               <span>.</span>
+              <br className="hidden sm:inline" />
+              <span> Reach me via </span>
+              <span
+                role="group"
+                aria-label="Preferred contact channel"
+                className="inline-flex items-center gap-1 rounded-full bg-white/10 border border-white/15 p-0.5 align-middle mx-1 text-xs font-sans font-semibold"
+              >
+                <button
+                  type="button"
+                  onClick={() => {
+                    setChannel('whatsapp');
+                    setContactInfo('');
+                    setSubmitError(null);
+                  }}
+                  className={`px-2.5 py-1 rounded-full transition-colors cursor-pointer ${
+                    channel === 'whatsapp'
+                      ? 'bg-[#D9FF43] text-[#09090B]'
+                      : 'text-white/75 hover:text-white'
+                  }`}
+                >
+                  WhatsApp
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setChannel('email');
+                    setContactInfo('');
+                    setSubmitError(null);
+                  }}
+                  className={`px-2.5 py-1 rounded-full transition-colors cursor-pointer ${
+                    channel === 'email'
+                      ? 'bg-[#D9FF43] text-[#09090B]'
+                      : 'text-white/75 hover:text-white'
+                  }`}
+                >
+                  Email
+                </button>
+              </span>
+              <span> at </span>
+              <input
+                id="modal-contact-info"
+                name="contactInfo"
+                type={channel === 'email' ? 'email' : 'tel'}
+                required
+                value={contactInfo}
+                onChange={(e) => setContactInfo(e.target.value)}
+                placeholder={
+                  channel === 'email'
+                    ? 'your email address'
+                    : 'your WhatsApp number'
+                }
+                aria-label={
+                  channel === 'email'
+                    ? 'Your email address'
+                    : 'Your WhatsApp mobile number'
+                }
+                className="inline-block w-48 sm:w-56 bg-transparent border-b border-white/25 focus:border-[#D9FF43] focus:outline-none px-1 pb-0.5 font-serif-editorial italic font-normal text-[#D9FF43] placeholder:text-[#D9FF43]/45 transition-colors"
+              />
+              <span>.</span>
             </div>
+
+            {submitError && (
+              <p className="text-xs sm:text-sm font-medium text-red-400">
+                {submitError}
+              </p>
+            )}
 
             {/* Primary CTA */}
             <div className="space-y-4">
               <button
                 type="submit"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-semibold bg-[#F8FAFC] hover:bg-[#D9FF43] text-[#09090B] shadow-lg transition-colors cursor-pointer"
+                disabled={submitting}
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-semibold bg-[#F8FAFC] hover:bg-[#D9FF43] disabled:opacity-60 text-[#09090B] shadow-lg transition-colors cursor-pointer"
               >
-                <span>Request Demo</span>
+                <span>{submitting ? 'Sending...' : 'Request Demo'}</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
 
@@ -191,10 +322,18 @@ export const WalkthroughModal: React.FC<WalkthroughModalProps> = ({
               {/* Direct Contact Links */}
               <div className="pt-1 flex flex-wrap items-center gap-5 text-xs font-medium text-white/80">
                 <a
-                  href="mailto:hello@ldoi.in?subject=LDOI%20School%20ERP%20Demo"
+                  href={`https://wa.me/${OWNER_WHATSAPP_NUMBER}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="border-b border-white/25 pb-0.5 hover:text-[#D9FF43] hover:border-[#D9FF43] transition-colors"
                 >
-                  hello@ldoi.in
+                  WhatsApp: +91 79041 87345
+                </a>
+                <a
+                  href={`mailto:${OWNER_EMAIL}?subject=Elldo%20Tech%20Enquiry`}
+                  className="border-b border-white/25 pb-0.5 hover:text-[#D9FF43] hover:border-[#D9FF43] transition-colors"
+                >
+                  {OWNER_EMAIL}
                 </a>
                 <a
                   href="#erp-preview"

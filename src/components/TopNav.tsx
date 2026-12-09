@@ -37,7 +37,7 @@ interface ProductMenuItem {
 const PRODUCT_ITEMS: ProductMenuItem[] = [
   {
     id: 'school-erp',
-    name: 'LDOI School ERP',
+    name: 'Elldo School ERP',
     description: 'Campus OS for attendance, fee ledger, timetables & portals.',
     status: 'Live',
     icon: <GraduationCap className="w-4 h-4" />,
@@ -45,7 +45,7 @@ const PRODUCT_ITEMS: ProductMenuItem[] = [
   },
   {
     id: 'pos-billing',
-    name: 'LDOI POS & Billing',
+    name: 'Elldo POS & Billing',
     description: 'Fast counter billing, inventory & cashless campus payments.',
     status: 'Coming Soon',
     icon: <CreditCard className="w-4 h-4" />,
@@ -78,11 +78,9 @@ export const TopNav: React.FC<TopNavProps> = ({
   const rightRef = useRef<HTMLDivElement>(null);
   const mobileBtnRef = useRef<HTMLButtonElement>(null);
 
-  const [metrics, setMetrics] = useState({
-    leftShift: 0,
-    rightShift: 0,
-    notchWidth: 580,
-  });
+  const leftShiftMv = useMotionValue(0);
+  const rightShiftMv = useMotionValue(0);
+  const notchWidthMv = useMotionValue(580);
 
   // Continuous 0 -> 1 progress: 0 = floating in Hero, 1 = unified Apple notch
   const rawProgress = useMotionValue(activePage !== 'home' ? 1 : 0);
@@ -93,15 +91,17 @@ export const TopNav: React.FC<TopNavProps> = ({
       : { stiffness: 170, damping: 28, mass: 0.6 }
   );
 
-  // Measure exact horizontal distances so Logo & Book a Call glide smoothly to meet Center Nav
+  // Measure untransformed layout positions (offsetLeft/offsetWidth ignore CSS transform)
+  // so Logo & Book a Call never mis-measure after navigating pages or resizing while notched.
   useLayoutEffect(() => {
     const measure = () => {
       const bar = barRef.current;
       const left = leftRef.current;
       if (!bar || !left) return;
 
-      const barRect = bar.getBoundingClientRect();
-      const leftRect = left.getBoundingClientRect();
+      const barW = bar.offsetWidth;
+      const leftL = left.offsetLeft;
+      const leftW = left.offsetWidth;
       const center = centerRef.current;
       const right = rightRef.current;
       const mobileBtn = mobileBtnRef.current;
@@ -112,31 +112,44 @@ export const TopNav: React.FC<TopNavProps> = ({
         window.getComputedStyle(center).display !== 'none';
 
       if (isDesktop && center && right) {
-        const centerRect = center.getBoundingClientRect();
-        const rightRect = right.getBoundingClientRect();
+        const centerL = center.offsetLeft;
+        const centerW = center.offsetWidth;
+        const rightL = right.offsetLeft;
+        const rightW = right.offsetWidth;
         const gap = 8;
-        const leftShift = Math.max(0, centerRect.left - leftRect.right - gap);
-        const rightShift = Math.max(0, rightRect.left - centerRect.right - gap);
-        const notchWidth =
-          leftRect.width + centerRect.width + rightRect.width + gap * 2 + 12;
-        setMetrics({ leftShift, rightShift, notchWidth });
+        const leftShift = Math.max(0, centerL - (leftL + leftW) - gap);
+        const rightShift = Math.max(0, rightL - (centerL + centerW) - gap);
+        const notchWidth = leftW + centerW + rightW + gap * 2 + 12;
+        leftShiftMv.set(leftShift);
+        rightShiftMv.set(rightShift);
+        notchWidthMv.set(notchWidth);
       } else if (mobileBtn) {
-        const mobRect = mobileBtn.getBoundingClientRect();
+        const mobL = mobileBtn.offsetLeft;
+        const mobW = mobileBtn.offsetWidth;
         const gap = 12;
-        const total = leftRect.width + mobRect.width + gap + 24;
-        const barCenter = barRect.left + barRect.width / 2;
-        const targetLeftX = barCenter - total / 2 + 12;
-        const targetMobX = barCenter + total / 2 - 12 - mobRect.width;
-        const leftShift = Math.max(0, targetLeftX - leftRect.left);
-        const rightShift = Math.max(0, mobRect.left - targetMobX);
-        setMetrics({ leftShift, rightShift, notchWidth: total });
+        const total = leftW + mobW + gap + 24;
+        const barCenter = barW / 2;
+        const targetLeftL = barCenter - total / 2 + 12;
+        const targetMobL = barCenter + total / 2 - 12 - mobW;
+        const leftShift = Math.max(0, targetLeftL - leftL);
+        const rightShift = Math.max(0, mobL - targetMobL);
+        leftShiftMv.set(leftShift);
+        rightShiftMv.set(rightShift);
+        notchWidthMv.set(total);
       }
     };
 
     measure();
+    const ro =
+      typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
+    if (ro && barRef.current) ro.observe(barRef.current);
     window.addEventListener('resize', measure);
-    return () => window.removeEventListener('resize', measure);
-  }, [activePage]);
+    document.fonts?.ready.then(measure).catch(() => {});
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener('resize', measure);
+    };
+  }, [activePage, leftShiftMv, rightShiftMv, notchWidthMv]);
 
   useEffect(() => {
     const updateProgress = () => {
@@ -162,8 +175,14 @@ export const TopNav: React.FC<TopNavProps> = ({
   }, [activePage, rawProgress]);
 
   const headerTop = useTransform(smoothProgress, [0, 1], [20, 0]);
-  const leftX = useTransform(smoothProgress, [0, 1], [0, metrics.leftShift]);
-  const rightX = useTransform(smoothProgress, [0, 1], [0, -metrics.rightShift]);
+  const leftX = useTransform(
+    [smoothProgress, leftShiftMv],
+    ([p, shift]: number[]) => p * shift
+  );
+  const rightX = useTransform(
+    [smoothProgress, rightShiftMv],
+    ([p, shift]: number[]) => -p * shift
+  );
   const pillBgOpacity = useTransform(smoothProgress, [0, 0.72], [1, 0]);
   const notchShellOpacity = useTransform(smoothProgress, [0.45, 0.95], [0, 1]);
   const notchShellScaleX = useTransform(smoothProgress, [0.45, 1], [1.06, 1]);
@@ -206,7 +225,7 @@ export const TopNav: React.FC<TopNavProps> = ({
         <motion.div
           aria-hidden="true"
           style={{
-            width: metrics.notchWidth,
+            width: notchWidthMv,
             opacity: notchShellOpacity,
             scaleX: notchShellScaleX,
           }}
@@ -227,11 +246,11 @@ export const TopNav: React.FC<TopNavProps> = ({
             className="pointer-events-none absolute inset-0 -z-10 glass-nav-top rounded-2xl"
           />
           <img
-            src="images/ldoi-logo.jpg"
-            alt="LDOI Logo"
-            className="w-6 h-6 rounded-lg object-cover ring-1 ring-white/15 shrink-0"
+            src="brand/elldo-icon-dark.svg"
+            alt="Elldo Tech Logo"
+            className="w-6 h-6 rounded-lg object-contain ring-1 ring-white/15 shrink-0"
           />
-          <span className="text-[18px] font-bold tracking-tight">LDOI</span>
+          <span className="text-[18px] font-bold tracking-tight">Elldo Tech</span>
         </motion.button>
 
         {/* Center: Menu Bar + Sibling Dropdown */}

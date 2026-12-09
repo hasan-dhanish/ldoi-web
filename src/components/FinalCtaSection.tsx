@@ -2,6 +2,12 @@ import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight, Check, CheckCircle2, ChevronDown } from 'lucide-react';
 import { BookACallLottieButton } from './ui/BookACallLottieButton';
+import {
+  OWNER_EMAIL,
+  OWNER_WHATSAPP_NUMBER,
+  submitEnquiry,
+  type EnquiryChannel,
+} from '../lib/enquiry';
 
 const SCHOOL_NEED_OPTIONS = [
   'a full campus ERP',
@@ -37,21 +43,24 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({
   const prefersReducedMotion = useReducedMotion();
   const [contactName, setContactName] = useState('');
   const [schoolName, setSchoolName] = useState('');
+  const [channel, setChannel] = useState<EnquiryChannel>('whatsapp');
   const [contactInfo, setContactInfo] = useState('');
   const [notes, setNotes] = useState('');
   const [selectedNeed, setSelectedNeed] = useState(needOptions[0]);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [isClickingCall, setIsClickingCall] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [fallbackUrl, setFallbackUrl] = useState<string | null>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!prefillEnquiry || !prefillEnquiry.text.trim()) return;
     setNotes(prefillEnquiry.text.trim());
-    setSelectedNeed('Custom enquiry');
+    setSelectedNeed(variant === 'company' ? 'Custom enquiry' : needOptions[0]);
     setSubmitted(false);
     setIsClickingCall(false);
-  }, [prefillEnquiry]);
+  }, [prefillEnquiry, variant, needOptions]);
 
   useEffect(() => {
     if (!dropdownOpen) return;
@@ -71,13 +80,48 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({
     };
   }, [dropdownOpen]);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!contactName.trim() || !schoolName.trim()) return;
+    setSubmitError(null);
+    if (!contactName.trim() || !schoolName.trim() || !contactInfo.trim()) return;
+
+    if (channel === 'email' && !contactInfo.includes('@')) {
+      setSubmitError('Please enter a valid email address.');
+      return;
+    }
+    if (channel === 'whatsapp' && contactInfo.replace(/\D/g, '').length < 7) {
+      setSubmitError('Please enter a valid WhatsApp mobile number.');
+      return;
+    }
+
     if (variant === 'company') {
-      if (!contactInfo.trim()) return;
       setIsClickingCall(true);
+    }
+
+    const res = await submitEnquiry({
+      channel,
+      name: contactName.trim(),
+      organization: schoolName.trim(),
+      need: selectedNeed,
+      contact: contactInfo.trim(),
+      notes: notes.trim() || undefined,
+      source: variant === 'company' ? 'Elldo Tech Home' : 'Elldo School ERP',
+    });
+
+    if (!res.ok) {
+      setIsClickingCall(false);
+      setSubmitError(res.error || 'Could not send enquiry. Please try again.');
+      return;
+    }
+
+    if (res.mode === 'fallback' && res.fallbackUrl) {
+      setFallbackUrl(res.fallbackUrl);
+      window.open(res.fallbackUrl, '_blank', 'noopener,noreferrer');
     } else {
+      setFallbackUrl(null);
+    }
+
+    if (variant !== 'company') {
       setSubmitted(true);
     }
   };
@@ -85,8 +129,11 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({
   const handleReset = () => {
     setIsClickingCall(false);
     setSubmitted(false);
+    setSubmitError(null);
+    setFallbackUrl(null);
     setContactName('');
     setSchoolName('');
+    setChannel('whatsapp');
     setContactInfo('');
     setNotes('');
     setSelectedNeed(needOptions[0]);
@@ -185,12 +232,30 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({
                       <span className="text-[#181716] font-semibold">
                         {selectedNeed}
                       </span>{' '}
-                      and will reach out at{' '}
+                      and will reply via{' '}
+                      <span className="text-[#181716] font-semibold">
+                        {channel === 'whatsapp' ? 'WhatsApp' : 'Email'}
+                      </span>{' '}
+                      at{' '}
                       <span className="text-[#181716] font-semibold">
                         {contactInfo}
                       </span>{' '}
                       shortly.
                     </p>
+                    {fallbackUrl && (
+                      <a
+                        href={fallbackUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 text-xs font-semibold text-[#F26422] underline underline-offset-4 hover:text-[#181716] transition-colors"
+                      >
+                        <span>
+                          {channel === 'whatsapp'
+                            ? 'Open pre-filled WhatsApp message →'
+                            : 'Open in Email app →'}
+                        </span>
+                      </a>
+                    )}
                   </motion.div>
                 ) : (
                   <motion.div
@@ -293,20 +358,71 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({
                       </div>
                       <span>.</span>
                       <br className="hidden sm:inline" />
-                      <span> Reach me at </span>
+                      <span> Reach me via </span>
+                      <span
+                        role="group"
+                        aria-label="Preferred contact channel"
+                        className="inline-flex items-center gap-1 rounded-full bg-[#EFE9DD] border border-[#181716]/15 p-0.5 align-middle mx-1 text-xs font-sans font-semibold"
+                      >
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setChannel('whatsapp');
+                            setContactInfo('');
+                            setSubmitError(null);
+                          }}
+                          className={`px-2.5 py-1 rounded-full transition-colors cursor-pointer ${
+                            channel === 'whatsapp'
+                              ? 'bg-[#181716] text-[#F6F2EA]'
+                              : 'text-[#3F3A34] hover:text-[#181716]'
+                          }`}
+                        >
+                          WhatsApp
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setChannel('email');
+                            setContactInfo('');
+                            setSubmitError(null);
+                          }}
+                          className={`px-2.5 py-1 rounded-full transition-colors cursor-pointer ${
+                            channel === 'email'
+                              ? 'bg-[#181716] text-[#F6F2EA]'
+                              : 'text-[#3F3A34] hover:text-[#181716]'
+                          }`}
+                        >
+                          Email
+                        </button>
+                      </span>
+                      <span> at </span>
                       <input
                         id="contact-info"
                         name="contactInfo"
-                        type="text"
+                        type={channel === 'email' ? 'email' : 'tel'}
                         required
                         value={contactInfo}
                         onChange={(e) => setContactInfo(e.target.value)}
-                        placeholder="your email or phone"
-                        aria-label="Your email or phone number"
+                        placeholder={
+                          channel === 'email'
+                            ? 'your email address'
+                            : 'your WhatsApp number'
+                        }
+                        aria-label={
+                          channel === 'email'
+                            ? 'Your email address'
+                            : 'Your WhatsApp mobile number'
+                        }
                         className="inline-block w-52 sm:w-64 bg-transparent border-b border-[#181716]/25 focus:border-[#F26422] focus:outline-none px-1 pb-0.5 font-serif-editorial italic font-normal text-[#F26422] placeholder:text-[#F26422]/65 transition-colors"
                       />
                       <span>.</span>
                     </div>
+
+                    {submitError && (
+                      <p className="text-xs sm:text-sm font-medium text-[#DC2626]">
+                        {submitError}
+                      </p>
+                    )}
 
                     <div className="max-w-xl">
                       <input
@@ -347,10 +463,18 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({
 
               <div className="pt-1 flex flex-wrap items-center gap-6 text-xs font-medium text-[#181716]/85">
                 <a
-                  href="mailto:hello@ldoi.in?subject=LDOI%20Inquiry"
+                  href={`https://wa.me/${OWNER_WHATSAPP_NUMBER}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="border-b border-[#181716]/25 pb-0.5 hover:text-[#F26422] hover:border-[#F26422] transition-colors"
                 >
-                  hello@ldoi.in
+                  WhatsApp: +91 79041 87345
+                </a>
+                <a
+                  href={`mailto:${OWNER_EMAIL}?subject=Elldo%20Tech%20Enquiry`}
+                  className="border-b border-[#181716]/25 pb-0.5 hover:text-[#F26422] hover:border-[#F26422] transition-colors"
+                >
+                  {OWNER_EMAIL}
                 </a>
               </div>
             </div>
@@ -483,7 +607,72 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({
                     <ChevronDown className="w-4 h-4 text-[#D9FF43] pointer-events-none absolute right-1" />
                   </span>
                   <span>.</span>
+                  <br className="hidden sm:inline" />
+                  <span> Reach me via </span>
+                  <span
+                    role="group"
+                    aria-label="Preferred contact channel"
+                    className="inline-flex items-center gap-1 rounded-full bg-white/10 border border-white/15 p-0.5 align-middle mx-1 text-xs font-sans font-semibold"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setChannel('whatsapp');
+                        setContactInfo('');
+                        setSubmitError(null);
+                      }}
+                      className={`px-2.5 py-1 rounded-full transition-colors cursor-pointer ${
+                        channel === 'whatsapp'
+                          ? 'bg-[#D9FF43] text-[#09090B]'
+                          : 'text-white/75 hover:text-white'
+                      }`}
+                    >
+                      WhatsApp
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setChannel('email');
+                        setContactInfo('');
+                        setSubmitError(null);
+                      }}
+                      className={`px-2.5 py-1 rounded-full transition-colors cursor-pointer ${
+                        channel === 'email'
+                          ? 'bg-[#D9FF43] text-[#09090B]'
+                          : 'text-white/75 hover:text-white'
+                      }`}
+                    >
+                      Email
+                    </button>
+                  </span>
+                  <span> at </span>
+                  <input
+                    id="school-contact-info"
+                    name="contactInfo"
+                    type={channel === 'email' ? 'email' : 'tel'}
+                    required
+                    value={contactInfo}
+                    onChange={(e) => setContactInfo(e.target.value)}
+                    placeholder={
+                      channel === 'email'
+                        ? 'your email address'
+                        : 'your WhatsApp number'
+                    }
+                    aria-label={
+                      channel === 'email'
+                        ? 'Your email address'
+                        : 'Your WhatsApp mobile number'
+                    }
+                    className="inline-block w-52 sm:w-64 bg-transparent border-b border-white/25 focus:border-[#D9FF43] focus:outline-none px-1 pb-0.5 font-serif-editorial italic font-normal text-[#D9FF43] placeholder:text-[#D9FF43]/65 transition-colors"
+                  />
+                  <span>.</span>
                 </div>
+
+                {submitError && (
+                  <p className="text-xs sm:text-sm font-medium text-red-400">
+                    {submitError}
+                  </p>
+                )}
 
                 <div className="space-y-4 pt-1">
                   <button
@@ -501,10 +690,18 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({
 
                   <div className="pt-1 flex flex-wrap items-center gap-6 text-xs font-medium text-white/80">
                     <a
-                      href="mailto:hello@ldoi.in?subject=LDOI%20School%20ERP%20Demo"
+                      href={`https://wa.me/${OWNER_WHATSAPP_NUMBER}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
                       className="border-b border-white/25 pb-0.5 hover:text-[#D9FF43] hover:border-[#D9FF43] transition-colors"
                     >
-                      hello@ldoi.in
+                      WhatsApp: +91 79041 87345
+                    </a>
+                    <a
+                      href={`mailto:${OWNER_EMAIL}?subject=Elldo%20School%20ERP%20Demo`}
+                      className="border-b border-white/25 pb-0.5 hover:text-[#D9FF43] hover:border-[#D9FF43] transition-colors"
+                    >
+                      {OWNER_EMAIL}
                     </a>
                     <a
                       href="#erp-preview"

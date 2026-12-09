@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1800 420" fill="none">
+  <g transform="translate(40, 30) scale(0.3515625)">
+    <rect width="1024" height="1024" rx="192" fill="#F6F2EA"/>
+    <path d="M 426 420 L 426 244 L 580 244 A 188 188 0 0 1 580 620 L 426 620 L 426 580" stroke="#181716" stroke-width="92" stroke-linecap="square" stroke-linejoin="miter"/>
+    <path d="M 556 432 L 246 432 L 246 780 L 604 780" stroke="#181716" stroke-width="92" stroke-linecap="square" stroke-linejoin="miter"/>
+  </g>
+  <text x="468" y="268" fill="#F6F2EA" font-family="'Plus Jakarta Sans', 'Inter', 'Segoe UI', Arial, sans-serif" font-size="196" font-weight="700" letter-spacing="-4">Elldo Tech</text>
+</svg>

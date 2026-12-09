@@ -1,12 +1,22 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { HeroSection } from './HeroSection';
 import { LaptopShowcaseSection } from './LaptopShowcaseSection';
 import { IntroductionSection } from './IntroductionSection';
 import { PortalsSection } from './PortalsSection';
 import { HowItWorksSection } from './HowItWorksSection';
-import { FinalCtaSection } from './FinalCtaSection';
+import { SubscriptionSection } from './SubscriptionSection';
+import { FinalCtaSection, type EnquiryPrefill } from './FinalCtaSection';
 
 export const SchoolErpPage: React.FC = () => {
+  const [planEnquiry, setPlanEnquiry] = useState<EnquiryPrefill | null>(null);
+
+  const handleSelectPlan = (summary: string) => {
+    setPlanEnquiry({
+      text: summary,
+      nonce: Date.now(),
+    });
+  };
+
   return (
     <>
       <HeroSection />
@@ -14,7 +24,8 @@ export const SchoolErpPage: React.FC = () => {
       <IntroductionSection />
       <PortalsSection />
       <HowItWorksSection />
-      <FinalCtaSection variant="school-erp" />
+      <SubscriptionSection onSelectPlan={handleSelectPlan} />
+      <FinalCtaSection variant="school-erp" prefillEnquiry={planEnquiry} />
     </>
   );
 };

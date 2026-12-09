@@ -14,7 +14,6 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { ShaderBackground } from './ui/saddu';
-import { HeroFloatingModels } from './ui/HeroFloatingModels';
 import { FinalCtaSection, type EnquiryPrefill } from './FinalCtaSection';
 
 interface CompanyHomePageProps {
@@ -154,9 +153,6 @@ export const CompanyHomePage: React.FC<CompanyHomePageProps> = ({
         >
           <ShaderBackground className="w-full h-full" />
         </motion.div>
-
-        {/* Floating 3D Software (Left) & Hardware (Right) Elements */}
-        <HeroFloatingModels />
 
         {/* CENTERED HERO COPY, ARTISTIC ENQUIRY BAR & CTAs */}
         <motion.div
@@ -333,7 +329,7 @@ export const CompanyHomePage: React.FC<CompanyHomePageProps> = ({
           </AnimatePresence>
         </motion.div>
 
-        {/* LAYER 3: Aligned Transparent Cutout (fade-in / fade-out) */}
+        {/* LAYER 3: Aligned Transparent Cutout (fade-in / fade-out, locked 1:1) */}
         <AnimatePresence initial={false} mode="sync">
           <motion.img
             key={`cutout-${currentSlide.id}`}

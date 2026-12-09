@@ -114,18 +114,13 @@ export function App() {
             className="flex items-center gap-2.5 text-left cursor-pointer"
           >
             <img
-              src="images/ldoi-logo.jpg"
-              alt="LDOI Logo"
-              className="w-6 h-6 rounded-lg object-cover ring-1 ring-white/15 shrink-0"
+              src="brand/elldo-lockup-dark.svg"
+              alt="Elldo Tech Logo"
+              className="h-7 w-auto object-contain shrink-0"
             />
-            <div className="flex items-baseline gap-2">
-              <span className="text-base font-bold text-white tracking-tight">
-                LDOI
-              </span>
-              <span className="text-xs text-white/60">
-                ERP, POS &amp; Connected Hardware Systems
-              </span>
-            </div>
+            <span className="hidden sm:inline text-xs text-white/60">
+              ERP, POS &amp; Connected Hardware Systems
+            </span>
           </button>
 
           <div className="flex flex-wrap items-center gap-5 text-xs">
