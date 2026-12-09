@@ -250,7 +250,7 @@ export const HeroSection: React.FC<HeroSectionProps> = () => {
           className="absolute inset-0 scale-105 will-change-transform"
         >
           <motion.img
-            src="images/hero-campus-bg.jpg"
+            src="images/hero-campus-bg.webp"
             alt="Sunlit contemporary college campus exterior"
             onLoad={() => setLoadedCount((c) => c + 1)}
             initial={prefersReducedMotion ? false : { opacity: 0, scale: 1.04 }}
@@ -274,7 +274,7 @@ export const HeroSection: React.FC<HeroSectionProps> = () => {
           className="absolute inset-0 scale-105 will-change-transform"
         >
           <motion.img
-            src="images/hero-foreground.png"
+            src="images/hero-foreground.webp"
             alt="Library study desk, student, and architectural window frames"
             onLoad={() => setLoadedCount((c) => c + 1)}
             initial={prefersReducedMotion ? false : { opacity: 0, scale: 1.03 }}

@@ -29,7 +29,7 @@ export const SiteLoader: React.FC = () => {
     let timedOut = false;
 
     const startTime = performance.now();
-    const minHoldMs = 650;
+    const minHoldMs = 150;
 
     // 1. Window load
     const onWindowLoad = () => {
@@ -48,10 +48,12 @@ export const SiteLoader: React.FC = () => {
       fontsLoaded = true;
     }
 
-    // 3. All DOM <img> elements
+    // 3. Above-the-fold DOM <img> elements (skip lazy offscreen images)
     const waitForDomImages = () => {
       const imgs = Array.from(document.images);
-      const pending = imgs.filter((img) => !img.complete);
+      const pending = imgs.filter(
+        (img) => !img.complete && img.loading !== 'lazy'
+      );
       if (pending.length === 0) {
         imagesLoaded = true;
         return;

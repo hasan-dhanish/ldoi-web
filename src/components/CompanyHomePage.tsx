@@ -38,19 +38,19 @@ const SHOWCASE_SLIDES: ShowcaseSlide[] = [
     id: 'school-erp',
     label: 'School ERP',
     bigTitle: 'SCHOOL ERP',
-    bgSrc: 'images/products/erp-bg.jpg',
+    bgSrc: 'images/products/erp-bg.webp',
     bgAlt: 'Modern School ERP office and campus backdrop',
-    cutoutSrc: 'images/products/erp-cutout.png',
-    cutoutAlt: 'LDOI School ERP Dashboard on Laptop and Tablet',
+    cutoutSrc: 'images/products/erp-cutout.webp',
+    cutoutAlt: 'Elldo School ERP Dashboard on Laptop and Tablet',
   },
   {
     id: 'pos',
     label: 'POS System',
     bigTitle: 'POS SYSTEM',
-    bgSrc: 'images/products/pos-bg.jpg',
+    bgSrc: 'images/products/pos-bg.webp',
     bgAlt: 'Modern restaurant and café counter backdrop',
-    cutoutSrc: 'images/products/pos-cutout.png',
-    cutoutAlt: 'LDOI Restaurant Billing POS Terminal and Kitchen Tablet',
+    cutoutSrc: 'images/products/pos-cutout.webp',
+    cutoutAlt: 'Elldo Restaurant Billing POS Terminal and Kitchen Tablet',
   },
 ];
 
@@ -290,6 +290,8 @@ export const CompanyHomePage: React.FC<CompanyHomePageProps> = ({
             animate={{ opacity: 1 }}
             exit={prefersReducedMotion ? undefined : { opacity: 0 }}
             transition={{ duration: 0.65, ease: 'easeInOut' }}
+            loading="lazy"
+            decoding="async"
             className="absolute inset-x-0 -top-[6%] z-0 w-full h-[106%] object-cover object-center select-none"
             draggable={false}
           />
@@ -339,6 +341,8 @@ export const CompanyHomePage: React.FC<CompanyHomePageProps> = ({
             animate={{ opacity: 1 }}
             exit={prefersReducedMotion ? undefined : { opacity: 0 }}
             transition={{ duration: 0.55, ease: 'easeInOut' }}
+            loading="lazy"
+            decoding="async"
             className="absolute inset-x-0 -top-[6%] z-20 w-full h-[106%] object-cover object-center pointer-events-none select-none"
             draggable={false}
           />

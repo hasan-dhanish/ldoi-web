@@ -1,10 +1,19 @@
-import { useCallback, useEffect, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { TopNav, type SitePage } from './components/TopNav';
 import { CompanyHomePage } from './components/CompanyHomePage';
-import { SchoolErpPage } from './components/SchoolErpPage';
-import { AboutUsPage } from './components/AboutUsPage';
-import { ProductDetailPage } from './components/ProductDetailPage';
 import { SiteLoader } from './components/ui/SiteLoader';
+
+const SchoolErpPage = lazy(() =>
+  import('./components/SchoolErpPage').then((m) => ({ default: m.SchoolErpPage }))
+);
+const AboutUsPage = lazy(() =>
+  import('./components/AboutUsPage').then((m) => ({ default: m.AboutUsPage }))
+);
+const ProductDetailPage = lazy(() =>
+  import('./components/ProductDetailPage').then((m) => ({
+    default: m.ProductDetailPage,
+  }))
+);
 
 function getPageFromHash(): SitePage {
   if (typeof window === 'undefined') return 'home';
@@ -87,23 +96,29 @@ export function App() {
       />
 
       <main className="flex-1">
-        {activePage === 'school-erp' ? (
-          <SchoolErpPage />
-        ) : activePage === 'pos' || activePage === 'biometric' ? (
-          <ProductDetailPage
-            product={activePage}
-            onBackHome={() => navigateTo('home', 'products')}
-          />
-        ) : activePage === 'about' ? (
-          <AboutUsPage onBackHome={() => navigateTo('home', 'top')} />
-        ) : (
-          <CompanyHomePage
-            onOpenSchoolErp={() => navigateTo('school-erp')}
-            onOpenPos={() => navigateTo('pos')}
-            onOpenBiometric={() => navigateTo('biometric')}
-            onOpenAbout={() => navigateTo('about')}
-          />
-        )}
+        <Suspense
+          fallback={
+            <div className="min-h-[100svh] w-full bg-[#09090B]" />
+          }
+        >
+          {activePage === 'school-erp' ? (
+            <SchoolErpPage />
+          ) : activePage === 'pos' || activePage === 'biometric' ? (
+            <ProductDetailPage
+              product={activePage}
+              onBackHome={() => navigateTo('home', 'products')}
+            />
+          ) : activePage === 'about' ? (
+            <AboutUsPage onBackHome={() => navigateTo('home', 'top')} />
+          ) : (
+            <CompanyHomePage
+              onOpenSchoolErp={() => navigateTo('school-erp')}
+              onOpenPos={() => navigateTo('pos')}
+              onOpenBiometric={() => navigateTo('biometric')}
+              onOpenAbout={() => navigateTo('about')}
+            />
+          )}
+        </Suspense>
       </main>
 
       <footer className="py-10 px-4 sm:px-8 bg-[#09090B] border-t border-white/10 text-white/75 text-sm">

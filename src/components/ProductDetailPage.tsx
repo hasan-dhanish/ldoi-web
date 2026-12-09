@@ -28,7 +28,7 @@ const PRODUCT_CONFIGS: Record<DedicatedProductKey, ProductDetailConfig> = {
     italicAccent: 'counters & kitchens.',
     subtitle:
       'High-speed restaurant, café, and campus counter billing with 0.4s table-to-kitchen sync, live inventory tracking, and seamless cashless checkout.',
-    imageSrc: 'images/products/pos-cutout.png',
+    imageSrc: 'images/products/pos-cutout.webp',
     imageAlt: 'LDOI Countertop POS Terminal',
     icon: CreditCard,
     highlights: [

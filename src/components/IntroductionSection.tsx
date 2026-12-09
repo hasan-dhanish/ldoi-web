@@ -73,7 +73,7 @@ export const IntroductionSection: React.FC = () => {
         >
           <div className="rounded-2xl overflow-hidden border border-[#E2E8F0] shadow-xl bg-[#F8FAFC] aspect-[4/3]">
             <img
-              src="images/campus-courtyard.jpg"
+              src="images/campus-courtyard.webp"
               alt="Sunlit contemporary school courtyard and glass walkway"
               loading="lazy"
               className="w-full h-full object-cover"
