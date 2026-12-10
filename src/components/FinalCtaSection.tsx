@@ -1,7 +1,36 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { ArrowRight, Check, CheckCircle2, ChevronDown } from 'lucide-react';
+import {
+  AnimatePresence,
+  motion,
+  useReducedMotion,
+} from 'framer-motion';
+import {
+  ArrowRight,
+  Check,
+  CheckCircle2,
+  ChevronDown,
+} from 'lucide-react';
 import { BookACallLottieButton } from './ui/BookACallLottieButton';
+import KeycapOrb, { type Keycap } from './ui/keycap-orb';
+
+const CONTACT_KEYCAPS: Keycap[] = [
+  { icon: 'at', finish: 'cobalt', hotkey: 'e' },
+  { label: 'WA', finish: 'lime', hotkey: 'w' },
+  { icon: 'quote', finish: 'ash' },
+  { label: 'CALL', finish: 'ink', hotkey: 'c' },
+  { icon: 'arrow', finish: 'ash' },
+  { icon: 'bolt', finish: 'ink' },
+  { icon: 'heart', finish: 'glass' },
+  { label: 'HI', finish: 'ink', hotkey: 'h' },
+  { icon: 'check', finish: 'lime' },
+  { icon: 'plus', finish: 'ash' },
+  { label: 'PING', finish: 'ink', hotkey: 'p' },
+  { icon: 'shield', finish: 'ash' },
+  { label: '24/7', finish: 'cobalt' },
+  { icon: 'cursor', finish: 'glass' },
+  { icon: 'star', finish: 'ink' },
+  { label: 'SYNC', finish: 'ash', hotkey: 's' },
+];
 import {
   OWNER_EMAIL,
   OWNER_WHATSAPP_NUMBER,
@@ -17,7 +46,7 @@ const SCHOOL_NEED_OPTIONS = [
 ];
 
 const COMPANY_NEED_OPTIONS = [
-  'LDOI School ERP',
+  'Elldo School ERP',
   'POS & billing systems',
   'RFID & biometric hardware',
   'a custom enterprise rollout',
@@ -146,15 +175,12 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({
       id="final-cta"
       className={
         isCompany
-          ? 'relative w-full min-h-[100svh] flex items-center pt-28 pb-16 px-5 sm:px-8 bg-[#F6F2EA] text-[#181716] border-t border-[#181716]/10 scroll-mt-0 overflow-hidden'
+          ? 'relative w-full min-h-[100svh] flex items-center pt-14 pb-8 sm:py-10 px-5 sm:px-8 bg-[#F6F2EA] text-[#181716] border-t border-[#181716]/10 scroll-mt-0 overflow-hidden'
           : 'pt-16 sm:pt-24 pb-12 sm:pb-16 px-4 sm:px-8 scroll-mt-20'
       }
       style={
         isCompany
-          ? {
-              backgroundImage:
-                'radial-gradient(ellipse 70% 55% at 85% 25%, rgba(242, 100, 34, 0.14) 0%, rgba(246, 242, 234, 0) 65%), radial-gradient(ellipse 60% 50% at 15% 85%, rgba(239, 233, 221, 0.9) 0%, rgba(246, 242, 234, 0) 65%)',
-            }
+          ? undefined
           : {
               background:
                 'linear-gradient(180deg, #F8FAFC 0%, #F8FAFC 42%, #09090B 42%, #09090B 100%)',
@@ -169,7 +195,7 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({
         transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
         className={
           isCompany
-            ? 'max-w-4xl w-full mx-auto'
+            ? 'max-w-7xl w-full mx-auto'
             : 'max-w-5xl mx-auto rounded-3xl bg-[#09090B] text-[#F8FAFC] border border-white/15 shadow-2xl overflow-hidden p-8 sm:p-14 md:p-16'
         }
         style={
@@ -182,23 +208,21 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({
         }
       >
         {isCompany ? (
-          <form onSubmit={handleSubmit} className="space-y-8 max-w-3xl">
-            {/* Eyebrow + Editorial 2-line Heading (constant position) */}
-            <div className="space-y-3">
-              <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#F26422]">
-                <span className="w-2 h-2 rounded-full bg-[#F26422]" />
-                <span>{submitted ? 'Call Confirmed' : 'Contact Us'}</span>
-              </p>
-              <h2 className="font-hero-display text-3xl sm:text-5xl font-bold tracking-[-0.03em] leading-[1.08] text-[#181716]">
-                Let&apos;s build your
-                <span className="block font-serif-editorial italic font-normal text-[#F26422] text-[1.08em] mt-0.5">
-                  connected stack
-                </span>
-              </h2>
-            </div>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
+            {/* LEFT: Conversational Contact Form */}
+            <form
+              onSubmit={handleSubmit}
+              className="lg:col-span-6 space-y-5"
+            >
+              {/* Heading: Contact Us only */}
+              <div>
+                <h2 className="font-hero-display text-3xl sm:text-4xl lg:text-5xl font-bold tracking-[-0.03em] leading-[1.06] text-[#181716]">
+                  {submitted ? 'Call Confirmed' : 'Contact Us'}
+                </h2>
+              </div>
 
-            {/* Fixed-Height Content Area so the Button Below Never Moves */}
-            <div className="min-h-[235px] sm:min-h-[260px] flex flex-col justify-center">
+              {/* Fixed-Height Content Area so the Button Below Never Moves */}
+              <div className="min-h-[205px] sm:min-h-[220px] flex flex-col justify-center">
               <AnimatePresence mode="wait">
                 {submitted ? (
                   <motion.div
@@ -274,7 +298,7 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({
                   >
                     {/* Conversational Fill-in-the-Blank Sentence */}
                     <div className="font-hero-display text-xl sm:text-[26px] font-semibold leading-[1.85] text-[#181716]">
-                      <span>Hi LDOI, I&apos;m </span>
+                      <span>Hi Elldo Tech, I&apos;m </span>
                       <input
                         id="contact-name"
                         name="contactName"
@@ -456,11 +480,6 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({
                 onReset={handleReset}
               />
 
-              <p className="text-xs text-[#3F3A34]/80">
-                We&apos;ll reply with ideas, a rollout plan, and live walkthrough
-                times.
-              </p>
-
               <div className="pt-1 flex flex-wrap items-center gap-6 text-xs font-medium text-[#181716]/85">
                 <a
                   href={`https://wa.me/${OWNER_WHATSAPP_NUMBER}`}
@@ -479,6 +498,44 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({
               </div>
             </div>
           </form>
+
+          {/* RIGHT: Larger Seamless WebGL2 Keycap Orb on Warm Cream Light Theme */}
+          <div
+            className="lg:col-span-6 flex items-center justify-center"
+            style={{
+              WebkitMaskImage:
+                'radial-gradient(ellipse 58% 54% at 50% 50%, black 42%, transparent 94%)',
+              maskImage:
+                'radial-gradient(ellipse 58% 54% at 50% 50%, black 42%, transparent 94%)',
+            }}
+          >
+            <KeycapOrb
+              keys={CONTACT_KEYCAPS}
+              rings={10}
+              scale={0.68}
+              height="620px"
+              background="#FFFDF9"
+              glow="#F26422"
+              speed={-0.65}
+              palette={{
+                ink: { cap: '#201a17', legend: '#f1e4d3' },
+                ash: { cap: '#e7dccb', legend: '#5a2a14' },
+                cobalt: { cap: '#c4552b', legend: '#6e2208' },
+                lime: { cap: '#f2b33d', legend: '#3b2205' },
+                glass: { cap: '#ffd0b0', legend: '#ff6a2a' },
+              }}
+              onKeyPress={(key) => {
+                if (key.label === 'WA') {
+                  setChannel('whatsapp');
+                  setSubmitError(null);
+                } else if (key.icon === 'at') {
+                  setChannel('email');
+                  setSubmitError(null);
+                }
+              }}
+            />
+          </div>
+        </div>
         ) : (
           <AnimatePresence mode="wait">
             {submitted ? (
@@ -556,7 +613,7 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({
                 </div>
 
                 <div className="font-hero-display text-xl sm:text-[28px] font-semibold leading-[1.8] text-[#F8FAFC]/95">
-                  <span>Hi LDOI, I&apos;m </span>
+                  <span>Hi Elldo Tech, I&apos;m </span>
                   <input
                     id="contact-name"
                     name="contactName"

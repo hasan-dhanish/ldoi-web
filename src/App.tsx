@@ -1,4 +1,5 @@
 import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
+import Lenis from 'lenis';
 import { TopNav, type SitePage } from './components/TopNav';
 import { CompanyHomePage } from './components/CompanyHomePage';
 import { SiteLoader } from './components/ui/SiteLoader';
@@ -26,6 +27,32 @@ function getPageFromHash(): SitePage {
 
 export function App() {
   const [activePage, setActivePage] = useState<SitePage>(getPageFromHash);
+
+  // Smooth inertia scroll throughout the entire website (scroll + smooth stop)
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (mq.matches) return;
+
+    const lenis = new Lenis({
+      duration: 1.25,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      smoothWheel: true,
+      wheelMultiplier: 0.95,
+      touchMultiplier: 1.4,
+    });
+
+    let rafId = 0;
+    const raf = (time: number) => {
+      lenis.raf(time);
+      rafId = requestAnimationFrame(raf);
+    };
+    rafId = requestAnimationFrame(raf);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      lenis.destroy();
+    };
+  }, []);
 
   useEffect(() => {
     const onHashChange = () => {

@@ -10,10 +10,17 @@ import {
   ArrowRight,
   ChevronLeft,
   ChevronRight,
+  Cpu,
+  CreditCard,
+  GraduationCap,
+  Lightbulb,
   SendHorizontal,
   Sparkles,
+  Target,
+  Zap,
 } from 'lucide-react';
 import { ShaderBackground } from './ui/saddu';
+import { CurvedProjectCarousel } from './CurvedProjectCarousel';
 import { FinalCtaSection, type EnquiryPrefill } from './FinalCtaSection';
 
 interface CompanyHomePageProps {
@@ -144,7 +151,7 @@ export const CompanyHomePage: React.FC<CompanyHomePageProps> = ({
       <section
         id="top"
         ref={heroRef}
-        className="snap-start relative min-h-[100svh] w-full overflow-hidden bg-[#F6F2EA] flex items-center justify-center px-5 sm:px-8 pt-28 pb-16"
+        className="relative min-h-[100svh] w-full overflow-hidden bg-[#F6F2EA] flex items-center justify-center px-5 sm:px-8 pt-28 pb-16"
       >
         {/* Slow Drifting Orbs Behind Static Fluted Glass */}
         <motion.div
@@ -278,7 +285,7 @@ export const CompanyHomePage: React.FC<CompanyHomePageProps> = ({
         id="products"
         onMouseEnter={() => setPaused(true)}
         onMouseLeave={() => setPaused(false)}
-        className="snap-start snap-always relative w-full h-[100svh] overflow-hidden border-t border-[#181716]/10 bg-[#EDE5D6] scroll-mt-0"
+        className="relative w-full h-[100svh] overflow-hidden border-t border-[#181716]/10 bg-[#EDE5D6] scroll-mt-0"
       >
         {/* LAYER 1: Real-life Background (fade-in / fade-out) */}
         <AnimatePresence initial={false} mode="sync">
@@ -417,105 +424,157 @@ export const CompanyHomePage: React.FC<CompanyHomePageProps> = ({
         </div>
       </section>
 
-      {/* ABOUT OUR COMPANY SUMMARY SECTION */}
+      {/* ABOUT OUR COMPANY SUMMARY SECTION (OUR THEME + REVOLVING GLOWCARDS + MISSION/VISION) */}
       <section
         id="about"
-        className="relative w-full bg-[#F6F2EA] border-t border-[#181716]/10 py-24 sm:py-28 px-5 sm:px-8"
+        className="relative w-full bg-[#F6F2EA] text-[#181716] border-t border-[#181716]/10 py-14 sm:py-16 lg:min-h-[100svh] lg:flex lg:items-center px-5 sm:px-8 overflow-hidden"
+        style={{
+          backgroundImage:
+            'radial-gradient(ellipse 60% 55% at 82% 30%, rgba(242, 100, 34, 0.12) 0%, rgba(246, 242, 234, 0) 70%)',
+        }}
       >
-        <div className="max-w-7xl mx-auto space-y-14">
-          {/* Header Row: Short Company Intro */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-end">
+        <div className="relative z-10 max-w-7xl w-full mx-auto space-y-10">
+          {/* Top Row: Left Editorial Intro | Right Circular Revolving Project GlowCards */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
             <motion.div
               initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.3 }}
+              viewport={{ once: true, amount: 0.25 }}
               transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-              className="lg:col-span-7 space-y-4"
+              className="lg:col-span-6 space-y-5"
             >
-              <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#F26422]">
-                <span className="w-2 h-2 rounded-full bg-[#F26422]" />
+              <h2 className="font-hero-display text-3xl sm:text-4xl lg:text-5xl font-bold tracking-[-0.03em] leading-[1.06] text-[#181716]">
                 About Us
-              </span>
-              <h2 className="font-hero-display text-3xl sm:text-4xl lg:text-5xl font-bold tracking-[-0.03em] leading-[1.08] text-[#181716]">
-                One engineering team for{' '}
-                <span className="font-serif-editorial italic font-normal text-[#F26422] tracking-normal">
-                  software &amp; physical space.
-                </span>
               </h2>
-            </motion.div>
 
-            <motion.div
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.3 }}
-              transition={{ duration: 0.6, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-              className="lg:col-span-5 space-y-5"
-            >
-              <p className="text-base sm:text-[17px] text-[#3F3A34] leading-relaxed">
-                LDOI builds connected ERP, point-of-sale, and edge hardware
-                automation—bridging cloud platforms with the real-world devices
-                schools, restaurants, cafés, and businesses rely on every day.
+              <h3 className="font-hero-display text-xl sm:text-2xl lg:text-[28px] font-semibold tracking-[-0.02em] leading-[1.18] text-[#181716]">
+                Building a smarter, more{' '}
+                <span className="font-serif-editorial italic font-normal text-[#F26422] tracking-normal">
+                  connected
+                </span>{' '}
+                future.
+              </h3>
+
+              <p className="text-sm sm:text-base text-[#3F3A34] leading-relaxed max-w-xl">
+                Elldo Tech builds connected ERP, point-of-sale, and edge
+                hardware automation—bridging cloud platforms with the real-world
+                devices schools, restaurants, cafés, and businesses rely on
+                every day.
               </p>
+
               {onOpenAbout && (
-                <button
-                  type="button"
-                  onClick={onOpenAbout}
-                  className="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-2xl bg-[#181716] text-[#F6F2EA] text-sm font-semibold hover:bg-[#F26422] transition-colors cursor-pointer group"
-                >
-                  <span>Read More</span>
-                  <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" />
-                </button>
+                <div className="pt-1">
+                  <button
+                    type="button"
+                    onClick={onOpenAbout}
+                    className="inline-flex items-center gap-2.5 px-6 py-3 rounded-full bg-[#181716] text-[#F6F2EA] text-sm font-semibold hover:bg-[#F26422] transition-colors cursor-pointer group shadow-sm"
+                  >
+                    <span>Read More About Us</span>
+                    <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+                  </button>
+                </div>
               )}
             </motion.div>
+
+            {/* Right: 3D Curved Cylindrical Revolving Project Cards */}
+            <div className="lg:col-span-6 flex items-center justify-center py-8 sm:py-6">
+              <CurvedProjectCarousel
+                projects={[
+                  {
+                    title: 'School ERP',
+                    sub: '4-Portal Campus OS',
+                    stat: '96% Attd.',
+                    icon: GraduationCap,
+                  },
+                  {
+                    title: 'POS & Billing',
+                    sub: '0.4s Kitchen Sync',
+                    stat: 'T1–T8 Live',
+                    icon: CreditCard,
+                  },
+                  {
+                    title: 'Biometric RFID',
+                    sub: 'Smart Gate Access',
+                    stat: '< 0.3s Tap',
+                    icon: Cpu,
+                  },
+                  {
+                    title: 'Smart Relays',
+                    sub: 'ESP32 Bell Control',
+                    stat: '38/38 Rooms',
+                    icon: Zap,
+                  },
+                  {
+                    title: 'Fee Ledger',
+                    sub: 'UPI & Receipts',
+                    stat: '₹43K Today',
+                    icon: Sparkles,
+                  },
+                  {
+                    title: 'Custom IoT',
+                    sub: 'Cloud & Hardware',
+                    stat: '24/7 Edge',
+                    icon: Target,
+                  },
+                ]}
+              />
+            </div>
           </div>
 
-          {/* Mission & Vision Cards */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {/* Bottom Row: Symmetrical Mission & Vision Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 pt-2">
             <motion.div
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.25 }}
               transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-              className="grain-card grain-card-dark rounded-3xl bg-[#181716] text-[#F6F2EA] p-8 sm:p-10 flex flex-col justify-between gap-7"
+              className="rounded-3xl bg-[#FAF7F2] border border-[#181716]/10 p-6 sm:p-7 flex items-start gap-4 shadow-[0_14px_34px_-18px_rgba(24,23,22,0.12)]"
             >
-              <div className="space-y-3">
-                <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#F26422]">
-                  <span className="w-2 h-2 rounded-full bg-[#F26422]" />
+              <span className="w-12 h-12 rounded-full bg-[#F26422]/12 border border-[#F26422]/25 flex items-center justify-center shrink-0 text-[#F26422]">
+                <Target className="w-5 h-5" />
+              </span>
+              <div className="space-y-1.5">
+                <span className="block text-[11px] font-semibold uppercase tracking-[0.18em] text-[#F26422]">
                   Our Mission
                 </span>
-                <h3 className="font-hero-display text-2xl sm:text-3xl font-bold tracking-[-0.02em] text-white leading-snug">
-                  Simplify complexity. Engineer possibilities.
+                <h3 className="font-hero-display text-lg sm:text-xl font-bold tracking-[-0.02em] text-[#181716]">
+                  Simplify complexity.{' '}
+                  <span className="font-serif-editorial italic font-normal text-[#F26422] tracking-normal">
+                    Engineer possibilities.
+                  </span>
                 </h3>
+                <p className="text-xs sm:text-sm text-[#3F3A34] leading-relaxed">
+                  We turn complex operational challenges into simple, reliable
+                  systems through purposeful software and hardware engineering.
+                </p>
               </div>
-              <p className="text-sm sm:text-base text-white/75 leading-relaxed">
-                We turn complex challenges into simple, reliable systems through
-                purposeful software and engineering.
-              </p>
             </motion.div>
 
             <motion.div
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.25 }}
               transition={{ duration: 0.55, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-              className="grain-card rounded-3xl bg-[#EFE9DD] border border-[#181716]/12 p-8 sm:p-10 flex flex-col justify-between gap-7"
+              className="rounded-3xl bg-[#FAF7F2] border border-[#181716]/10 p-6 sm:p-7 flex items-start gap-4 shadow-[0_14px_34px_-18px_rgba(24,23,22,0.12)]"
             >
-              <div className="space-y-3">
-                <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#F26422]">
-                  <span className="w-2 h-2 rounded-full bg-[#F26422]" />
+              <span className="w-12 h-12 rounded-full bg-[#F26422]/12 border border-[#F26422]/25 flex items-center justify-center shrink-0 text-[#F26422]">
+                <Lightbulb className="w-5 h-5" />
+              </span>
+              <div className="space-y-1.5">
+                <span className="block text-[11px] font-semibold uppercase tracking-[0.18em] text-[#F26422]">
                   Our Vision
                 </span>
-                <h3 className="font-hero-display text-2xl sm:text-3xl font-bold tracking-[-0.02em] text-[#181716] leading-snug">
-                  Connected, intelligent systems for{' '}
+                <h3 className="font-hero-display text-lg sm:text-xl font-bold tracking-[-0.02em] text-[#181716]">
+                  Intelligent systems.{' '}
                   <span className="font-serif-editorial italic font-normal text-[#F26422] tracking-normal">
-                    how the world works.
+                    Connected future.
                   </span>
                 </h3>
+                <p className="text-xs sm:text-sm text-[#3F3A34] leading-relaxed">
+                  To build a future powered by connected, intelligent systems
+                  that quietly elevate everyday operations.
+                </p>
               </div>
-              <p className="text-sm sm:text-base text-[#3F3A34] leading-relaxed">
-                To build a future powered by connected, intelligent systems that
-                redefine how the world works.
-              </p>
             </motion.div>
           </div>
         </div>

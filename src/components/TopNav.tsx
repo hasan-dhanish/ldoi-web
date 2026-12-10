@@ -116,10 +116,10 @@ export const TopNav: React.FC<TopNavProps> = ({
         const centerW = center.offsetWidth;
         const rightL = right.offsetLeft;
         const rightW = right.offsetWidth;
-        const gap = 8;
+        const gap = 12;
         const leftShift = Math.max(0, centerL - (leftL + leftW) - gap);
         const rightShift = Math.max(0, rightL - (centerL + centerW) - gap);
-        const notchWidth = leftW + centerW + rightW + gap * 2 + 12;
+        const notchWidth = leftW + centerW + rightW + gap * 2 + 24;
         leftShiftMv.set(leftShift);
         rightShiftMv.set(rightShift);
         notchWidthMv.set(notchWidth);
@@ -229,7 +229,7 @@ export const TopNav: React.FC<TopNavProps> = ({
             opacity: notchShellOpacity,
             scaleX: notchShellScaleX,
           }}
-          className="pointer-events-none absolute left-1/2 -translate-x-1/2 top-0 bottom-0.5 -z-10 max-w-[calc(100vw-1rem)] glass-nav-top !border-t-0 rounded-t-none rounded-b-[18px]"
+          className="pointer-events-none absolute left-1/2 -translate-x-1/2 top-0 bottom-0 -z-10 max-w-[calc(100vw-1rem)] glass-nav-top !border-t-0 rounded-t-none rounded-b-[22px]"
         />
 
         {/* Brand Wordmark (glides smoothly from left edge toward center) */}
@@ -238,7 +238,7 @@ export const TopNav: React.FC<TopNavProps> = ({
           style={{ x: leftX }}
           type="button"
           onClick={() => onNavigate('home', 'top')}
-          className="relative pointer-events-auto flex items-center gap-2.5 px-3.5 py-1.5 rounded-2xl text-[#F8FAFC] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D9FF43]"
+          className="relative pointer-events-auto flex items-center gap-2.5 px-3.5 py-1 rounded-2xl text-[#F8FAFC] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D9FF43]"
         >
           <motion.span
             aria-hidden="true"
@@ -250,7 +250,7 @@ export const TopNav: React.FC<TopNavProps> = ({
             alt="Elldo Tech Logo"
             className="w-6 h-6 rounded-lg object-contain ring-1 ring-white/15 shrink-0"
           />
-          <span className="text-[18px] font-bold tracking-tight">Elldo Tech</span>
+          <span className="text-[17px] font-bold tracking-tight">Elldo Tech</span>
         </motion.button>
 
         {/* Center: Menu Bar + Sibling Dropdown */}
@@ -263,18 +263,18 @@ export const TopNav: React.FC<TopNavProps> = ({
           <motion.span
             aria-hidden="true"
             style={{ opacity: dividerOpacity }}
-            className="pointer-events-none absolute -left-2 top-1/2 -translate-y-1/2 h-4 w-px bg-white/18"
+            className="pointer-events-none absolute -left-2.5 top-1/2 -translate-y-1/2 h-5 w-px bg-white/18"
           />
           {/* Right Notch Divider */}
           <motion.span
             aria-hidden="true"
             style={{ opacity: dividerOpacity }}
-            className="pointer-events-none absolute -right-2 top-1/2 -translate-y-1/2 h-4 w-px bg-white/18"
+            className="pointer-events-none absolute -right-2.5 top-1/2 -translate-y-1/2 h-5 w-px bg-white/18"
           />
 
           <nav
             aria-label="Primary Navigation"
-            className="relative flex items-center gap-1 rounded-2xl px-3 py-1.5 text-white"
+            className="relative flex items-center gap-1 rounded-2xl px-3 py-1 text-white"
           >
             <motion.span
               aria-hidden="true"
@@ -284,12 +284,12 @@ export const TopNav: React.FC<TopNavProps> = ({
             <button
               type="button"
               onClick={() => onNavigate('home', 'top')}
-              className="px-3.5 py-1.5 rounded-xl text-[13px] font-medium text-white/90 hover:text-white hover:bg-white/12 transition-colors cursor-pointer"
+              className="px-3.5 py-1.5 rounded-xl text-[14px] font-medium text-white/90 hover:text-white hover:bg-white/12 transition-colors cursor-pointer"
             >
               Home
             </button>
 
-            <span aria-hidden="true" className="h-3 w-px bg-white/18" />
+            <span aria-hidden="true" className="h-3.5 w-px bg-white/18" />
 
             <button
               type="button"
@@ -300,7 +300,7 @@ export const TopNav: React.FC<TopNavProps> = ({
                 setProductsOpen(false);
                 onNavigate('home', 'products');
               }}
-              className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl text-[13px] font-medium text-white/90 hover:text-white hover:bg-white/12 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-[14px] font-medium text-white/90 hover:text-white hover:bg-white/12 transition-colors cursor-pointer"
             >
               <span>Products</span>
               <ChevronDown
@@ -310,22 +310,22 @@ export const TopNav: React.FC<TopNavProps> = ({
               />
             </button>
 
-            <span aria-hidden="true" className="h-3 w-px bg-white/18" />
+            <span aria-hidden="true" className="h-3.5 w-px bg-white/18" />
 
             <button
               type="button"
               onClick={() => onNavigate('home', 'solutions')}
-              className="px-3.5 py-1.5 rounded-xl text-[13px] font-medium text-white/90 hover:text-white hover:bg-white/12 transition-colors cursor-pointer"
+              className="px-3.5 py-1.5 rounded-xl text-[14px] font-medium text-white/90 hover:text-white hover:bg-white/12 transition-colors cursor-pointer"
             >
               Solutions
             </button>
 
-            <span aria-hidden="true" className="h-3 w-px bg-white/18" />
+            <span aria-hidden="true" className="h-3.5 w-px bg-white/18" />
 
             <button
               type="button"
               onClick={() => onNavigate('about')}
-              className={`px-3.5 py-1.5 rounded-xl text-[13px] font-medium transition-colors cursor-pointer ${
+              className={`px-3.5 py-1.5 rounded-xl text-[14px] font-medium transition-colors cursor-pointer ${
                 activePage === 'about'
                   ? 'bg-white/15 text-white'
                   : 'text-white/90 hover:text-white hover:bg-white/12'
@@ -374,7 +374,7 @@ export const TopNav: React.FC<TopNavProps> = ({
           <button
             type="button"
             onClick={onOpenDemoModal}
-            className="group relative overflow-hidden inline-flex items-center gap-2.5 pl-4 pr-2 py-1.5 rounded-2xl text-[13px] font-semibold text-[#F8FAFC] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D9FF43]"
+            className="group relative overflow-hidden inline-flex items-center gap-2.5 pl-4 pr-2 py-1 rounded-2xl text-[13.5px] font-semibold text-[#F8FAFC] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D9FF43]"
           >
             <motion.span
               aria-hidden="true"

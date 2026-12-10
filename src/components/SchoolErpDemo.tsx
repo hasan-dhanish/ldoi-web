@@ -229,7 +229,7 @@ export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
           </div>
           <div className="flex items-baseline gap-1.5 min-w-0 truncate">
             <span className="text-[12px] font-bold text-[#18181B] tracking-tight">
-              LDOI School ERP
+              Elldo School ERP
             </span>
             <span className="hidden sm:inline text-[11px] font-medium text-slate-400">
               · Oakridge Academy
@@ -930,7 +930,7 @@ export const SchoolErpDemo: React.FC<SchoolErpDemoProps> = ({
                   Campus Hardware Integrations
                 </h2>
                 <p className="text-[11px] text-slate-500">
-                  LDOI connects directly to RFID gates, biometric readers, and
+                  Elldo Tech connects directly to RFID gates, biometric readers, and
                   campus controllers.
                 </p>
               </div>

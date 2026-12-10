@@ -16,42 +16,42 @@ const TEAM_MEMBERS: LanyardMember[] = [
   {
     id: 'hasan',
     name: 'Hasan',
-    role: 'LDOI',
-    team: 'LDOI · Core Team',
+    role: 'Elldo Tech',
+    team: 'Elldo Tech · Core Team',
     tone: 1,
     image: '',
-    bio: 'Simplify complexity. Engineer possibilities — building connected software and hardware systems at LDOI.',
-    tags: ['LDOI', 'Engineering'],
+    bio: 'Simplify complexity. Engineer possibilities — building connected software and hardware systems at Elldo Tech.',
+    tags: ['Elldo Tech', 'Engineering'],
   },
   {
     id: 'aathavan',
     name: 'Aathavan',
-    role: 'LDOI',
-    team: 'LDOI · Core Team',
+    role: 'Elldo Tech',
+    team: 'Elldo Tech · Core Team',
     tone: 2,
     image: '',
     bio: 'Focused on reliable, purposeful systems designed around the people who use them every day.',
-    tags: ['LDOI', 'Systems'],
+    tags: ['Elldo Tech', 'Systems'],
   },
   {
     id: 'allen',
     name: 'Allen',
-    role: 'LDOI',
-    team: 'LDOI · Core Team',
+    role: 'Elldo Tech',
+    team: 'Elldo Tech · Core Team',
     tone: 3,
     image: '',
-    bio: 'Engineering precision in every detail across LDOI cloud platforms and connected devices.',
-    tags: ['LDOI', 'Product'],
+    bio: 'Engineering precision in every detail across Elldo Tech cloud platforms and connected devices.',
+    tags: ['Elldo Tech', 'Product'],
   },
   {
     id: 'harshath',
     name: 'Harshath',
-    role: 'LDOI',
-    team: 'LDOI · Core Team',
+    role: 'Elldo Tech',
+    team: 'Elldo Tech · Core Team',
     tone: 4,
     image: '',
     bio: 'Turning complex operational challenges into simple, dependable experiences.',
-    tags: ['LDOI', 'Operations'],
+    tags: ['Elldo Tech', 'Operations'],
   },
 ];
 
@@ -88,7 +88,7 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = () => {
 
   useEffect(() => {
     const prev = document.title;
-    document.title = 'About Us | LDOI';
+    document.title = 'About Us | Elldo Tech';
     return () => {
       document.title = prev;
     };
@@ -476,7 +476,7 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = () => {
         <TeamLanyardRail
           items={TEAM_MEMBERS}
           eyebrow="Our Team · Four People"
-          heading="The people behind LDOI."
+          heading="The people behind Elldo Tech."
           caption="Brush along the rail, pull a badge down, or click to flip it."
           autoplay={!prefersReducedMotion}
           className="py-10 sm:py-14"

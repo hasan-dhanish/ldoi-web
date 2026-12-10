@@ -22,14 +22,14 @@ interface ProductDetailConfig {
 const PRODUCT_CONFIGS: Record<DedicatedProductKey, ProductDetailConfig> = {
   pos: {
     id: 'pos',
-    eyebrow: 'LDOI POS & Billing',
+    eyebrow: 'Elldo POS & Billing',
     status: 'Coming Soon · Early Access',
     title: 'Built for fast tables,',
     italicAccent: 'counters & kitchens.',
     subtitle:
       'High-speed restaurant, café, and campus counter billing with 0.4s table-to-kitchen sync, live inventory tracking, and seamless cashless checkout.',
     imageSrc: 'images/products/pos-cutout.webp',
-    imageAlt: 'LDOI Countertop POS Terminal',
+    imageAlt: 'Elldo Countertop POS Terminal',
     icon: CreditCard,
     highlights: [
       { label: '0.4s Sync', detail: 'Instant table-to-kitchen ticket routing' },
@@ -45,14 +45,14 @@ const PRODUCT_CONFIGS: Record<DedicatedProductKey, ProductDetailConfig> = {
   },
   biometric: {
     id: 'biometric',
-    eyebrow: 'LDOI Biometric & RFID',
+    eyebrow: 'Elldo Biometric & RFID',
     status: 'Coming Soon · Edge Hardware',
     title: 'Zero-friction access &',
     italicAccent: 'live attendance.',
     subtitle:
       'Purpose-built matte-black RFID and biometric attendance terminals engineered to sync every tap, scan, and gate entry directly with your ERP.',
     imageSrc: 'images/products/biometric-product.jpg',
-    imageAlt: 'LDOI Biometric and RFID Terminal',
+    imageAlt: 'Elldo Biometric and RFID Terminal',
     icon: Cpu,
     highlights: [
       { label: '< 0.3s Verify', detail: 'Instant RFID & biometric recognition' },

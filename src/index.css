@@ -41,8 +41,6 @@
     -moz-osx-font-smoothing: grayscale;
     background-color: var(--bg-warm-white);
     color: var(--text-primary);
-    scroll-behavior: smooth;
-    scroll-snap-type: y proximity;
   }
 
   body {

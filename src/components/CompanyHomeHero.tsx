@@ -171,7 +171,7 @@ export const CompanyHomeHero: React.FC<CompanyHomeHeroProps> = ({
           </h1>
 
           <p className="max-w-md text-base sm:text-[17px] text-[#294B56] leading-relaxed">
-            Build a smarter, more connected campus with LDOI — powering School
+            Build a smarter, more connected campus with Elldo Tech — powering School
             ERP, Restaurant POS and Café Management.
           </p>
 
@@ -369,7 +369,7 @@ export const CompanyHomeHero: React.FC<CompanyHomeHeroProps> = ({
                               L
                             </span>
                             <span className="text-[10px] font-bold tracking-tight">
-                              LDOI
+                              Elldo Tech
                             </span>
                           </div>
 

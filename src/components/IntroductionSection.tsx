@@ -33,7 +33,7 @@ export const IntroductionSection: React.FC = () => {
 
           <p className="text-base sm:text-[17px] text-[#52525B] leading-relaxed">
             Schools often rely on disconnected spreadsheets, paper registers, and
-            separate billing tools. LDOI brings academic records, daily
+            separate billing tools. Elldo Tech brings academic records, daily
             attendance, fee collection, and campus communication into one
             coherent workspace designed for clarity.
           </p>

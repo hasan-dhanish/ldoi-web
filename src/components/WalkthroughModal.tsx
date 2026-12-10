@@ -161,7 +161,7 @@ export const WalkthroughModal: React.FC<WalkthroughModalProps> = ({
               onClick={handleResetAndClose}
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-semibold bg-[#064E3B] hover:bg-[#053E2F] text-[#F8FAFC] border border-[#10B981]/35 transition-colors cursor-pointer"
             >
-              <span>Back to LDOI</span>
+              <span>Back to Elldo Tech</span>
               <ArrowRight className="w-3.5 h-3.5 text-[#D9FF43]" />
             </button>
           </div>
@@ -185,7 +185,7 @@ export const WalkthroughModal: React.FC<WalkthroughModalProps> = ({
 
             {/* Conversational Fill-in-the-Blank Sentence */}
             <div className="font-hero-display text-xl sm:text-[26px] font-semibold leading-[1.75] text-[#F8FAFC]/95">
-              <span>Hi LDOI, I&apos;m </span>
+              <span>Hi Elldo Tech, I&apos;m </span>
               <input
                 id="contact-name"
                 name="contactName"
