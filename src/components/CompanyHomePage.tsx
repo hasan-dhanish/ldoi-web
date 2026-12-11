@@ -138,7 +138,7 @@ export const CompanyHomePage: React.FC<CompanyHomePageProps> = ({
       <section
         id="top"
         ref={heroRef}
-        className="relative min-h-[100svh] w-full overflow-hidden bg-[#F6F2EA] flex items-center justify-center px-5 sm:px-8 pt-28 pb-12"
+        className="relative min-h-[100svh] w-full overflow-hidden bg-[#F6F2EA] flex items-center justify-center px-4 sm:px-8 pt-24 pb-10 sm:pt-28 sm:pb-12"
       >
         {/* Slow Drifting Orbs Behind Static Fluted Glass */}
         <motion.div
@@ -163,7 +163,7 @@ export const CompanyHomePage: React.FC<CompanyHomePageProps> = ({
                   : { opacity: 0, y: 22 }
               }
               transition={{ duration: 0.65, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
-              className="font-hero-display text-4xl sm:text-5xl xl:text-[58px] font-bold tracking-[-0.03em] leading-[1.05] text-[#181716]"
+              className="font-hero-display text-[34px] sm:text-5xl xl:text-[58px] font-bold tracking-[-0.03em] leading-[1.06] text-[#181716]"
             >
               <span className="block">We engineer what moves</span>
               <span className="block font-serif-editorial italic font-normal text-[#F26422] tracking-normal text-[1.12em] mt-0.5">
@@ -200,7 +200,7 @@ export const CompanyHomePage: React.FC<CompanyHomePageProps> = ({
                 <button
                   type="button"
                   onClick={onOpenSchoolErp}
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#181716] text-[#F6F2EA] text-sm font-semibold hover:bg-[#F26422] active:bg-[#F26422] active:shadow-[0_0_28px_6px_rgba(242,100,34,0.48)] active:scale-[0.98] transition-all duration-200 cursor-pointer group shadow-sm"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#181716] text-[#F6F2EA] text-sm font-semibold hover:bg-[#F26422] active:bg-[#F26422] active:shadow-[0_0_28px_6px_rgba(242,100,34,0.48)] active:scale-[0.98] transition-all duration-200 cursor-pointer group shadow-sm"
                 >
                   <span>Explore School ERP</span>
                   <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" />
@@ -210,7 +210,7 @@ export const CompanyHomePage: React.FC<CompanyHomePageProps> = ({
                 <button
                   type="button"
                   onClick={onOpenAbout}
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#EFE9DD]/85 backdrop-blur-md border border-[#181716]/15 text-[#181716] text-sm font-semibold hover:border-[#F26422] hover:text-[#F26422] active:bg-[#F26422]/15 active:border-[#F26422] active:text-[#F26422] active:shadow-[0_0_26px_5px_rgba(242,100,34,0.38)] active:scale-[0.98] transition-all duration-200 cursor-pointer"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#EFE9DD]/85 backdrop-blur-md border border-[#181716]/15 text-[#181716] text-sm font-semibold hover:border-[#F26422] hover:text-[#F26422] active:bg-[#F26422]/15 active:border-[#F26422] active:text-[#F26422] active:shadow-[0_0_26px_5px_rgba(242,100,34,0.38)] active:scale-[0.98] transition-all duration-200 cursor-pointer"
                 >
                   <span>About Us</span>
                 </button>
@@ -433,6 +433,22 @@ export const CompanyHomePage: React.FC<CompanyHomePageProps> = ({
               className="relative z-10 w-full lg:w-[112%] lg:max-w-none h-auto object-contain drop-shadow-[0_32px_56px_rgba(24,23,22,0.22)] select-none"
               draggable={false}
             />
+
+            {/* Mobile-Only Compact Callout Badges (replaces floating desktop callouts on <640px) */}
+            <div className="flex sm:hidden flex-wrap justify-center gap-2 mt-4 w-full relative z-20">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FAF7F2]/95 border border-[#181716]/10 text-[11px] font-semibold text-[#181716] shadow-sm">
+                <GraduationCap className="w-3.5 h-3.5 text-[#F26422]" />
+                <span>School ERP</span>
+              </span>
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FAF7F2]/95 border border-[#181716]/10 text-[11px] font-semibold text-[#181716] shadow-sm">
+                <CreditCard className="w-3.5 h-3.5 text-[#F26422]" />
+                <span>POS Systems</span>
+              </span>
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FAF7F2]/95 border border-[#181716]/10 text-[11px] font-semibold text-[#181716] shadow-sm">
+                <Cpu className="w-3.5 h-3.5 text-[#F26422]" />
+                <span>Hardware Integrations</span>
+              </span>
+            </div>
           </motion.div>
         </div>
       </section>
@@ -442,7 +458,7 @@ export const CompanyHomePage: React.FC<CompanyHomePageProps> = ({
         id="products"
         onMouseEnter={() => setPaused(true)}
         onMouseLeave={() => setPaused(false)}
-        className="relative w-full h-[100svh] overflow-hidden border-t border-[#181716]/10 bg-[#181716] scroll-mt-0"
+        className="relative w-full h-[100svh] min-h-[580px] overflow-hidden border-t border-[#181716]/10 bg-[#181716] scroll-mt-0"
       >
         {/* LAYER 1: Full-Bleed Product Photography (crossfade) */}
         <AnimatePresence initial={false} mode="sync">
@@ -472,13 +488,13 @@ export const CompanyHomePage: React.FC<CompanyHomePageProps> = ({
         />
 
         {/* BOTTOM BAR: LEFT PRODUCT SWITCHER | RIGHT EDITORIAL TITLE & READ MORE */}
-        <div className="relative z-30 h-full max-w-7xl mx-auto px-5 sm:px-8 pb-7 sm:pb-11 flex flex-col-reverse sm:flex-row sm:items-end justify-between gap-6">
+        <div className="relative z-30 h-full max-w-7xl mx-auto px-4 sm:px-8 pb-6 sm:pb-11 flex flex-col-reverse sm:flex-row sm:items-end justify-between gap-5 sm:gap-6">
           {/* Bottom-Left: Minimal Product Index Switcher + Prev/Next */}
-          <div className="flex items-center gap-2.5 self-start sm:self-end">
+          <div className="flex items-center justify-between sm:justify-start gap-2.5 w-full sm:w-auto">
             <div
               role="tablist"
               aria-label="Products pagination"
-              className="inline-flex items-center gap-1 p-1.5 rounded-full bg-[#181716]/65 backdrop-blur-xl border border-white/15 shadow-lg"
+              className="inline-flex items-center gap-1 p-1 sm:p-1.5 rounded-full bg-[#181716]/65 backdrop-blur-xl border border-white/15 shadow-lg"
             >
               {SHOWCASE_SLIDES.map((slide, idx) => {
                 const isActive = idx === activeIdx;
@@ -489,7 +505,7 @@ export const CompanyHomePage: React.FC<CompanyHomePageProps> = ({
                     role="tab"
                     aria-selected={isActive}
                     onClick={() => goToSlide(idx)}
-                    className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all duration-300 cursor-pointer ${
+                    className={`inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold transition-all duration-300 cursor-pointer ${
                       isActive
                         ? 'bg-[#F26422] text-white shadow-sm'
                         : 'text-white/75 hover:text-white hover:bg-white/10'
@@ -502,7 +518,7 @@ export const CompanyHomePage: React.FC<CompanyHomePageProps> = ({
               })}
             </div>
 
-            <div className="hidden md:inline-flex items-center gap-1.5">
+            <div className="inline-flex items-center gap-1.5">
               <button
                 type="button"
                 aria-label="Previous product"
