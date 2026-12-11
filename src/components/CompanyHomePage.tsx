@@ -13,15 +13,16 @@ import {
   Cpu,
   CreditCard,
   GraduationCap,
+  Headphones,
   Lightbulb,
-  SendHorizontal,
+  ShieldCheck,
   Sparkles,
   Target,
   Zap,
 } from 'lucide-react';
 import { ShaderBackground } from './ui/saddu';
 import { CurvedProjectCarousel } from './CurvedProjectCarousel';
-import { FinalCtaSection, type EnquiryPrefill } from './FinalCtaSection';
+import { FinalCtaSection } from './FinalCtaSection';
 
 interface CompanyHomePageProps {
   onOpenSchoolErp?: () => void;
@@ -32,32 +33,40 @@ interface CompanyHomePageProps {
 
 interface ShowcaseSlide {
   id: 'school-erp' | 'pos';
+  index: string;
   label: string;
-  bigTitle: string;
+  titlePrefix: string;
+  titleAccent: string;
+  tagline: string;
+  description: string;
   bgSrc: string;
   bgAlt: string;
-  cutoutSrc: string;
-  cutoutAlt: string;
 }
 
 const SHOWCASE_SLIDES: ShowcaseSlide[] = [
   {
     id: 'school-erp',
+    index: '01',
     label: 'School ERP',
-    bigTitle: 'SCHOOL ERP',
+    titlePrefix: 'Elldo',
+    titleAccent: 'School ERP',
+    tagline: '4-Portal Campus OS',
+    description:
+      'Unified attendance, fee ledger, timetables, and parent-teacher portals engineered for modern schools.',
     bgSrc: 'images/products/erp-bg.webp',
     bgAlt: 'Modern School ERP office and campus backdrop',
-    cutoutSrc: 'images/products/erp-cutout.webp',
-    cutoutAlt: 'Elldo School ERP Dashboard on Laptop and Tablet',
   },
   {
     id: 'pos',
+    index: '02',
     label: 'POS System',
-    bigTitle: 'POS SYSTEM',
+    titlePrefix: 'Elldo',
+    titleAccent: 'POS System',
+    tagline: '0.4s Kitchen & Counter Sync',
+    description:
+      'High-speed billing, live table management, inventory tracking, and cashless checkout built for busy counters.',
     bgSrc: 'images/products/pos-bg.webp',
     bgAlt: 'Modern restaurant and café counter backdrop',
-    cutoutSrc: 'images/products/pos-cutout.webp',
-    cutoutAlt: 'Elldo Restaurant Billing POS Terminal and Kitchen Tablet',
   },
 ];
 
@@ -68,10 +77,6 @@ export const CompanyHomePage: React.FC<CompanyHomePageProps> = ({
 }) => {
   const prefersReducedMotion = useReducedMotion();
   const heroRef = useRef<HTMLElement>(null);
-  const [enquiryInput, setEnquiryInput] = useState('');
-  const [enquiryPrefill, setEnquiryPrefill] = useState<EnquiryPrefill | null>(
-    null
-  );
   const [activeIdx, setActiveIdx] = useState(0);
   const [direction, setDirection] = useState(1);
   const [paused, setPaused] = useState(false);
@@ -128,30 +133,12 @@ export const CompanyHomePage: React.FC<CompanyHomePageProps> = ({
     prefersReducedMotion ? [1, 1] : [1, 0.15]
   );
 
-  const handleEnquirySubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const trimmed = enquiryInput.trim();
-    if (!trimmed) return;
-
-    setEnquiryPrefill({ text: trimmed, nonce: Date.now() });
-    setEnquiryInput('');
-
-    const contactEl = document.getElementById('final-cta');
-    if (contactEl) {
-      contactEl.scrollIntoView({ behavior: 'smooth' });
-      window.setTimeout(() => {
-        const nameInput = document.getElementById('contact-name');
-        nameInput?.focus({ preventScroll: true });
-      }, 550);
-    }
-  };
-
   return (
     <>
       <section
         id="top"
         ref={heroRef}
-        className="relative min-h-[100svh] w-full overflow-hidden bg-[#F6F2EA] flex items-center justify-center px-5 sm:px-8 pt-28 pb-16"
+        className="relative min-h-[100svh] w-full overflow-hidden bg-[#F6F2EA] flex items-center justify-center px-5 sm:px-8 pt-28 pb-12"
       >
         {/* Slow Drifting Orbs Behind Static Fluted Glass */}
         <motion.div
@@ -161,266 +148,435 @@ export const CompanyHomePage: React.FC<CompanyHomePageProps> = ({
           <ShaderBackground className="w-full h-full" />
         </motion.div>
 
-        {/* CENTERED HERO COPY, ARTISTIC ENQUIRY BAR & CTAs */}
-        <motion.div
-          style={{ y: heroCopyY, opacity: heroCopyOpacity }}
-          className="relative z-10 max-w-3xl w-full mx-auto text-center flex flex-col items-center"
-        >
-          <motion.h1
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 22 }}
-            animate={
-              heroRevealed || prefersReducedMotion
-                ? { opacity: 1, y: 0 }
-                : { opacity: 0, y: 22 }
-            }
-            transition={{ duration: 0.65, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
-            className="font-hero-display text-4xl sm:text-6xl lg:text-[66px] font-bold tracking-[-0.03em] leading-[1.06] text-[#181716]"
+        {/* MAIN SPLIT HERO: LEFT COPY & ENQUIRY | RIGHT HARDWARE/SOFTWARE SHOWCASE */}
+        <div className="relative z-10 max-w-7xl w-full mx-auto my-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-6 items-center">
+          {/* LEFT COLUMN: Hero Copy, Enquiry Bar & CTAs */}
+          <motion.div
+            style={{ y: heroCopyY, opacity: heroCopyOpacity }}
+            className="lg:col-span-5 text-left flex flex-col items-start"
           >
-            <span className="block">We engineer what moves</span>
-            <span className="block font-serif-editorial italic font-normal text-[#F26422] tracking-normal text-[1.12em] mt-0.5">
-              business forward.
-            </span>
-          </motion.h1>
+            <motion.h1
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 22 }}
+              animate={
+                heroRevealed || prefersReducedMotion
+                  ? { opacity: 1, y: 0 }
+                  : { opacity: 0, y: 22 }
+              }
+              transition={{ duration: 0.65, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+              className="font-hero-display text-4xl sm:text-5xl xl:text-[58px] font-bold tracking-[-0.03em] leading-[1.05] text-[#181716]"
+            >
+              <span className="block">We engineer what moves</span>
+              <span className="block font-serif-editorial italic font-normal text-[#F26422] tracking-normal text-[1.12em] mt-0.5">
+                business forward.
+              </span>
+            </motion.h1>
 
-          <motion.p
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
-            animate={
-              heroRevealed || prefersReducedMotion
-                ? { opacity: 1, y: 0 }
-                : { opacity: 0, y: 18 }
-            }
-            transition={{ duration: 0.65, delay: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className="max-w-xl mx-auto mt-5 text-base sm:text-[18px] text-[#3F3A34] leading-relaxed"
-          >
-            Purpose-built software and hardware solutions designed to make
-            everyday business operations effortless.
-          </motion.p>
+            <motion.p
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
+              animate={
+                heroRevealed || prefersReducedMotion
+                  ? { opacity: 1, y: 0 }
+                  : { opacity: 0, y: 18 }
+              }
+              transition={{ duration: 0.65, delay: 0.22, ease: [0.22, 1, 0.36, 1] }}
+              className="max-w-lg mt-5 text-base sm:text-[17px] text-[#3F3A34] leading-relaxed"
+            >
+              Purpose-built software and hardware solutions designed to make
+              everyday business operations effortless.
+            </motion.p>
 
-          {/* Artistic Enquiry Chat Bar */}
-          <motion.form
-            onSubmit={handleEnquirySubmit}
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
+            {/* Primary & Secondary CTA Buttons */}
+            <motion.div
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
+              animate={
+                heroRevealed || prefersReducedMotion
+                  ? { opacity: 1, y: 0 }
+                  : { opacity: 0, y: 18 }
+              }
+              transition={{ duration: 0.65, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
+              className="mt-7 flex flex-wrap items-center gap-3.5"
+            >
+              {onOpenSchoolErp && (
+                <button
+                  type="button"
+                  onClick={onOpenSchoolErp}
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#181716] text-[#F6F2EA] text-sm font-semibold hover:bg-[#F26422] active:bg-[#F26422] active:shadow-[0_0_28px_6px_rgba(242,100,34,0.48)] active:scale-[0.98] transition-all duration-200 cursor-pointer group shadow-sm"
+                >
+                  <span>Explore School ERP</span>
+                  <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+                </button>
+              )}
+              {onOpenAbout && (
+                <button
+                  type="button"
+                  onClick={onOpenAbout}
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#EFE9DD]/85 backdrop-blur-md border border-[#181716]/15 text-[#181716] text-sm font-semibold hover:border-[#F26422] hover:text-[#F26422] active:bg-[#F26422]/15 active:border-[#F26422] active:text-[#F26422] active:shadow-[0_0_26px_5px_rgba(242,100,34,0.38)] active:scale-[0.98] transition-all duration-200 cursor-pointer"
+                >
+                  <span>About Us</span>
+                </button>
+              )}
+            </motion.div>
+
+            {/* LEFT-ALIGNED TRUST STRIP UNDER CTA BUTTONS */}
+            <motion.div
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+              animate={
+                heroRevealed || prefersReducedMotion
+                  ? { opacity: 1, y: 0 }
+                  : { opacity: 0, y: 14 }
+              }
+              transition={{ duration: 0.6, delay: 0.4, ease: [0.22, 1, 0.36, 1] }}
+              className="w-full max-w-lg mt-8 pt-6 border-t border-[#181716]/10 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4"
+            >
+              <div className="flex items-center gap-3">
+                <span className="w-9 h-9 rounded-xl bg-[#FAF7F2] border border-[#181716]/10 flex items-center justify-center shrink-0">
+                  <ShieldCheck className="w-4 h-4 text-[#F26422]" />
+                </span>
+                <div className="leading-snug">
+                  <span className="block text-[11px] text-[#3F3A34]">Trusted by</span>
+                  <span className="block text-xs font-semibold text-[#181716]">
+                    100+ Schools &amp; Businesses
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-3">
+                <span className="w-9 h-9 rounded-xl bg-[#FAF7F2] border border-[#181716]/10 flex items-center justify-center shrink-0">
+                  <Zap className="w-4 h-4 text-[#F26422]" />
+                </span>
+                <div className="leading-snug">
+                  <span className="block text-[11px] text-[#3F3A34]">Built for</span>
+                  <span className="block text-xs font-semibold text-[#181716]">
+                    Scale &amp; Performance
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-3">
+                <span className="w-9 h-9 rounded-xl bg-[#FAF7F2] border border-[#181716]/10 flex items-center justify-center shrink-0">
+                  <Cpu className="w-4 h-4 text-[#F26422]" />
+                </span>
+                <div className="leading-snug">
+                  <span className="block text-[11px] text-[#3F3A34]">Seamless</span>
+                  <span className="block text-xs font-semibold text-[#181716]">
+                    Hardware Integrations
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-3">
+                <span className="w-9 h-9 rounded-xl bg-[#FAF7F2] border border-[#181716]/10 flex items-center justify-center shrink-0">
+                  <Headphones className="w-4 h-4 text-[#F26422]" />
+                </span>
+                <div className="leading-snug">
+                  <span className="block text-[11px] text-[#3F3A34]">Dedicated</span>
+                  <span className="block text-xs font-semibold text-[#181716]">
+                    Support Team
+                  </span>
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+
+          {/* RIGHT COLUMN: Enlarged Hardware + Software Showcase Visual Shifted Right */}
+          <motion.div
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 24, scale: 0.97 }}
             animate={
               heroRevealed || prefersReducedMotion
-                ? { opacity: 1, y: 0 }
-                : { opacity: 0, y: 20 }
+                ? { opacity: 1, y: 0, scale: 1 }
+                : { opacity: 0, y: 24, scale: 0.97 }
             }
-            transition={{ duration: 0.65, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
-            className="w-full max-w-md sm:max-w-[610px] mt-8 relative group"
+            transition={{ duration: 0.75, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            className="lg:col-span-7 relative flex items-center justify-end pt-4 sm:pt-8 lg:pt-2 lg:translate-x-8 xl:translate-x-14"
           >
-            {/* Subtle warm-orange ambient halo behind the bar */}
+            {/* Studio Stage Backdrop: Soft Peach Arch & Hairline Arc (no table surfaces) */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -inset-1 rounded-[32px] bg-gradient-to-r from-[#F26422]/20 via-[#EFE9DD]/40 to-[#F26422]/20 blur-xl opacity-0 group-focus-within:opacity-100 transition-opacity duration-500"
-            />
+              className="pointer-events-none absolute inset-0 overflow-visible"
+            >
+              {/* Faint Architectural Hairline Arc */}
+              <div className="absolute right-[10%] -top-[6%] w-[68%] aspect-square rounded-full border border-[#181716]/[0.06]" />
 
-            <div className="relative flex items-center gap-2 sm:gap-3 rounded-[28px] bg-[#FAF7F2]/88 backdrop-blur-xl border border-[#181716]/12 group-focus-within:border-[#F26422]/60 shadow-[0_18px_46px_-14px_rgba(24,23,22,0.14)] group-focus-within:shadow-[0_22px_54px_-12px_rgba(242,100,34,0.2)] p-2 pl-3.5 sm:pl-4 transition-all duration-300">
-              <span
-                aria-hidden="true"
-                className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-[#F26422]/12 text-[#F26422] shrink-0"
-              >
-                <Sparkles className="w-4 h-4" />
-              </span>
+              {/* Soft Borderless Peach/Terracotta Studio Arch Behind Laptop */}
+              <div className="absolute right-[10%] top-[2%] w-[56%] aspect-square rounded-full bg-gradient-to-br from-[#F7C39F]/75 via-[#F6DEC9]/45 to-transparent" />
 
-              <input
-                type="text"
-                value={enquiryInput}
-                onChange={(e) => setEnquiryInput(e.target.value)}
-                placeholder="Tell us what you want to build or automate..."
-                aria-label="Describe what you want to build or raise an enquiry"
-                className="flex-1 min-w-0 bg-transparent py-2.5 text-sm sm:text-[15px] text-[#181716] placeholder:text-[#3F3A34]/60 placeholder:font-serif-editorial placeholder:italic placeholder:text-base sm:placeholder:text-[17px] focus:outline-none"
-              />
-
-              <button
-                type="submit"
-                disabled={!enquiryInput.trim()}
-                className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold transition-all duration-200 shrink-0 ${
-                  enquiryInput.trim()
-                    ? 'bg-[#F26422] text-white hover:bg-[#181716] cursor-pointer shadow-sm'
-                    : 'bg-[#181716]/8 text-[#181716]/40 cursor-not-allowed'
-                }`}
-              >
-                <span>Send</span>
-                <SendHorizontal className="w-3.5 h-3.5" />
-              </button>
+              {/* Warm Ambient Studio Key-Light */}
+              <div className="absolute right-[2%] -top-[6%] w-[70%] h-[70%] rounded-full bg-[radial-gradient(circle_at_center,rgba(242,100,34,0.16)_0%,transparent_65%)] blur-2xl" />
             </div>
-          </motion.form>
 
-          {/* Centered Primary & Secondary CTA Buttons */}
-          <motion.div
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
-            animate={
-              heroRevealed || prefersReducedMotion
-                ? { opacity: 1, y: 0 }
-                : { opacity: 0, y: 18 }
-            }
-            transition={{ duration: 0.65, delay: 0.38, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-6 flex flex-wrap items-center justify-center gap-3.5"
-          >
-            {onOpenSchoolErp && (
-              <button
-                type="button"
-                onClick={onOpenSchoolErp}
-                className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#181716] text-[#F6F2EA] text-sm font-semibold hover:bg-[#F26422] active:bg-[#F26422] active:shadow-[0_0_28px_6px_rgba(242,100,34,0.48)] active:scale-[0.98] transition-all duration-200 cursor-pointer group shadow-sm"
+            {/* Grounded Contact Shadow Directly Under Devices */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -bottom-[1%] left-1/2 -translate-x-[45%] z-[5] w-[92%] flex flex-col items-center"
+            >
+              <div className="w-[82%] h-5 rounded-full bg-[#181716]/28 blur-md" />
+              <div className="w-full h-11 -mt-3 rounded-full bg-[#181716]/16 blur-2xl" />
+            </div>
+
+            {/* Floating Callout 1: School ERP (connects to Laptop top bezel) */}
+            <motion.div
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+              animate={
+                heroRevealed || prefersReducedMotion
+                  ? { opacity: 1, y: 0 }
+                  : { opacity: 0, y: 12 }
+              }
+              transition={{ duration: 0.55, delay: 0.42, ease: [0.22, 1, 0.36, 1] }}
+              className="hidden sm:flex absolute left-[20%] lg:left-[22%] -top-4 lg:-top-3 z-20 items-center gap-2.5 px-3.5 py-2 rounded-2xl bg-[#FAF7F2]/95 backdrop-blur-md border border-[#181716]/10 shadow-[0_14px_30px_-10px_rgba(24,23,22,0.16)]"
+            >
+              <span className="w-8 h-8 rounded-xl bg-[#181716] text-[#F6F2EA] flex items-center justify-center shrink-0">
+                <GraduationCap className="w-4 h-4" />
+              </span>
+              <div className="leading-tight">
+                <span className="block text-xs font-bold text-[#181716]">
+                  School ERP
+                </span>
+                <span className="block text-[10px] text-[#3F3A34]">
+                  Manage. Educate. Grow.
+                </span>
+              </div>
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 48 64"
+                className="pointer-events-none absolute left-[64%] -bottom-[58px] w-12 h-16 overflow-visible"
               >
-                <span>Explore School ERP</span>
-                <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" />
-              </button>
-            )}
-            {onOpenAbout && (
-              <button
-                type="button"
-                onClick={onOpenAbout}
-                className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#EFE9DD]/85 backdrop-blur-md border border-[#181716]/15 text-[#181716] text-sm font-semibold hover:border-[#F26422] hover:text-[#F26422] active:bg-[#F26422]/15 active:border-[#F26422] active:text-[#F26422] active:shadow-[0_0_26px_5px_rgba(242,100,34,0.38)] active:scale-[0.98] transition-all duration-200 cursor-pointer"
+                <path
+                  d="M 4 0 L 40 56"
+                  fill="none"
+                  stroke="#F26422"
+                  strokeOpacity="0.78"
+                  strokeWidth="1.4"
+                />
+                <circle cx="40" cy="56" r="3.2" fill="#F26422" />
+              </svg>
+            </motion.div>
+
+            {/* Floating Callout 2: POS Systems (connects to POS terminal top bezel) */}
+            <motion.div
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+              animate={
+                heroRevealed || prefersReducedMotion
+                  ? { opacity: 1, y: 0 }
+                  : { opacity: 0, y: 12 }
+              }
+              transition={{ duration: 0.55, delay: 0.5, ease: [0.22, 1, 0.36, 1] }}
+              className="hidden sm:flex absolute left-0 lg:-left-4 top-[25%] z-20 items-center gap-2.5 px-3.5 py-2 rounded-2xl bg-[#FAF7F2]/95 backdrop-blur-md border border-[#181716]/10 shadow-[0_14px_30px_-10px_rgba(24,23,22,0.16)]"
+            >
+              <span className="w-8 h-8 rounded-xl bg-[#F26422]/12 text-[#F26422] flex items-center justify-center shrink-0">
+                <CreditCard className="w-4 h-4" />
+              </span>
+              <div className="leading-tight">
+                <span className="block text-xs font-bold text-[#181716]">
+                  POS Systems
+                </span>
+                <span className="block text-[10px] text-[#3F3A34]">
+                  Sell. Serve. Scale.
+                </span>
+              </div>
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 44 52"
+                className="pointer-events-none absolute left-[52%] -bottom-[46px] w-11 h-[52px] overflow-visible"
               >
-                <span>About Us</span>
-              </button>
-            )}
+                <path
+                  d="M 6 0 L 34 44"
+                  fill="none"
+                  stroke="#F26422"
+                  strokeOpacity="0.78"
+                  strokeWidth="1.4"
+                />
+                <circle cx="34" cy="44" r="3.2" fill="#F26422" />
+              </svg>
+            </motion.div>
+
+            {/* Floating Callout 3: Hardware Integrations (connects to Antenna / IoT Hub) */}
+            <motion.div
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+              animate={
+                heroRevealed || prefersReducedMotion
+                  ? { opacity: 1, y: 0 }
+                  : { opacity: 0, y: 12 }
+              }
+              transition={{ duration: 0.55, delay: 0.58, ease: [0.22, 1, 0.36, 1] }}
+              className="hidden sm:flex absolute right-0 lg:right-2 top-[23%] z-20 items-center gap-2.5 px-3.5 py-2 rounded-2xl bg-[#FAF7F2]/95 backdrop-blur-md border border-[#181716]/10 shadow-[0_14px_30px_-10px_rgba(24,23,22,0.16)]"
+            >
+              <span className="w-8 h-8 rounded-xl bg-[#181716]/8 text-[#181716] flex items-center justify-center shrink-0">
+                <Cpu className="w-4 h-4" />
+              </span>
+              <div className="leading-tight">
+                <span className="block text-xs font-bold text-[#181716]">
+                  Hardware Integrations
+                </span>
+                <span className="block text-[10px] text-[#3F3A34]">
+                  Connect. Control. Automate.
+                </span>
+              </div>
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 64 88"
+                className="pointer-events-none absolute left-[22%] -bottom-[82px] w-16 h-[88px] overflow-visible"
+              >
+                <path
+                  d="M 52 0 Q 52 58 6 80"
+                  fill="none"
+                  stroke="#F26422"
+                  strokeOpacity="0.78"
+                  strokeWidth="1.4"
+                />
+                <circle cx="6" cy="80" r="3.2" fill="#F26422" />
+              </svg>
+            </motion.div>
+
+            <img
+              src="images/hero-showcase.png"
+              alt="Elldo Tech School ERP dashboard, POS billing terminal, and connected edge hardware"
+              className="relative z-10 w-full lg:w-[112%] lg:max-w-none h-auto object-contain drop-shadow-[0_32px_56px_rgba(24,23,22,0.22)] select-none"
+              draggable={false}
+            />
           </motion.div>
-        </motion.div>
+        </div>
       </section>
 
-      {/* OUR PRODUCTS SECTION — SINGLE FULLSCREEN AUTO-ADVANCING CAROUSEL */}
+      {/* OUR PRODUCTS SECTION — FULL-BLEED EDITORIAL SHOWCASE (BOTTOM-RIGHT FOCUS) */}
       <section
         id="products"
         onMouseEnter={() => setPaused(true)}
         onMouseLeave={() => setPaused(false)}
-        className="relative w-full h-[100svh] overflow-hidden border-t border-[#181716]/10 bg-[#EDE5D6] scroll-mt-0"
+        className="relative w-full h-[100svh] overflow-hidden border-t border-[#181716]/10 bg-[#181716] scroll-mt-0"
       >
-        {/* LAYER 1: Real-life Background (fade-in / fade-out) */}
+        {/* LAYER 1: Full-Bleed Product Photography (crossfade) */}
         <AnimatePresence initial={false} mode="sync">
           <motion.img
             key={`bg-${currentSlide.id}`}
             src={currentSlide.bgSrc}
             alt={currentSlide.bgAlt}
-            initial={prefersReducedMotion ? false : { opacity: 0 }}
-            animate={{ opacity: 1 }}
+            initial={prefersReducedMotion ? false : { opacity: 0, scale: 1.03 }}
+            animate={{ opacity: 1, scale: 1 }}
             exit={prefersReducedMotion ? undefined : { opacity: 0 }}
-            transition={{ duration: 0.65, ease: 'easeInOut' }}
+            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
             loading="lazy"
             decoding="async"
-            className="absolute inset-x-0 -top-[6%] z-0 w-full h-[106%] object-cover object-center select-none"
+            className="absolute inset-0 z-0 w-full h-full object-cover object-center select-none"
             draggable={false}
           />
         </AnimatePresence>
 
-        {/* LAYER 2: Giant Product Title (animates in on scroll from Hero + slides between products) */}
-        <motion.div
-          aria-hidden="true"
-          initial={
-            prefersReducedMotion ? false : { opacity: 0, y: 56, scale: 0.96 }
-          }
-          whileInView={{ opacity: 1, y: 0, scale: 1 }}
-          viewport={{ once: false, amount: 0.35 }}
-          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-          className="pointer-events-none absolute inset-x-0 top-[9%] sm:top-[8%] z-10 w-full overflow-hidden px-2 flex justify-center select-none"
-        >
-          <AnimatePresence initial={false} custom={direction} mode="wait">
-            <motion.h2
-              key={`title-${currentSlide.id}`}
-              custom={direction}
-              initial={
-                prefersReducedMotion
-                  ? false
-                  : { opacity: 0, x: direction * 64 }
-              }
-              animate={{ opacity: 1, x: 0 }}
-              exit={
-                prefersReducedMotion
-                  ? undefined
-                  : { opacity: 0, x: -direction * 64 }
-              }
-              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-              className="w-full text-center font-poster-block uppercase text-[20.5vw] leading-[0.82] tracking-[0.02em] text-[#F26422] whitespace-nowrap"
-            >
-              {currentSlide.bigTitle}
-            </motion.h2>
-          </AnimatePresence>
-        </motion.div>
-
-        {/* LAYER 3: Aligned Transparent Cutout (fade-in / fade-out, locked 1:1) */}
-        <AnimatePresence initial={false} mode="sync">
-          <motion.img
-            key={`cutout-${currentSlide.id}`}
-            src={currentSlide.cutoutSrc}
-            alt={currentSlide.cutoutAlt}
-            initial={prefersReducedMotion ? false : { opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={prefersReducedMotion ? undefined : { opacity: 0 }}
-            transition={{ duration: 0.55, ease: 'easeInOut' }}
-            loading="lazy"
-            decoding="async"
-            className="absolute inset-x-0 -top-[6%] z-20 w-full h-[106%] object-cover object-center pointer-events-none select-none"
-            draggable={false}
-          />
-        </AnimatePresence>
-
-        {/* CTA Button (animates in with stagger on scroll from Hero) */}
-        <motion.div
-          initial={
-            prefersReducedMotion ? false : { opacity: 0, y: 24, scale: 0.95 }
-          }
-          whileInView={{ opacity: 1, y: 0, scale: 1 }}
-          viewport={{ once: false, amount: 0.35 }}
-          transition={{ duration: 0.55, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
-          className="absolute right-[14%] sm:right-[15%] top-[calc(5%_+_15.8vw)] sm:top-[calc(6%_+_15.8vw)] z-30"
-        >
-          <button
-            type="button"
-            onClick={() =>
-              currentSlide.id === 'school-erp'
-                ? onOpenSchoolErp?.()
-                : onOpenPos?.()
-            }
-            className="inline-flex items-center justify-between gap-4 min-w-[230px] sm:min-w-[300px] px-6 py-3.5 rounded-2xl border border-white bg-[#181716] text-[#F6F2EA] text-xs sm:text-sm font-semibold shadow-[0_14px_32px_-8px_rgba(24,23,22,0.45)] hover:bg-[#F26422] hover:text-white transition-colors cursor-pointer group"
-          >
-            <span>Read more</span>
-            <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" />
-          </button>
-        </motion.div>
-
-        {/* Left & Right Carousel Navigation Buttons */}
-        <button
-          type="button"
-          aria-label="Previous product"
-          onClick={() => goToSlide(activeIdx - 1)}
-          className="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 z-30 w-10 h-10 sm:w-11 sm:h-11 rounded-full glass-nav-top flex items-center justify-center text-white hover:bg-[#F26422] hover:border-[#F26422] transition-colors cursor-pointer shadow-lg"
-        >
-          <ChevronLeft className="w-5 h-5" />
-        </button>
-        <button
-          type="button"
-          aria-label="Next product"
-          onClick={() => goToSlide(activeIdx + 1)}
-          className="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 z-30 w-10 h-10 sm:w-11 sm:h-11 rounded-full glass-nav-top flex items-center justify-center text-white hover:bg-[#F26422] hover:border-[#F26422] transition-colors cursor-pointer shadow-lg"
-        >
-          <ChevronRight className="w-5 h-5" />
-        </button>
-
-        {/* Bottom Pagination Dots */}
+        {/* Directional Scrims for Crisp Bottom-Right & Bottom-Left Legibility */}
         <div
-          role="tablist"
-          aria-label="Products pagination"
-          className="absolute bottom-5 sm:bottom-7 left-1/2 -translate-x-1/2 z-30 inline-flex items-center gap-2 px-3.5 py-2 rounded-full glass-nav-top shadow-lg"
-        >
-          {SHOWCASE_SLIDES.map((slide, idx) => {
-            const isActive = idx === activeIdx;
-            return (
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-t from-[#181716]/88 via-[#181716]/25 to-transparent"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-tl from-[#181716]/75 via-transparent to-transparent"
+        />
+
+        {/* BOTTOM BAR: LEFT PRODUCT SWITCHER | RIGHT EDITORIAL TITLE & READ MORE */}
+        <div className="relative z-30 h-full max-w-7xl mx-auto px-5 sm:px-8 pb-7 sm:pb-11 flex flex-col-reverse sm:flex-row sm:items-end justify-between gap-6">
+          {/* Bottom-Left: Minimal Product Index Switcher + Prev/Next */}
+          <div className="flex items-center gap-2.5 self-start sm:self-end">
+            <div
+              role="tablist"
+              aria-label="Products pagination"
+              className="inline-flex items-center gap-1 p-1.5 rounded-full bg-[#181716]/65 backdrop-blur-xl border border-white/15 shadow-lg"
+            >
+              {SHOWCASE_SLIDES.map((slide, idx) => {
+                const isActive = idx === activeIdx;
+                return (
+                  <button
+                    key={slide.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    onClick={() => goToSlide(idx)}
+                    className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all duration-300 cursor-pointer ${
+                      isActive
+                        ? 'bg-[#F26422] text-white shadow-sm'
+                        : 'text-white/75 hover:text-white hover:bg-white/10'
+                    }`}
+                  >
+                    <span className="text-[10px] opacity-80">{slide.index}</span>
+                    <span>{slide.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="hidden md:inline-flex items-center gap-1.5">
               <button
-                key={slide.id}
                 type="button"
-                role="tab"
-                aria-selected={isActive}
-                aria-label={`View ${slide.label}`}
-                onClick={() => goToSlide(idx)}
-                className={`h-2.5 rounded-full transition-all duration-300 cursor-pointer ${
-                  isActive
-                    ? 'w-7 bg-[#F26422]'
-                    : 'w-2.5 bg-white/60 hover:bg-white'
-                }`}
-              />
-            );
-          })}
+                aria-label="Previous product"
+                onClick={() => goToSlide(activeIdx - 1)}
+                className="w-9 h-9 rounded-full bg-[#181716]/65 backdrop-blur-xl border border-white/15 flex items-center justify-center text-white/85 hover:bg-[#F26422] hover:border-[#F26422] hover:text-white transition-colors cursor-pointer"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                aria-label="Next product"
+                onClick={() => goToSlide(activeIdx + 1)}
+                className="w-9 h-9 rounded-full bg-[#181716]/65 backdrop-blur-xl border border-white/15 flex items-center justify-center text-white/85 hover:bg-[#F26422] hover:border-[#F26422] hover:text-white transition-colors cursor-pointer"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+
+          {/* Bottom-Right: Editorial Title, Short Summary & Read More CTA */}
+          <div className="sm:max-w-md md:max-w-lg text-left sm:text-right flex flex-col items-start sm:items-end gap-3">
+            <AnimatePresence initial={false} custom={direction} mode="wait">
+              <motion.div
+                key={`copy-${currentSlide.id}`}
+                custom={direction}
+                initial={
+                  prefersReducedMotion
+                    ? false
+                    : { opacity: 0, y: 14 }
+                }
+                animate={{ opacity: 1, y: 0 }}
+                exit={
+                  prefersReducedMotion
+                    ? undefined
+                    : { opacity: 0, y: -10 }
+                }
+                transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+                className="flex flex-col items-start sm:items-end gap-2.5"
+              >
+                <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#F6F2EA]/85">
+                  {currentSlide.id === 'school-erp' ? (
+                    <GraduationCap className="w-4 h-4 text-[#F26422]" />
+                  ) : (
+                    <CreditCard className="w-4 h-4 text-[#F26422]" />
+                  )}
+                  <span>{currentSlide.tagline}</span>
+                </div>
+
+                <h2 className="font-hero-display text-3xl sm:text-5xl lg:text-[54px] font-bold tracking-[-0.03em] leading-[1.03] text-[#F6F2EA]">
+                  {currentSlide.titlePrefix}{' '}
+                  <span className="font-serif-editorial italic font-normal text-[#F26422] tracking-normal">
+                    {currentSlide.titleAccent}
+                  </span>
+                </h2>
+
+                <p className="text-xs sm:text-sm text-[#F6F2EA]/80 leading-relaxed max-w-sm">
+                  {currentSlide.description}
+                </p>
+              </motion.div>
+            </AnimatePresence>
+
+            <button
+              type="button"
+              onClick={() =>
+                currentSlide.id === 'school-erp'
+                  ? onOpenSchoolErp?.()
+                  : onOpenPos?.()
+              }
+              className="mt-1 inline-flex items-center gap-3 px-6 py-3 rounded-full bg-[#F26422] text-white text-xs sm:text-sm font-semibold shadow-[0_14px_32px_-8px_rgba(242,100,34,0.5)] hover:bg-[#F6F2EA] hover:text-[#181716] transition-colors cursor-pointer group"
+            >
+              <span>Read more</span>
+              <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+            </button>
+          </div>
         </div>
       </section>
 
@@ -581,7 +737,7 @@ export const CompanyHomePage: React.FC<CompanyHomePageProps> = ({
       </section>
 
       {/* CONTACT US SECTION */}
-      <FinalCtaSection variant="company" prefillEnquiry={enquiryPrefill} />
+      <FinalCtaSection variant="company" />
     </>
   );
 };
