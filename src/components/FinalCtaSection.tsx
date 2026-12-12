@@ -175,7 +175,7 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({
       id="final-cta"
       className={
         isCompany
-          ? 'relative w-full min-h-[100svh] flex items-center pt-14 pb-8 sm:py-10 px-5 sm:px-8 bg-[#F6F2EA] text-[#181716] border-t border-[#181716]/10 scroll-mt-0 overflow-hidden'
+          ? 'relative w-full min-h-[100svh] flex items-center pt-14 pb-8 sm:py-10 px-5 sm:px-8 bg-[#E5E8CE] text-[#1E261D] border-t border-[#1E261D]/10 scroll-mt-0 overflow-hidden'
           : 'pt-16 sm:pt-24 pb-12 sm:pb-16 px-4 sm:px-8 scroll-mt-20'
       }
       style={
@@ -216,8 +216,22 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({
             >
               {/* Heading: Contact Us only */}
               <div>
-                <h2 className="font-hero-display text-3xl sm:text-4xl lg:text-5xl font-bold tracking-[-0.03em] leading-[1.06] text-[#181716]">
-                  {submitted ? 'Call Confirmed' : 'Contact Us'}
+                <h2 className="font-poster-block uppercase tracking-[0.02em] text-3xl sm:text-4xl lg:text-5xl leading-[1.06] text-[#1E261D]">
+                  {submitted ? (
+                    <>
+                      Call{' '}
+                      <span className="font-hero-display normal-case font-light tracking-[-0.025em] text-[#789575]">
+                        Confirmed
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      Contact{' '}
+                      <span className="font-hero-display normal-case font-light tracking-[-0.025em] text-[#789575]">
+                        Us
+                      </span>
+                    </>
+                  )}
                 </h2>
               </div>
 
@@ -241,27 +255,27 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({
                     transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
                     className="space-y-4"
                   >
-                    <p className="font-hero-display text-2xl sm:text-[32px] font-bold tracking-tight leading-[1.3] text-[#181716]">
+                    <p className="font-poster-block uppercase tracking-[0.02em] text-2xl sm:text-[32px] leading-[1.3] text-[#1E261D]">
                       Confirmed the Call,{' '}
-                      <span className="font-serif-editorial italic font-normal text-[#F26422]">
+                      <span className="font-hero-display normal-case font-light tracking-tight text-[#789575]">
                         we&apos;ll get back.
                       </span>
                     </p>
-                    <p className="text-base sm:text-lg text-[#3F3A34] leading-relaxed max-w-2xl">
+                    <p className="text-base sm:text-lg text-[#3F4A3D] leading-relaxed max-w-2xl">
                       Thanks,{' '}
-                      <span className="text-[#181716] font-semibold">
+                      <span className="text-[#1E261D] font-semibold">
                         {contactName}
                       </span>{' '}
                       ({schoolName}). We received your request for{' '}
-                      <span className="text-[#181716] font-semibold">
+                      <span className="text-[#1E261D] font-semibold">
                         {selectedNeed}
                       </span>{' '}
                       and will reply via{' '}
-                      <span className="text-[#181716] font-semibold">
+                      <span className="text-[#1E261D] font-semibold">
                         {channel === 'whatsapp' ? 'WhatsApp' : 'Email'}
                       </span>{' '}
                       at{' '}
-                      <span className="text-[#181716] font-semibold">
+                      <span className="text-[#1E261D] font-semibold">
                         {contactInfo}
                       </span>{' '}
                       shortly.
@@ -271,7 +285,7 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({
                         href={fallbackUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 text-xs font-semibold text-[#F26422] underline underline-offset-4 hover:text-[#181716] transition-colors"
+                        className="inline-flex items-center gap-2 text-xs font-semibold text-[#789575] underline underline-offset-4 hover:text-[#1E261D] transition-colors"
                       >
                         <span>
                           {channel === 'whatsapp'
@@ -297,7 +311,7 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({
                     className="space-y-6"
                   >
                     {/* Conversational Fill-in-the-Blank Sentence */}
-                    <div className="font-hero-display text-xl sm:text-[26px] font-semibold leading-[1.85] text-[#181716]">
+                    <div className="font-hero-display text-xl sm:text-[26px] font-semibold leading-[1.85] text-[#1E261D] text-left">
                       <span>Hi Elldo Tech, I&apos;m </span>
                       <input
                         id="contact-name"
@@ -306,9 +320,10 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({
                         required
                         value={contactName}
                         onChange={(e) => setContactName(e.target.value)}
+                        size={Math.max((contactName || 'your name').length + 1, 10)}
                         placeholder="your name"
                         aria-label="Your name"
-                        className="inline-block w-40 sm:w-52 bg-transparent border-b border-[#181716]/25 focus:border-[#F26422] focus:outline-none px-1 pb-0.5 font-serif-editorial italic font-normal text-[#F26422] placeholder:text-[#F26422]/65 transition-colors"
+                        className="inline-block w-auto min-w-[130px] max-w-full [field-sizing:content] bg-transparent border-b border-[#1E261D]/25 focus:border-[#789575] focus:outline-none px-1 pb-0.5 font-serif-editorial italic font-normal text-[#789575] placeholder:text-[#789575]/75 transition-colors"
                       />
                       <span>,</span>
                       <br className="hidden sm:inline" />
@@ -320,9 +335,10 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({
                         required
                         value={schoolName}
                         onChange={(e) => setSchoolName(e.target.value)}
+                        size={Math.max((schoolName || 'your organization').length + 1, 16)}
                         placeholder="your organization"
                         aria-label="Your organization"
-                        className="inline-block w-44 sm:w-56 bg-transparent border-b border-[#181716]/25 focus:border-[#F26422] focus:outline-none px-1 pb-0.5 font-serif-editorial italic font-normal text-[#F26422] placeholder:text-[#F26422]/65 transition-colors"
+                        className="inline-block w-auto min-w-[160px] max-w-full [field-sizing:content] bg-transparent border-b border-[#1E261D]/25 focus:border-[#789575] focus:outline-none px-1 pb-0.5 font-serif-editorial italic font-normal text-[#789575] placeholder:text-[#789575]/75 transition-colors"
                       />
                       <span>. I&apos;m looking</span>
                       <br className="hidden sm:inline" />
@@ -336,11 +352,11 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({
                           onClick={() => setDropdownOpen((o) => !o)}
                           aria-haspopup="listbox"
                           aria-expanded={dropdownOpen}
-                          className="inline-flex items-center gap-2 bg-transparent border-b border-[#181716]/25 focus:border-[#F26422] focus:outline-none pr-1 pl-1 pb-0.5 font-serif-editorial italic font-normal text-[#F26422] cursor-pointer transition-colors"
+                          className="inline-flex items-center gap-2 bg-transparent border-b border-[#1E261D]/25 focus:border-[#789575] focus:outline-none pr-1 pl-1 pb-0.5 font-serif-editorial italic font-normal text-[#789575] cursor-pointer transition-colors"
                         >
                           <span>{selectedNeed}</span>
                           <ChevronDown
-                            className={`w-4 h-4 text-[#F26422] transition-transform duration-200 ${
+                            className={`w-4 h-4 text-[#789575] transition-transform duration-200 ${
                               dropdownOpen ? 'rotate-180' : ''
                             }`}
                           />
@@ -350,7 +366,7 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({
                           <div
                             role="listbox"
                             aria-label="What you are looking for"
-                            className="absolute left-0 top-full mt-2 z-30 min-w-[270px] rounded-2xl bg-[#FAF7F2] border border-[#181716]/15 shadow-xl p-1.5 space-y-0.5 font-sans not-italic"
+                            className="absolute left-0 top-full mt-2 z-30 min-w-[270px] rounded-2xl bg-[#EEF0DC] border border-[#1E261D]/15 shadow-xl p-1.5 space-y-0.5 font-sans not-italic"
                           >
                             {needOptions.map((opt) => {
                               const isSelected = opt === selectedNeed;
@@ -366,13 +382,13 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({
                                   }}
                                   className={`w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl text-left text-sm transition-colors cursor-pointer ${
                                     isSelected
-                                      ? 'bg-[#F26422]/12 text-[#F26422] font-semibold'
-                                      : 'text-[#181716] hover:bg-[#EFE9DD]'
+                                      ? 'bg-[#789575]/18 text-[#1E261D] font-semibold'
+                                      : 'text-[#1E261D] hover:bg-[#E5E8CE]'
                                   }`}
                                 >
                                   <span>{opt}</span>
                                   {isSelected && (
-                                    <Check className="w-3.5 h-3.5 text-[#F26422] shrink-0" />
+                                    <Check className="w-3.5 h-3.5 text-[#789575] shrink-0" />
                                   )}
                                 </button>
                               );
@@ -386,7 +402,7 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({
                       <span
                         role="group"
                         aria-label="Preferred contact channel"
-                        className="inline-flex items-center gap-1 rounded-full bg-[#EFE9DD] border border-[#181716]/15 p-0.5 align-middle mx-1 text-xs font-sans font-semibold"
+                        className="inline-flex items-center gap-1 rounded-full bg-[#EEF0DC] border border-[#1E261D]/15 p-0.5 align-middle mx-1 text-xs font-sans font-semibold"
                       >
                         <button
                           type="button"
@@ -397,8 +413,8 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({
                           }}
                           className={`px-2.5 py-1 rounded-full transition-colors cursor-pointer ${
                             channel === 'whatsapp'
-                              ? 'bg-[#181716] text-[#F6F2EA]'
-                              : 'text-[#3F3A34] hover:text-[#181716]'
+                              ? 'bg-[#243023] text-[#E5E8CE]'
+                              : 'text-[#3F4A3D] hover:text-[#1E261D]'
                           }`}
                         >
                           WhatsApp
@@ -412,8 +428,8 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({
                           }}
                           className={`px-2.5 py-1 rounded-full transition-colors cursor-pointer ${
                             channel === 'email'
-                              ? 'bg-[#181716] text-[#F6F2EA]'
-                              : 'text-[#3F3A34] hover:text-[#181716]'
+                              ? 'bg-[#243023] text-[#E5E8CE]'
+                              : 'text-[#3F4A3D] hover:text-[#1E261D]'
                           }`}
                         >
                           Email
@@ -437,7 +453,7 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({
                             ? 'Your email address'
                             : 'Your WhatsApp mobile number'
                         }
-                        className="inline-block w-52 sm:w-64 bg-transparent border-b border-[#181716]/25 focus:border-[#F26422] focus:outline-none px-1 pb-0.5 font-serif-editorial italic font-normal text-[#F26422] placeholder:text-[#F26422]/65 transition-colors"
+                        className="inline-block w-52 sm:w-64 bg-transparent border-b border-[#1E261D]/25 focus:border-[#789575] focus:outline-none px-1 pb-0.5 font-serif-editorial italic font-normal text-[#789575] placeholder:text-[#789575]/75 transition-colors"
                       />
                       <span>.</span>
                     </div>
@@ -457,7 +473,7 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({
                         onChange={(e) => setNotes(e.target.value)}
                         placeholder="You wanna say something specific? (optional)"
                         aria-label="Anything specific you would like to share"
-                        className="w-full bg-transparent border-b border-[#181716]/20 focus:border-[#F26422] focus:outline-none py-2 text-sm sm:text-base text-[#181716] placeholder:text-[#3F3A34]/55 transition-colors"
+                        className="w-full bg-transparent border-b border-[#1E261D]/20 focus:border-[#789575] focus:outline-none py-2 text-sm sm:text-base text-[#1E261D] placeholder:text-[#3F4A3D]/55 transition-colors"
                       />
                     </div>
                   </motion.div>
@@ -469,6 +485,7 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({
             <div className="space-y-4 pt-1">
               <BookACallLottieButton
                 type="submit"
+                theme="sage"
                 status={
                   submitted
                     ? 'confirmed'
@@ -480,18 +497,18 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({
                 onReset={handleReset}
               />
 
-              <div className="pt-1 flex flex-wrap items-center gap-6 text-xs font-medium text-[#181716]/85">
+              <div className="pt-1 flex flex-wrap items-center gap-6 text-xs font-medium text-[#1E261D]/85">
                 <a
                   href={`https://wa.me/${OWNER_WHATSAPP_NUMBER}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="border-b border-[#181716]/25 pb-0.5 hover:text-[#F26422] hover:border-[#F26422] transition-colors"
+                  className="border-b border-[#1E261D]/25 pb-0.5 hover:text-[#789575] hover:border-[#789575] transition-colors"
                 >
                   WhatsApp: +91 79041 87345
                 </a>
                 <a
                   href={`mailto:${OWNER_EMAIL}?subject=Elldo%20Tech%20Enquiry`}
-                  className="border-b border-[#181716]/25 pb-0.5 hover:text-[#F26422] hover:border-[#F26422] transition-colors"
+                  className="border-b border-[#1E261D]/25 pb-0.5 hover:text-[#789575] hover:border-[#789575] transition-colors"
                 >
                   {OWNER_EMAIL}
                 </a>
@@ -499,9 +516,9 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({
             </div>
           </form>
 
-          {/* RIGHT: Larger Seamless WebGL2 Keycap Orb on Warm Cream Light Theme */}
+          {/* RIGHT: Larger Seamless WebGL2 Keycap Orb on Two-Color Sage Theme */}
           <div
-            className="lg:col-span-6 flex items-center justify-center"
+            className="hidden lg:flex lg:col-span-6 items-center justify-center"
             style={{
               WebkitMaskImage:
                 'radial-gradient(ellipse 58% 54% at 50% 50%, black 42%, transparent 94%)',
@@ -514,15 +531,15 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({
               rings={10}
               scale={0.68}
               height="620px"
-              background="#FFFDF9"
-              glow="#F26422"
+              background="#E5E8CE"
+              glow="#789575"
               speed={-0.65}
               palette={{
-                ink: { cap: '#201a17', legend: '#f1e4d3' },
-                ash: { cap: '#e7dccb', legend: '#5a2a14' },
-                cobalt: { cap: '#c4552b', legend: '#6e2208' },
-                lime: { cap: '#f2b33d', legend: '#3b2205' },
-                glass: { cap: '#ffd0b0', legend: '#ff6a2a' },
+                ink: { cap: '#243023', legend: '#E5E8CE' },
+                ash: { cap: '#D6DAB8', legend: '#243023' },
+                cobalt: { cap: '#789575', legend: '#E5E8CE' },
+                lime: { cap: '#93AF90', legend: '#1E261D' },
+                glass: { cap: '#C9D6B8', legend: '#4F6B4D' },
               }}
               onKeyPress={(key) => {
                 if (key.label === 'WA') {

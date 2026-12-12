@@ -123,7 +123,7 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = () => {
       >
         {/* Floating "About Us" Title */}
         <h1 className="pointer-events-none absolute top-16 sm:top-[68px] left-7 sm:left-8 lg:left-9 z-20 font-hero-display text-lg sm:text-xl font-bold tracking-[-0.02em] text-white/95 flex items-center gap-2.5">
-          <span className="w-2 h-2 rounded-full bg-[#F26422]" />
+          <span className="w-2 h-2 rounded-full bg-[#D1462F]" />
           <span>About Us</span>
         </h1>
 
@@ -140,7 +140,7 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = () => {
               className="pointer-events-none absolute inset-0"
               style={{
                 background:
-                  'radial-gradient(circle at 22% 18%, rgba(242, 100, 34, 0.22), transparent 56%), radial-gradient(circle at 82% 58%, rgba(255, 255, 255, 0.05), transparent 55%)',
+                  'radial-gradient(circle at 22% 18%, rgba(209, 70, 47, 0.22), transparent 56%), radial-gradient(circle at 82% 58%, rgba(255, 255, 255, 0.05), transparent 55%)',
               }}
             />
             <div className="relative z-10 space-y-1.5">
@@ -164,7 +164,7 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = () => {
               className="pointer-events-none absolute inset-0"
               style={{
                 background:
-                  'radial-gradient(ellipse at 50% 0%, rgba(242, 100, 34, 0.16), transparent 62%), radial-gradient(ellipse at 50% 100%, rgba(255, 255, 255, 0.03), transparent 55%)',
+                  'radial-gradient(ellipse at 50% 0%, rgba(209, 70, 47, 0.16), transparent 62%), radial-gradient(ellipse at 50% 100%, rgba(255, 255, 255, 0.03), transparent 55%)',
               }}
             />
             <div className="relative z-10 space-y-1.5">
@@ -188,7 +188,7 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = () => {
               className="pointer-events-none absolute inset-0"
               style={{
                 background:
-                  'radial-gradient(circle at 86% 52%, rgba(242, 100, 34, 0.26), transparent 56%), radial-gradient(ellipse at 20% 25%, rgba(255, 255, 255, 0.05), transparent 55%)',
+                  'radial-gradient(circle at 86% 52%, rgba(209, 70, 47, 0.26), transparent 56%), radial-gradient(ellipse at 20% 25%, rgba(255, 255, 255, 0.05), transparent 55%)',
               }}
             />
             <motion.div
@@ -200,11 +200,11 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = () => {
                 className="w-full h-full rounded-full flex items-center justify-center"
                 style={{
                   background:
-                    'radial-gradient(circle at 75% 35%, rgba(242, 100, 34, 0.35), transparent 58%), radial-gradient(circle at 25% 75%, rgba(255, 255, 255, 0.08), transparent 55%)',
+                    'radial-gradient(circle at 75% 35%, rgba(209, 70, 47, 0.35), transparent 58%), radial-gradient(circle at 25% 75%, rgba(255, 255, 255, 0.08), transparent 55%)',
                 }}
               >
                 <div className="w-18 h-18 rounded-full border border-white/20 flex items-center justify-center">
-                  <div className="w-3.5 h-3.5 rounded-full bg-[#F26422] shadow-[0_0_16px_rgba(242,100,34,0.9)]" />
+                  <div className="w-3.5 h-3.5 rounded-full bg-[#D1462F] shadow-[0_0_16px_rgba(209, 70, 47,0.9)]" />
                 </div>
               </div>
             </motion.div>
@@ -230,7 +230,7 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = () => {
               className="pointer-events-none absolute inset-0"
               style={{
                 background:
-                  'radial-gradient(circle at 50% 45%, rgba(242, 100, 34, 0.16), transparent 62%)',
+                  'radial-gradient(circle at 50% 45%, rgba(209, 70, 47, 0.16), transparent 62%)',
               }}
             />
             <motion.svg
@@ -282,7 +282,7 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = () => {
               className="pointer-events-none absolute inset-0"
               style={{
                 background:
-                  'radial-gradient(circle at 86% 52%, rgba(242, 100, 34, 0.28), transparent 56%), radial-gradient(ellipse at 20% 25%, rgba(255, 255, 255, 0.05), transparent 55%)',
+                  'radial-gradient(circle at 86% 52%, rgba(209, 70, 47, 0.28), transparent 56%), radial-gradient(ellipse at 20% 25%, rgba(255, 255, 255, 0.05), transparent 55%)',
               }}
             />
             <div
@@ -291,14 +291,14 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = () => {
             >
               <DottedGlobe variant="dark" className="w-full h-full block" />
             </div>
-            <span className="relative z-10 inline-flex items-center gap-2.5 font-mono text-sm sm:text-base font-bold uppercase tracking-[0.16em] text-[#F26422]">
-              <span className="w-2 h-2 rounded-full bg-[#F26422]" />
+            <span className="relative z-10 inline-flex items-center gap-2.5 font-mono text-sm sm:text-base font-bold uppercase tracking-[0.16em] text-[#D1462F]">
+              <span className="w-2 h-2 rounded-full bg-[#D1462F]" />
               Our Vision
             </span>
             <div className="relative z-10 max-w-sm sm:max-w-md pr-20 sm:pr-32 space-y-1.5">
               <h3 className="font-hero-display text-2xl sm:text-[26px] font-bold tracking-tight text-white leading-tight">
                 Connected, intelligent systems for{' '}
-                <span className="font-serif-editorial italic font-normal text-[#F26422]">
+                <span className="font-serif-editorial italic font-normal text-[#D1462F]">
                   how the world works.
                 </span>
               </h3>
@@ -319,7 +319,7 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = () => {
               className="pointer-events-none absolute inset-0"
               style={{
                 background:
-                  'radial-gradient(circle at 80% 20%, rgba(242, 100, 34, 0.2), transparent 58%)',
+                  'radial-gradient(circle at 80% 20%, rgba(209, 70, 47, 0.2), transparent 58%)',
               }}
             />
             <div className="relative z-10 space-y-1.5">
@@ -343,7 +343,7 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = () => {
               className="pointer-events-none absolute inset-0"
               style={{
                 background:
-                  'radial-gradient(circle at 86% 52%, rgba(242, 100, 34, 0.28), transparent 56%), radial-gradient(ellipse at 20% 25%, rgba(255, 255, 255, 0.05), transparent 55%)',
+                  'radial-gradient(circle at 86% 52%, rgba(209, 70, 47, 0.28), transparent 56%), radial-gradient(ellipse at 20% 25%, rgba(255, 255, 255, 0.05), transparent 55%)',
               }}
             />
             <motion.div
@@ -363,7 +363,7 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = () => {
                     <stop offset="100%" stopColor="#161514" stopOpacity="0.85" />
                   </linearGradient>
                   <linearGradient id="prismDarkR" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stopColor="#F26422" stopOpacity="0.58" />
+                    <stop offset="0%" stopColor="#D1462F" stopOpacity="0.58" />
                     <stop offset="100%" stopColor="#161514" stopOpacity="0.9" />
                   </linearGradient>
                 </defs>
@@ -376,23 +376,23 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = () => {
                 <motion.circle
                   cy="74"
                   r="2.6"
-                  fill="#F26422"
+                  fill="#D1462F"
                   animate={prefersReducedMotion ? { cx: 190 } : { cx: [164, 214, 164] }}
                   transition={{ duration: 2.6, repeat: Infinity, ease: 'easeInOut' }}
                 />
                 <motion.circle
                   cy="86"
                   r="2.4"
-                  fill="#F26422"
+                  fill="#D1462F"
                   animate={prefersReducedMotion ? { cx: 180 } : { cx: [214, 164, 214] }}
                   transition={{ duration: 3.1, repeat: Infinity, ease: 'easeInOut' }}
                 />
-                <circle cx="118" cy="122" r="2.2" fill="#F26422" />
+                <circle cx="118" cy="122" r="2.2" fill="#D1462F" />
               </motion.svg>
             </motion.div>
 
-            <span className="relative z-10 inline-flex items-center gap-2.5 font-mono text-sm sm:text-base font-bold uppercase tracking-[0.16em] text-[#F26422]">
-              <span className="w-2 h-2 rounded-full bg-[#F26422]" />
+            <span className="relative z-10 inline-flex items-center gap-2.5 font-mono text-sm sm:text-base font-bold uppercase tracking-[0.16em] text-[#D1462F]">
+              <span className="w-2 h-2 rounded-full bg-[#D1462F]" />
               Our Mission
             </span>
             <div className="relative z-10 max-w-md pr-20 sm:pr-32 space-y-1.5">
@@ -416,7 +416,7 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = () => {
               className="pointer-events-none absolute inset-0"
               style={{
                 background:
-                  'radial-gradient(ellipse at 50% 100%, rgba(242, 100, 34, 0.16), transparent 62%)',
+                  'radial-gradient(ellipse at 50% 100%, rgba(209, 70, 47, 0.16), transparent 62%)',
               }}
             />
             <div className="relative z-10 space-y-1.5">
@@ -440,7 +440,7 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = () => {
               className="pointer-events-none absolute inset-0"
               style={{
                 background:
-                  'radial-gradient(circle at 22% 85%, rgba(242, 100, 34, 0.24), transparent 54%), radial-gradient(circle at 82% 20%, rgba(255, 255, 255, 0.06), transparent 52%)',
+                  'radial-gradient(circle at 22% 85%, rgba(209, 70, 47, 0.24), transparent 54%), radial-gradient(circle at 82% 20%, rgba(255, 255, 255, 0.06), transparent 52%)',
               }}
             />
             <motion.svg
@@ -459,8 +459,8 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = () => {
               <line x1="100" y1="116" x2="100" y2="160" stroke="currentColor" strokeWidth="0.6" />
               <line x1="0" y1="80" x2="58" y2="80" stroke="currentColor" strokeWidth="0.6" />
               <line x1="142" y1="80" x2="200" y2="80" stroke="currentColor" strokeWidth="0.6" />
-              <circle cx="58" cy="44" r="2.2" fill="#F26422" />
-              <circle cx="142" cy="116" r="2.2" fill="#F26422" />
+              <circle cx="58" cy="44" r="2.2" fill="#D1462F" />
+              <circle cx="142" cy="116" r="2.2" fill="#D1462F" />
             </motion.svg>
           </ZoomOutCell>
         </div>

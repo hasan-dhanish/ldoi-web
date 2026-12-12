@@ -140,7 +140,7 @@ export const ReactiveContactBuddy: React.FC<ReactiveContactBuddyProps> = ({
                       opacity: 0,
                     }}
                     transition={{ duration: 0.55, ease: 'easeOut' }}
-                    className="absolute w-2.5 h-2.5 rounded-full bg-[#F26422]"
+                    className="absolute w-2.5 h-2.5 rounded-full bg-[#D1462F]"
                   />
                 );
               })}
@@ -176,7 +176,7 @@ export const ReactiveContactBuddy: React.FC<ReactiveContactBuddyProps> = ({
             cx="115"
             cy="17"
             r="9"
-            fill={submitted ? '#10B981' : '#F26422'}
+            fill={submitted ? '#10B981' : '#D1462F'}
             stroke="#181716"
             strokeWidth="4"
           />
@@ -188,7 +188,7 @@ export const ReactiveContactBuddy: React.FC<ReactiveContactBuddyProps> = ({
             width="18"
             height="48"
             rx="9"
-            fill="#F26422"
+            fill="#D1462F"
             stroke="#181716"
             strokeWidth="5"
           />
@@ -198,7 +198,7 @@ export const ReactiveContactBuddy: React.FC<ReactiveContactBuddyProps> = ({
             width="18"
             height="48"
             rx="9"
-            fill="#F26422"
+            fill="#D1462F"
             stroke="#181716"
             strokeWidth="5"
           />
@@ -278,14 +278,14 @@ export const ReactiveContactBuddy: React.FC<ReactiveContactBuddyProps> = ({
           )}
 
           {/* Rosy Cheeks */}
-          <ellipse cx="66" cy="133" rx="8" ry="4.5" fill="#F26422" fillOpacity="0.35" />
-          <ellipse cx="164" cy="133" rx="8" ry="4.5" fill="#F26422" fillOpacity="0.35" />
+          <ellipse cx="66" cy="133" rx="8" ry="4.5" fill="#D1462F" fillOpacity="0.35" />
+          <ellipse cx="164" cy="133" rx="8" ry="4.5" fill="#D1462F" fillOpacity="0.35" />
 
           {/* Expressive Mouth */}
           {submitted ? (
             <path
               d="M96 134 Q115 152 134 134"
-              stroke="#F26422"
+              stroke="#D1462F"
               strokeWidth="5.5"
               strokeLinecap="round"
               fill="none"

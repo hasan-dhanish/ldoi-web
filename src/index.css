@@ -8,8 +8,8 @@
   --color-muted: #E5DDD0;
   --color-muted-foreground: #3F3A34;
   --color-border: rgba(24, 23, 22, 0.12);
-  --color-ring: #F26422;
-  --color-chart-1: #F26422;
+  --color-ring: #D1462F;
+  --color-chart-1: #D1462F;
   --color-chart-2: #181716;
   --color-chart-3: #064E3B;
   --color-chart-4: #D97706;
@@ -50,7 +50,8 @@
 }
 
 .font-serif-editorial {
-  font-family: "Instrument Serif", Georgia, Cambria, "Times New Roman", serif;
+  font-family: "Plus Jakarta Sans", "Manrope", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-style: normal;
 }
 
 .font-hero-display {
@@ -58,7 +59,7 @@
 }
 
 .font-poster-block {
-  font-family: "Bebas Neue", "Plus Jakarta Sans", sans-serif;
+  font-family: "Anton", "Bebas Neue", "Impact", "Plus Jakarta Sans", sans-serif;
 }
 
 .tabular-nums {
@@ -74,6 +75,17 @@
   box-shadow:
     0 12px 32px -12px rgba(9, 9, 11, 0.42),
     0 1px 0 0 rgba(255, 255, 255, 0.2) inset;
+}
+
+/* Floating Glass Navigation - Two-Color Sage Theme (#E5E8CE + #789575) */
+.glass-nav-sage {
+  background: rgba(229, 232, 206, 0.72);
+  -webkit-backdrop-filter: blur(20px) saturate(1.35);
+  backdrop-filter: blur(20px) saturate(1.35);
+  border: 1px solid rgba(120, 149, 117, 0.35);
+  box-shadow:
+    0 12px 30px -12px rgba(30, 38, 29, 0.16),
+    0 1px 0 0 rgba(255, 255, 255, 0.55) inset;
 }
 
 .glass-curved-strip {

@@ -14,6 +14,7 @@ import {
   GraduationCap,
   CreditCard,
   Cpu,
+  MessageSquare,
 } from 'lucide-react';
 
 export type SitePage = 'home' | 'school-erp' | 'pos' | 'biometric' | 'about';
@@ -68,7 +69,7 @@ export const TopNav: React.FC<TopNavProps> = ({
 }) => {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [productsOpen, setProductsOpen] = useState(false);
-  const [mobileProductsOpen, setMobileProductsOpen] = useState(true);
+  const [mobileProductsOpen, setMobileProductsOpen] = useState(false);
   const prefersReducedMotion = useReducedMotion();
   const closeTimeoutRef = useRef<number | null>(null);
 
@@ -76,7 +77,7 @@ export const TopNav: React.FC<TopNavProps> = ({
   const leftRef = useRef<HTMLButtonElement>(null);
   const centerRef = useRef<HTMLDivElement>(null);
   const rightRef = useRef<HTMLDivElement>(null);
-  const mobileBtnRef = useRef<HTMLButtonElement>(null);
+  const mobileBtnRef = useRef<HTMLDivElement>(null);
 
   const leftShiftMv = useMotionValue(0);
   const rightShiftMv = useMotionValue(0);
@@ -212,6 +213,14 @@ export const TopNav: React.FC<TopNavProps> = ({
     }
   };
 
+  const isHome = activePage === 'home';
+  const navShellClass = isHome ? 'glass-nav-sage' : 'glass-nav-top';
+  const navTextClass = isHome ? 'text-[#1E261D]' : 'text-[#F8FAFC]';
+  const navLinkClass = isHome
+    ? 'text-[#1E261D]/85 hover:text-[#1E261D] hover:bg-[#789575]/18'
+    : 'text-white/90 hover:text-white hover:bg-white/12';
+  const navDividerClass = isHome ? 'bg-[#789575]/35' : 'bg-white/18';
+
   return (
     <motion.header
       style={{ top: headerTop }}
@@ -229,7 +238,7 @@ export const TopNav: React.FC<TopNavProps> = ({
             opacity: notchShellOpacity,
             scaleX: notchShellScaleX,
           }}
-          className="pointer-events-none absolute left-1/2 -translate-x-1/2 top-0 bottom-0 -z-10 max-w-[calc(100vw-1rem)] glass-nav-top !border-t-0 rounded-t-none rounded-b-[22px]"
+          className={`pointer-events-none absolute left-1/2 -translate-x-1/2 top-0 bottom-0 -z-10 max-w-[calc(100vw-1rem)] ${navShellClass} !border-t-0 rounded-t-none rounded-b-[28px]`}
         />
 
         {/* Brand Wordmark (glides smoothly from left edge toward center) */}
@@ -238,17 +247,17 @@ export const TopNav: React.FC<TopNavProps> = ({
           style={{ x: leftX }}
           type="button"
           onClick={() => onNavigate('home', 'top')}
-          className="relative pointer-events-auto flex items-center gap-2.5 px-3.5 py-1 rounded-2xl text-[#F8FAFC] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D9FF43]"
+          className={`relative pointer-events-auto flex items-center gap-2.5 px-4 py-1 rounded-full ${navTextClass} cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#789575]`}
         >
           <motion.span
             aria-hidden="true"
             style={{ opacity: pillBgOpacity }}
-            className="pointer-events-none absolute inset-0 -z-10 glass-nav-top rounded-2xl"
+            className={`pointer-events-none absolute inset-0 -z-10 ${navShellClass} rounded-full`}
           />
           <img
             src="brand/elldo-icon-dark.svg"
             alt="Elldo Tech Logo"
-            className="w-6 h-6 rounded-lg object-contain ring-1 ring-white/15 shrink-0"
+            className="w-6 h-6 rounded-full object-contain ring-1 ring-black/10 shrink-0"
           />
           <span className="text-[17px] font-bold tracking-tight">Elldo Tech</span>
         </motion.button>
@@ -263,33 +272,33 @@ export const TopNav: React.FC<TopNavProps> = ({
           <motion.span
             aria-hidden="true"
             style={{ opacity: dividerOpacity }}
-            className="pointer-events-none absolute -left-2.5 top-1/2 -translate-y-1/2 h-5 w-px bg-white/18"
+            className={`pointer-events-none absolute -left-2.5 top-1/2 -translate-y-1/2 h-5 w-px ${navDividerClass}`}
           />
           {/* Right Notch Divider */}
           <motion.span
             aria-hidden="true"
             style={{ opacity: dividerOpacity }}
-            className="pointer-events-none absolute -right-2.5 top-1/2 -translate-y-1/2 h-5 w-px bg-white/18"
+            className={`pointer-events-none absolute -right-2.5 top-1/2 -translate-y-1/2 h-5 w-px ${navDividerClass}`}
           />
 
           <nav
             aria-label="Primary Navigation"
-            className="relative flex items-center gap-1 rounded-2xl px-3 py-1 text-white"
+            className={`relative flex items-center gap-1 rounded-full px-2.5 py-1 ${navTextClass}`}
           >
             <motion.span
               aria-hidden="true"
               style={{ opacity: pillBgOpacity }}
-              className="pointer-events-none absolute inset-0 -z-10 glass-nav-top rounded-2xl"
+              className={`pointer-events-none absolute inset-0 -z-10 ${navShellClass} rounded-full`}
             />
             <button
               type="button"
               onClick={() => onNavigate('home', 'top')}
-              className="px-3.5 py-1.5 rounded-xl text-[14px] font-medium text-white/90 hover:text-white hover:bg-white/12 transition-colors cursor-pointer"
+              className={`px-3.5 py-1.5 rounded-full text-[14px] font-medium transition-colors cursor-pointer ${navLinkClass}`}
             >
               Home
             </button>
 
-            <span aria-hidden="true" className="h-3.5 w-px bg-white/18" />
+            <span aria-hidden="true" className={`h-3.5 w-px ${navDividerClass}`} />
 
             <button
               type="button"
@@ -300,7 +309,7 @@ export const TopNav: React.FC<TopNavProps> = ({
                 setProductsOpen(false);
                 onNavigate('home', 'products');
               }}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-[14px] font-medium text-white/90 hover:text-white hover:bg-white/12 transition-colors cursor-pointer"
+              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[14px] font-medium transition-colors cursor-pointer ${navLinkClass}`}
             >
               <span>Products</span>
               <ChevronDown
@@ -310,25 +319,25 @@ export const TopNav: React.FC<TopNavProps> = ({
               />
             </button>
 
-            <span aria-hidden="true" className="h-3.5 w-px bg-white/18" />
+            <span aria-hidden="true" className={`h-3.5 w-px ${navDividerClass}`} />
 
             <button
               type="button"
               onClick={() => onNavigate('home', 'solutions')}
-              className="px-3.5 py-1.5 rounded-xl text-[14px] font-medium text-white/90 hover:text-white hover:bg-white/12 transition-colors cursor-pointer"
+              className={`px-3.5 py-1.5 rounded-full text-[14px] font-medium transition-colors cursor-pointer ${navLinkClass}`}
             >
               Solutions
             </button>
 
-            <span aria-hidden="true" className="h-3.5 w-px bg-white/18" />
+            <span aria-hidden="true" className={`h-3.5 w-px ${navDividerClass}`} />
 
             <button
               type="button"
               onClick={() => onNavigate('about')}
-              className={`px-3.5 py-1.5 rounded-xl text-[14px] font-medium transition-colors cursor-pointer ${
+              className={`px-3.5 py-1.5 rounded-full text-[14px] font-medium transition-colors cursor-pointer ${
                 activePage === 'about'
                   ? 'bg-white/15 text-white'
-                  : 'text-white/90 hover:text-white hover:bg-white/12'
+                  : navLinkClass
               }`}
             >
               About Us
@@ -339,7 +348,7 @@ export const TopNav: React.FC<TopNavProps> = ({
             <div
               role="menu"
               onMouseEnter={openProducts}
-              className="absolute left-1/2 -translate-x-1/2 top-full mt-2.5 min-w-[185px] rounded-2xl glass-nav-top p-1.5 text-left space-y-0.5"
+              className={`absolute left-1/2 -translate-x-1/2 top-full mt-2.5 min-w-[185px] rounded-2xl ${navShellClass} p-1.5 text-left space-y-0.5`}
             >
               {PRODUCT_ITEMS.map((item) => {
                 const isSelected =
@@ -353,8 +362,10 @@ export const TopNav: React.FC<TopNavProps> = ({
                     onClick={() => handleProductClick(item)}
                     className={`w-full text-left px-3.5 py-2 rounded-xl text-[13px] font-medium transition-colors cursor-pointer whitespace-nowrap ${
                       isSelected
-                        ? 'bg-white/15 text-white'
-                        : 'text-white/90 hover:text-white hover:bg-white/12'
+                        ? isHome
+                          ? 'bg-[#789575]/25 text-[#1E261D]'
+                          : 'bg-white/15 text-white'
+                        : navLinkClass
                     }`}
                   >
                     {item.name}
@@ -374,25 +385,27 @@ export const TopNav: React.FC<TopNavProps> = ({
           <button
             type="button"
             onClick={onOpenDemoModal}
-            className="group relative overflow-hidden inline-flex items-center gap-2.5 pl-4 pr-2 py-1 rounded-2xl text-[13.5px] font-semibold text-[#F8FAFC] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D9FF43]"
+            className={`group relative overflow-hidden inline-flex items-center gap-2.5 pl-4 pr-2 py-1 rounded-full text-[13.5px] font-semibold cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#789575] ${
+              isHome ? 'text-[#1E261D] hover:text-white' : 'text-[#F8FAFC]'
+            }`}
           >
             <motion.span
               aria-hidden="true"
               style={{ opacity: pillBgOpacity }}
-              className="pointer-events-none absolute inset-0 -z-10 glass-nav-top rounded-2xl"
+              className={`pointer-events-none absolute inset-0 -z-10 ${navShellClass} rounded-full`}
             />
             <span
               aria-hidden="true"
               className={`pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[14] ${
-                activePage === 'home' ? 'bg-[#F25C19]' : 'bg-[#064E3B]'
+                isHome ? 'bg-[#789575]' : 'bg-[#064E3B]'
               }`}
             />
-            <span className="relative z-10">Book a Call</span>
+            <span className="relative z-10 transition-colors duration-300">Book a Call</span>
             <span
               aria-hidden="true"
               className={`relative z-10 w-7 h-7 rounded-full flex items-center justify-center border transition-transform duration-300 group-hover:translate-x-0.5 group-hover:border-transparent ${
-                activePage === 'home'
-                  ? 'text-white border-[#F25C19]/45'
+                isHome
+                  ? 'text-white border-[#789575]/55'
                   : 'text-[#D9FF43] border-[#10B981]/35'
               }`}
             >
@@ -401,39 +414,48 @@ export const TopNav: React.FC<TopNavProps> = ({
           </button>
         </motion.div>
 
-        {/* Mobile Toggle */}
-        <motion.button
+        {/* Mobile Actions: Contact Icon (fades out on scroll) + Menu Toggle */}
+        <motion.div
           ref={mobileBtnRef}
           style={{ x: rightX }}
-          type="button"
-          onClick={() => setMobileOpen((prev) => !prev)}
-          aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
-          aria-expanded={mobileOpen}
-          className="relative md:hidden pointer-events-auto p-2 rounded-xl text-white transition-colors cursor-pointer"
+          className="md:hidden pointer-events-auto flex items-center gap-2"
         >
-          <motion.span
-            aria-hidden="true"
+          <motion.button
+            type="button"
+            onClick={onOpenDemoModal}
+            aria-label="Contact Us"
             style={{ opacity: pillBgOpacity }}
-            className="pointer-events-none absolute inset-0 -z-10 glass-nav-top rounded-xl"
-          />
-          {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-        </motion.button>
+            className={`relative p-2 rounded-full text-white transition-colors cursor-pointer ${
+              isHome
+                ? 'bg-[#789575] hover:bg-[#647F61]'
+                : 'bg-[#064E3B] hover:bg-[#053E2F]'
+            }`}
+          >
+            <MessageSquare className="w-4 h-4" />
+          </motion.button>
+
+          <button
+            type="button"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={mobileOpen}
+            className={`relative p-2 rounded-full transition-colors cursor-pointer ${navTextClass}`}
+          >
+            <motion.span
+              aria-hidden="true"
+              style={{ opacity: pillBgOpacity }}
+              className={`pointer-events-none absolute inset-0 -z-10 ${navShellClass} rounded-full`}
+            />
+            {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
+        </motion.div>
       </div>
 
       {/* Mobile Drawer */}
       {mobileOpen && (
-        <div className="md:hidden pointer-events-auto mx-auto max-w-7xl mt-2 rounded-2xl p-3 bg-[#09090B]/95 backdrop-blur-xl border border-white/15 text-[#F8FAFC] shadow-2xl space-y-1">
-          <button
-            type="button"
-            onClick={() => {
-              setMobileOpen(false);
-              onNavigate('home', 'top');
-            }}
-            className="w-full text-left block px-3 py-2.5 rounded-xl text-sm font-medium text-white/90 hover:bg-white/10 hover:text-white cursor-pointer"
-          >
-            Home
-          </button>
-
+        <div
+          className={`md:hidden pointer-events-auto mx-auto max-w-7xl mt-2.5 rounded-2xl p-3 ${navShellClass} ${navTextClass} shadow-2xl space-y-1`}
+        >
           {/* Mobile Products Accordion */}
           <div>
             <button
@@ -455,21 +477,9 @@ export const TopNav: React.FC<TopNavProps> = ({
                     key={item.id}
                     type="button"
                     onClick={() => handleProductClick(item)}
-                    className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs font-medium bg-white/[0.04] hover:bg-white/10 text-white/90 cursor-pointer"
+                    className="w-full text-left px-3 py-2 rounded-xl text-xs font-medium bg-white/[0.04] hover:bg-white/10 text-white/90 cursor-pointer"
                   >
-                    <span className="flex items-center gap-2">
-                      <span className="text-[#10B981]">{item.icon}</span>
-                      <span>{item.name}</span>
-                    </span>
-                    <span
-                      className={`text-[9px] font-bold uppercase px-1.5 py-0.5 rounded ${
-                        item.status === 'Live'
-                          ? 'bg-[#D9FF43] text-[#09090B]'
-                          : 'bg-white/10 text-white/60'
-                      }`}
-                    >
-                      {item.status}
-                    </span>
+                    {item.name}
                   </button>
                 ))}
               </div>
@@ -497,24 +507,6 @@ export const TopNav: React.FC<TopNavProps> = ({
           >
             About Us
           </button>
-
-          <div className="pt-2 border-t border-white/15">
-            <button
-              type="button"
-              onClick={() => {
-                setMobileOpen(false);
-                onOpenDemoModal();
-              }}
-              className={`w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold text-[#F8FAFC] cursor-pointer ${
-                activePage === 'home'
-                  ? 'bg-[#F25C19] hover:bg-[#D94A0B]'
-                  : 'bg-[#064E3B] hover:bg-[#053E2F]'
-              }`}
-            >
-              <span>Book a Call</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
-          </div>
         </div>
       )}
     </motion.header>

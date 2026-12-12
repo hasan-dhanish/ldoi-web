@@ -153,19 +153,19 @@ export const CompanyHomeHero: React.FC<CompanyHomeHeroProps> = ({
         >
           {/* Orange Eyebrow + Hairline Accent */}
           <div className="flex items-center gap-3">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#F26422] whitespace-nowrap">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#D1462F] whitespace-nowrap">
               SMARTER SOLUTIONS. STRONGER INSTITUTIONS.
             </p>
             <span
               aria-hidden="true"
-              className="hidden sm:block h-px flex-1 max-w-[90px] bg-[#F26422]/40"
+              className="hidden sm:block h-px flex-1 max-w-[90px] bg-[#D1462F]/40"
             />
           </div>
 
           <h1 className="font-hero-display text-[42px] sm:text-[56px] lg:text-[60px] xl:text-[70px] font-bold tracking-[-0.03em] leading-[1.01] text-[#092A2A]">
             <span className="block xl:whitespace-nowrap">Connected systems.</span>
             <span className="block">Beautifully</span>
-            <span className="block font-serif-editorial italic font-normal text-[#F26422] text-[1.1em] tracking-normal mt-0.5">
+            <span className="block font-serif-editorial italic font-normal text-[#D1462F] text-[1.1em] tracking-normal mt-0.5">
               engineered.
             </span>
           </h1>
@@ -186,16 +186,16 @@ export const CompanyHomeHero: React.FC<CompanyHomeHeroProps> = ({
               }}
             >
               <span>Explore Our Products</span>
-              <ArrowRight className="w-4 h-4 text-[#F26422] transition-transform duration-200 group-hover:translate-x-1" />
+              <ArrowRight className="w-4 h-4 text-[#D1462F] transition-transform duration-200 group-hover:translate-x-1" />
             </button>
 
             <button
               type="button"
               onClick={onWatchOverview}
-              className="group inline-flex items-center gap-2.5 px-2 py-2 rounded-xl text-sm font-semibold text-[#092A2A] hover:text-[#F26422] transition-colors cursor-pointer"
+              className="group inline-flex items-center gap-2.5 px-2 py-2 rounded-xl text-sm font-semibold text-[#092A2A] hover:text-[#D1462F] transition-colors cursor-pointer"
             >
-              <span className="w-9 h-9 rounded-full border border-[#092A2A]/20 bg-white/80 group-hover:border-[#F26422]/50 group-hover:bg-white flex items-center justify-center transition-colors shadow-2xs">
-                <Play className="w-3.5 h-3.5 fill-[#092A2A] text-[#092A2A] group-hover:fill-[#F26422] group-hover:text-[#F26422] ml-0.5 transition-colors" />
+              <span className="w-9 h-9 rounded-full border border-[#092A2A]/20 bg-white/80 group-hover:border-[#D1462F]/50 group-hover:bg-white flex items-center justify-center transition-colors shadow-2xs">
+                <Play className="w-3.5 h-3.5 fill-[#092A2A] text-[#092A2A] group-hover:fill-[#D1462F] group-hover:text-[#D1462F] ml-0.5 transition-colors" />
               </span>
               <span>Watch Overview</span>
             </button>
@@ -365,7 +365,7 @@ export const CompanyHomeHero: React.FC<CompanyHomeHeroProps> = ({
                       <aside className="w-24 sm:w-32 bg-[#092A2A] text-[#F6F2EA] p-2.5 flex flex-col justify-between shrink-0">
                         <div className="space-y-2.5">
                           <div className="flex items-center gap-1.5 px-1">
-                            <span className="w-4 h-4 rounded bg-[#F26422] flex items-center justify-center text-[9px] font-bold text-white">
+                            <span className="w-4 h-4 rounded bg-[#D1462F] flex items-center justify-center text-[9px] font-bold text-white">
                               L
                             </span>
                             <span className="text-[10px] font-bold tracking-tight">
@@ -375,7 +375,7 @@ export const CompanyHomeHero: React.FC<CompanyHomeHeroProps> = ({
 
                           <nav className="space-y-0.5 text-[9px]">
                             <div className="flex items-center gap-1.5 px-2 py-1.5 rounded-md bg-white/14 text-white font-semibold">
-                              <LayoutDashboard className="w-2.5 h-2.5 text-[#F26422] shrink-0" />
+                              <LayoutDashboard className="w-2.5 h-2.5 text-[#D1462F] shrink-0" />
                               <span className="truncate">Dashboard</span>
                             </div>
                             <div className="flex items-center gap-1.5 px-2 py-1 rounded-md text-white/65">
@@ -564,7 +564,7 @@ export const CompanyHomeHero: React.FC<CompanyHomeHeroProps> = ({
                                 <div className="text-[13px] font-bold text-[#092A2A] tabular-nums">
                                   94.2%
                                 </div>
-                                <div className="text-[7px] text-[#F26422] font-semibold">
+                                <div className="text-[7px] text-[#D1462F] font-semibold">
                                   +2.4% vs Term 1
                                 </div>
                               </div>
@@ -586,7 +586,7 @@ export const CompanyHomeHero: React.FC<CompanyHomeHeroProps> = ({
                                   cy="18"
                                   r="14"
                                   fill="none"
-                                  stroke="#F26422"
+                                  stroke="#D1462F"
                                   strokeWidth="4"
                                   strokeDasharray="82 100"
                                   strokeLinecap="round"
@@ -603,7 +603,7 @@ export const CompanyHomeHero: React.FC<CompanyHomeHeroProps> = ({
                                 <span className="text-[#092A2A] font-medium">
                                   Mid-Term Exams
                                 </span>
-                                <span className="text-[#F26422] font-semibold">
+                                <span className="text-[#D1462F] font-semibold">
                                   12 May
                                 </span>
                               </div>

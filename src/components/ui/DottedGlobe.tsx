@@ -207,9 +207,9 @@ export const DottedGlobe: React.FC<DottedGlobeProps> = ({
 
       // Soft outer orange-tinted atmospheric halo
       const halo = ctx.createRadialGradient(cx, cy, radius * 0.82, cx, cy, radius * 1.18);
-      halo.addColorStop(0, isDark ? 'rgba(242, 100, 34, 0.22)' : 'rgba(242, 100, 34, 0.12)');
-      halo.addColorStop(0.55, isDark ? 'rgba(242, 100, 34, 0.07)' : 'rgba(242, 100, 34, 0.04)');
-      halo.addColorStop(1, 'rgba(242, 100, 34, 0)');
+      halo.addColorStop(0, isDark ? 'rgba(209, 70, 47, 0.22)' : 'rgba(209, 70, 47, 0.12)');
+      halo.addColorStop(0.55, isDark ? 'rgba(209, 70, 47, 0.07)' : 'rgba(209, 70, 47, 0.04)');
+      halo.addColorStop(1, 'rgba(209, 70, 47, 0)');
       ctx.fillStyle = halo;
       ctx.beginPath();
       ctx.arc(cx, cy, radius * 1.18, 0, Math.PI * 2);
@@ -301,7 +301,7 @@ export const DottedGlobe: React.FC<DottedGlobeProps> = ({
           const activeAlpha = Math.min(0.95, baseAlpha + wave * 0.72 * Math.max(0.2, p.z + 0.2));
           const dotSize = Math.max(1, radius * (0.009 + wave * 0.011));
 
-          ctx.fillStyle = `rgba(242, 100, 34, ${activeAlpha.toFixed(3)})`;
+          ctx.fillStyle = `rgba(209, 70, 47, ${activeAlpha.toFixed(3)})`;
           ctx.beginPath();
           ctx.arc(cx + p.x * radius, cy + p.y * radius, dotSize, 0, Math.PI * 2);
           ctx.fill();
@@ -318,13 +318,13 @@ export const DottedGlobe: React.FC<DottedGlobeProps> = ({
         const fade = Math.min(1, p.z * 2.2);
 
         // Outer ring
-        ctx.fillStyle = `rgba(242, 100, 34, ${(0.22 * fade).toFixed(3)})`;
+        ctx.fillStyle = `rgba(209, 70, 47, ${(0.22 * fade).toFixed(3)})`;
         ctx.beginPath();
         ctx.arc(px, py, Math.max(4, radius * 0.045), 0, Math.PI * 2);
         ctx.fill();
 
         // Core dot
-        ctx.fillStyle = `rgba(242, 100, 34, ${fade.toFixed(3)})`;
+        ctx.fillStyle = `rgba(209, 70, 47, ${fade.toFixed(3)})`;
         ctx.beginPath();
         ctx.arc(px, py, Math.max(2.2, radius * 0.024), 0, Math.PI * 2);
         ctx.fill();

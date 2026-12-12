@@ -193,7 +193,7 @@ const drawCardCanvas = (proj: CarouselProject) => {
   }
   ctx.restore();
 
-  // Top-right stat pill with #F26422 dot (menu bar CTA accent)
+  // Top-right stat pill with #D1462F dot (menu bar CTA accent)
   ctx.font =
     '600 21px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
   const statWidth = ctx.measureText(proj.stat).width;
@@ -210,10 +210,10 @@ const drawCardCanvas = (proj: CarouselProject) => {
   ctx.strokeStyle = 'rgba(255, 255, 255, 0.24)';
   ctx.stroke();
 
-  // Orange dot
+  // Sage accent dot
   ctx.beginPath();
   ctx.arc(pillX + 18, pillY + pillH / 2, 5, 0, Math.PI * 2);
-  ctx.fillStyle = '#F26422';
+  ctx.fillStyle = '#789575';
   ctx.fill();
 
   // Stat text
@@ -506,7 +506,7 @@ export const CurvedProjectCarousel: React.FC<CurvedProjectCarouselProps> = ({
       {/* Soft ambient floor glow */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-10 bottom-3 h-20 rounded-full bg-[#F26422]/15 blur-2xl"
+        className="pointer-events-none absolute inset-x-10 bottom-3 h-20 rounded-full bg-[#D1462F]/15 blur-2xl"
       />
 
       {fallback ? (
@@ -516,9 +516,9 @@ export const CurvedProjectCarousel: React.FC<CurvedProjectCarouselProps> = ({
             return (
               <div
                 key={proj.title}
-                className="rounded-2xl bg-[#181716] p-3.5 text-[#F6F2EA] border border-[#F26422]/30"
+                className="rounded-2xl bg-[#181716] p-3.5 text-[#F6F2EA] border border-[#D1462F]/30"
               >
-                <Icon className="w-4 h-4 text-[#F26422] mb-2" />
+                <Icon className="w-4 h-4 text-[#D1462F] mb-2" />
                 <p className="text-xs font-bold">{proj.title}</p>
                 <p className="text-[10px] text-white/60">{proj.sub}</p>
               </div>

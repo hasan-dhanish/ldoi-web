@@ -29,7 +29,7 @@ export const SiteLoader: React.FC = () => {
     let timedOut = false;
 
     const startTime = performance.now();
-    const minHoldMs = 150;
+    const minHoldMs = 900;
 
     // 1. Window load
     const onWindowLoad = () => {
@@ -154,54 +154,108 @@ export const SiteLoader: React.FC = () => {
   const isRevealing = phase === 'revealing';
 
   return (
-    <motion.div
+    <div
       aria-hidden="true"
-      initial={{ y: '0%' }}
-      animate={{ y: isRevealing ? '-100%' : '0%' }}
-      transition={{ duration: 0.78, ease: [0.76, 0, 0.24, 1] }}
-      onAnimationComplete={() => {
-        if (isRevealing) setPhase('done');
-      }}
-      className={`fixed inset-0 z-[100] bg-[#181716] text-[#F6F2EA] flex flex-col justify-between p-6 sm:p-10 ${
+      className={`fixed inset-0 z-[100] overflow-hidden ${
         isRevealing ? 'pointer-events-none' : 'pointer-events-auto'
       }`}
     >
-      {/* Top-Left Brand Mark */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-[#242220] border border-white/10 flex items-center justify-center">
-            <span className="w-3.5 h-3.5 rounded-[3px] border-2 border-[#F26422]" />
-          </div>
-          <span className="font-hero-display text-lg font-bold tracking-tight text-[#F6F2EA]">
-            LDOI
-          </span>
-        </div>
-        <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#F6F2EA]/45">
-          Cloud + Edge
-        </span>
-      </div>
+      {/* Expanding Circular Iris Opening From the Center Logo */}
+      <motion.div
+        initial={{ width: 0, height: 0 }}
+        animate={
+          isRevealing
+            ? { width: '165vmax', height: '165vmax' }
+            : { width: 0, height: 0 }
+        }
+        transition={{ duration: 0.85, ease: [0.76, 0, 0.24, 1] }}
+        onAnimationComplete={() => {
+          if (isRevealing) setPhase('done');
+        }}
+        style={{
+          boxShadow: '0 0 0 150vmax #1E261D',
+        }}
+        className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#789575]/45"
+      />
 
-      {/* Bottom-Right Oversized Counter + Full-Width Hairline Progress */}
-      <div className="space-y-4">
-        <div className="flex items-end justify-between gap-4">
-          <span className="text-xs font-mono uppercase tracking-[0.18em] text-[#F6F2EA]/50">
-            Initializing systems
+      {/* Centered Elldo Tech Logo Draw-In & Wordmark */}
+      <motion.div
+        initial={{ opacity: 1, scale: 1 }}
+        animate={
+          isRevealing
+            ? { opacity: 0, scale: 1.28 }
+            : { opacity: 1, scale: 1 }
+        }
+        transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+        className="relative z-10 w-full h-full flex flex-col items-center justify-center px-6 select-none"
+      >
+        <div className="relative flex items-center justify-center w-28 h-28 sm:w-32 sm:h-32 rounded-3xl bg-[#243023] border border-[#789575]/35 shadow-[0_24px_60px_-16px_rgba(0,0,0,0.55)]">
+          {/* Subtle Sage Halo */}
+          <motion.span
+            aria-hidden="true"
+            initial={{ opacity: 0, scale: 0.85 }}
+            animate={{ opacity: [0.25, 0.65, 0.35], scale: [0.95, 1.06, 1] }}
+            transition={{ duration: 1.4, ease: 'easeInOut' }}
+            className="pointer-events-none absolute -inset-3 rounded-[28px] border border-[#789575]/30"
+          />
+
+          {/* Elldo Tech SVG Mark Drawing In */}
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 1024 1024"
+            fill="none"
+            className="w-16 h-16 sm:w-20 sm:h-20"
+          >
+            <motion.path
+              d="M 426 420 L 426 244 L 580 244 A 188 188 0 0 1 580 620 L 426 620 L 426 580"
+              stroke="#E5E8CE"
+              strokeWidth="92"
+              strokeLinecap="square"
+              strokeLinejoin="miter"
+              initial={{ pathLength: 0, opacity: 0.3 }}
+              animate={{ pathLength: 1, opacity: 1 }}
+              transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+            />
+            <motion.path
+              d="M 556 432 L 246 432 L 246 780 L 604 780"
+              stroke="#789575"
+              strokeWidth="92"
+              strokeLinecap="square"
+              strokeLinejoin="miter"
+              initial={{ pathLength: 0, opacity: 0.3 }}
+              animate={{ pathLength: 1, opacity: 1 }}
+              transition={{
+                duration: 0.65,
+                delay: 0.16,
+                ease: [0.22, 1, 0.36, 1],
+              }}
+            />
+          </svg>
+        </div>
+
+        {/* Brand Name + Minimal Progress */}
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
+          className="mt-6 flex flex-col items-center gap-2.5"
+        >
+          <span className="font-hero-display text-xl sm:text-2xl font-bold tracking-[-0.02em] text-[#E5E8CE]">
+            Elldo Tech
           </span>
-          <div className="font-hero-display text-6xl sm:text-8xl font-bold tracking-[-0.04em] leading-none tabular-nums">
-            {String(progress).padStart(2, '0')}
-            <span className="text-[#F26422] font-serif-editorial italic font-normal text-[0.6em] ml-1">
-              %
+          <div className="flex items-center gap-3">
+            <div className="w-28 h-[2px] bg-[#E5E8CE]/15 overflow-hidden rounded-full">
+              <div
+                className="h-full bg-[#789575] transition-[width] duration-75 ease-out"
+                style={{ width: `${progress}%` }}
+              />
+            </div>
+            <span className="text-[11px] font-mono tabular-nums text-[#E5E8CE]/60">
+              {String(progress).padStart(2, '0')}%
             </span>
           </div>
-        </div>
-
-        <div className="w-full h-[2px] bg-white/10 overflow-hidden rounded-full">
-          <div
-            className="h-full bg-[#F26422] transition-[width] duration-75 ease-out"
-            style={{ width: `${progress}%` }}
-          />
-        </div>
-      </div>
-    </motion.div>
+        </motion.div>
+      </motion.div>
+    </div>
   );
 };

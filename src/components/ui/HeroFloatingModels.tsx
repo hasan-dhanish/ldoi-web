@@ -102,7 +102,7 @@ function createDashboardTexture(maxAniso: number): THREE.CanvasTexture {
   ctx.fillStyle = 'rgba(24, 23, 22, 0.08)';
   ctx.fillRect(0, 61, W, 1.5);
 
-  const dots = ['#F26422', '#E5A93B', '#3E8E63'];
+  const dots = ['#D1462F', '#E5A93B', '#3E8E63'];
   dots.forEach((col, i) => {
     ctx.fillStyle = col;
     ctx.beginPath();
@@ -118,7 +118,7 @@ function createDashboardTexture(maxAniso: number): THREE.CanvasTexture {
   // Left sidebar
   ctx.fillStyle = '#F2ECE1';
   ctx.fillRect(0, 62, 160, H - 62);
-  ctx.fillStyle = '#F26422';
+  ctx.fillStyle = '#D1462F';
   drawRoundedRect(ctx, 24, 96, 44, 44, 12);
   ctx.fill();
   ctx.fillStyle = '#FFFFFF';
@@ -132,7 +132,7 @@ function createDashboardTexture(maxAniso: number): THREE.CanvasTexture {
   ctx.fill();
 
   for (let i = 0; i < 4; i++) {
-    ctx.fillStyle = i === 0 ? 'rgba(242, 100, 34, 0.14)' : 'rgba(24, 23, 22, 0.07)';
+    ctx.fillStyle = i === 0 ? 'rgba(209, 70, 47, 0.14)' : 'rgba(24, 23, 22, 0.07)';
     drawRoundedRect(ctx, 24, 168 + i * 56, 112, 34, 10);
     ctx.fill();
   }
@@ -160,8 +160,8 @@ function createDashboardTexture(maxAniso: number): THREE.CanvasTexture {
     const bx = 242 + i * 64;
     const by = 428 - bh;
     const grad = ctx.createLinearGradient(0, by, 0, 428);
-    grad.addColorStop(0, '#F26422');
-    grad.addColorStop(1, 'rgba(242, 100, 34, 0.45)');
+    grad.addColorStop(0, '#D1462F');
+    grad.addColorStop(1, 'rgba(209, 70, 47, 0.45)');
     ctx.fillStyle = grad;
     drawRoundedRect(ctx, bx, by, 38, bh, 10);
     ctx.fill();
@@ -183,7 +183,7 @@ function createDashboardTexture(maxAniso: number): THREE.CanvasTexture {
       const cx = 712 + col * 52;
       const cy = 176 + row * 58;
       const highlight = (row === 1 && col === 2) || (row === 2 && col === 4);
-      ctx.fillStyle = highlight ? '#F26422' : '#F3EDE2';
+      ctx.fillStyle = highlight ? '#D1462F' : '#F3EDE2';
       drawRoundedRect(ctx, cx, cy, 40, 40, 10);
       ctx.fill();
     }
@@ -193,10 +193,10 @@ function createDashboardTexture(maxAniso: number): THREE.CanvasTexture {
   ctx.fillStyle = '#FFFFFF';
   drawRoundedRect(ctx, 196, 496, 792, 148, 22);
   ctx.fill();
-  ctx.fillStyle = 'rgba(242, 100, 34, 0.14)';
+  ctx.fillStyle = 'rgba(209, 70, 47, 0.14)';
   drawRoundedRect(ctx, 224, 528, 180, 32, 16);
   ctx.fill();
-  ctx.fillStyle = '#F26422';
+  ctx.fillStyle = '#D1462F';
   ctx.font = '700 15px "Plus Jakarta Sans", Inter, sans-serif';
   ctx.fillText('CLOUD + EDGE LIVE', 242, 549);
 
@@ -225,7 +225,7 @@ function createCodeWindowTexture(maxAniso: number): THREE.CanvasTexture {
   // Top bar
   ctx.fillStyle = '#22201E';
   ctx.fillRect(0, 0, W, 72);
-  const dots = ['#F26422', '#E5A93B', '#3E8E63'];
+  const dots = ['#D1462F', '#E5A93B', '#3E8E63'];
   dots.forEach((col, i) => {
     ctx.fillStyle = col;
     ctx.beginPath();
@@ -234,7 +234,7 @@ function createCodeWindowTexture(maxAniso: number): THREE.CanvasTexture {
   });
 
   // </> badge
-  ctx.fillStyle = '#F26422';
+  ctx.fillStyle = '#D1462F';
   ctx.font = '700 108px "JetBrains Mono", Consolas, monospace';
   ctx.textBaseline = 'middle';
   ctx.fillText('</>', 86, 260);
@@ -242,10 +242,10 @@ function createCodeWindowTexture(maxAniso: number): THREE.CanvasTexture {
   // Code lines
   const lines = [
     { x: 350, y: 175, w: 380, col: 'rgba(246, 242, 234, 0.78)' },
-    { x: 350, y: 235, w: 490, col: 'rgba(242, 100, 34, 0.85)' },
+    { x: 350, y: 235, w: 490, col: 'rgba(209, 70, 47, 0.85)' },
     { x: 390, y: 295, w: 410, col: 'rgba(246, 242, 234, 0.42)' },
     { x: 390, y: 355, w: 320, col: 'rgba(246, 242, 234, 0.65)' },
-    { x: 350, y: 415, w: 460, col: 'rgba(242, 100, 34, 0.6)' },
+    { x: 350, y: 415, w: 460, col: 'rgba(209, 70, 47, 0.6)' },
     { x: 100, y: 505, w: 540, col: 'rgba(246, 242, 234, 0.25)' },
     { x: 100, y: 565, w: 360, col: 'rgba(246, 242, 234, 0.18)' },
   ];
@@ -280,7 +280,7 @@ function createHardwareSchematicTexture(maxAniso: number): THREE.CanvasTexture {
   ctx.fillStyle = 'rgba(24, 23, 22, 0.08)';
   ctx.fillRect(0, 61, W, 1.5);
 
-  const dots = ['#F26422', '#E5A93B', '#3E8E63'];
+  const dots = ['#D1462F', '#E5A93B', '#3E8E63'];
   dots.forEach((col, i) => {
     ctx.fillStyle = col;
     ctx.beginPath();
@@ -336,7 +336,7 @@ function createHardwareSchematicTexture(maxAniso: number): THREE.CanvasTexture {
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
   for (const tr of tracePaths) {
-    ctx.strokeStyle = tr.orange ? '#F26422' : 'rgba(24, 23, 22, 0.25)';
+    ctx.strokeStyle = tr.orange ? '#D1462F' : 'rgba(24, 23, 22, 0.25)';
     ctx.lineWidth = tr.orange ? 4.5 : 3;
     ctx.beginPath();
     tr.pts.forEach(([px, py], idx) => {
@@ -351,7 +351,7 @@ function createHardwareSchematicTexture(maxAniso: number): THREE.CanvasTexture {
     ctx.beginPath();
     ctx.arc(ex, ey, 7, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = tr.orange ? '#F26422' : 'rgba(24, 23, 22, 0.45)';
+    ctx.strokeStyle = tr.orange ? '#D1462F' : 'rgba(24, 23, 22, 0.45)';
     ctx.lineWidth = 3;
     ctx.stroke();
   }
@@ -360,13 +360,13 @@ function createHardwareSchematicTexture(maxAniso: number): THREE.CanvasTexture {
   ctx.fillStyle = '#181716';
   drawRoundedRect(ctx, cx - 72, cy - 72, 144, 144, 18);
   ctx.fill();
-  ctx.strokeStyle = '#F26422';
+  ctx.strokeStyle = '#D1462F';
   ctx.lineWidth = 3;
   drawRoundedRect(ctx, cx - 54, cy - 54, 108, 108, 10);
   ctx.stroke();
 
   // Pin-1 orientation dot
-  ctx.fillStyle = '#F26422';
+  ctx.fillStyle = '#D1462F';
   ctx.beginPath();
   ctx.arc(cx - 38, cy - 38, 6, 0, Math.PI * 2);
   ctx.fill();
@@ -404,7 +404,7 @@ function createHardwareSchematicTexture(maxAniso: number): THREE.CanvasTexture {
     const row = Math.floor(idx / 2);
     const px = 686 + col * 140;
     const py = 170 + row * 68;
-    ctx.fillStyle = port.active ? '#F26422' : '#F3EDE2';
+    ctx.fillStyle = port.active ? '#D1462F' : '#F3EDE2';
     drawRoundedRect(ctx, px, py, 126, 52, 12);
     ctx.fill();
     ctx.fillStyle = port.active ? '#FFFFFF' : '#181716';
@@ -418,10 +418,10 @@ function createHardwareSchematicTexture(maxAniso: number): THREE.CanvasTexture {
   ctx.fillStyle = '#FFFFFF';
   drawRoundedRect(ctx, 36, 496, 952, 148, 22);
   ctx.fill();
-  ctx.fillStyle = 'rgba(242, 100, 34, 0.14)';
+  ctx.fillStyle = 'rgba(209, 70, 47, 0.14)';
   drawRoundedRect(ctx, 64, 528, 210, 32, 16);
   ctx.fill();
-  ctx.fillStyle = '#F26422';
+  ctx.fillStyle = '#D1462F';
   ctx.font = '700 15px "Plus Jakarta Sans", Inter, sans-serif';
   ctx.fillText('EDGE RELAY READY', 82, 545);
 
@@ -450,7 +450,7 @@ function createEdgeTelemetryTexture(maxAniso: number): THREE.CanvasTexture {
   // Top bar
   ctx.fillStyle = '#22201E';
   ctx.fillRect(0, 0, W, 72);
-  const dots = ['#F26422', '#E5A93B', '#3E8E63'];
+  const dots = ['#D1462F', '#E5A93B', '#3E8E63'];
   dots.forEach((col, i) => {
     ctx.fillStyle = col;
     ctx.beginPath();
@@ -464,7 +464,7 @@ function createEdgeTelemetryTexture(maxAniso: number): THREE.CanvasTexture {
   ctx.fillText('EDGE TELEMETRY', 152, 36);
 
   // Crisp square-wave / PWM signal trace
-  ctx.strokeStyle = '#F26422';
+  ctx.strokeStyle = '#D1462F';
   ctx.lineWidth = 10;
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
@@ -489,10 +489,10 @@ function createEdgeTelemetryTexture(maxAniso: number): THREE.CanvasTexture {
 
   // Telemetry bars below waveform
   const bars = [
-    { x: 86, y: 365, w: 320, col: '#F26422' },
+    { x: 86, y: 365, w: 320, col: '#D1462F' },
     { x: 434, y: 365, w: 504, col: 'rgba(246, 242, 234, 0.65)' },
     { x: 86, y: 440, w: 560, col: 'rgba(246, 242, 234, 0.35)' },
-    { x: 674, y: 440, w: 264, col: 'rgba(242, 100, 34, 0.7)' },
+    { x: 674, y: 440, w: 264, col: 'rgba(209, 70, 47, 0.7)' },
     { x: 86, y: 515, w: 420, col: 'rgba(246, 242, 234, 0.22)' },
   ];
   for (const b of bars) {
@@ -528,10 +528,10 @@ function createOrangeGlowTexture(): THREE.CanvasTexture {
   canvas.height = 512;
   const ctx = canvas.getContext('2d')!;
   const grad = ctx.createRadialGradient(256, 256, 12, 256, 256, 250);
-  grad.addColorStop(0, 'rgba(242, 100, 34, 0.42)');
-  grad.addColorStop(0.42, 'rgba(242, 100, 34, 0.18)');
-  grad.addColorStop(0.75, 'rgba(242, 100, 34, 0.05)');
-  grad.addColorStop(1, 'rgba(242, 100, 34, 0)');
+  grad.addColorStop(0, 'rgba(209, 70, 47, 0.42)');
+  grad.addColorStop(0.42, 'rgba(209, 70, 47, 0.18)');
+  grad.addColorStop(0.75, 'rgba(209, 70, 47, 0.05)');
+  grad.addColorStop(1, 'rgba(209, 70, 47, 0)');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 512, 512);
   const tex = new THREE.CanvasTexture(canvas);

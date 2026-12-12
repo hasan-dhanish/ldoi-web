@@ -7,6 +7,7 @@ export type BookCallButtonStatus = 'idle' | 'submitting' | 'confirmed';
 interface BookACallLottieButtonProps {
   type?: 'button' | 'submit' | 'reset';
   status?: BookCallButtonStatus;
+  theme?: 'orange' | 'sage';
   onClick?: (e: React.MouseEvent<HTMLButtonElement>) => void;
   onClickAnimComplete?: () => void;
   onReset?: () => void;
@@ -29,6 +30,7 @@ const DOTTED_ARROW_POINTS: Array<[number, number]> = [
 export const BookACallLottieButton: React.FC<BookACallLottieButtonProps> = ({
   type = 'submit',
   status = 'idle',
+  theme = 'orange',
   onClick,
   onClickAnimComplete,
   onReset,
@@ -83,7 +85,11 @@ export const BookACallLottieButton: React.FC<BookACallLottieButtonProps> = ({
             ? 'Confirming Call'
             : 'Book a Call'
       }
-      className={`relative inline-flex items-center w-[248px] h-[60px] p-[6px] rounded-full bg-[#181716] border border-white/15 shadow-[0_10px_28px_-8px_rgba(24,23,22,0.45),inset_0_1px_0_rgba(255,255,255,0.22)] cursor-pointer overflow-hidden select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F26422] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F6F2EA] ${className}`}
+      className={`relative inline-flex items-center w-[248px] h-[60px] p-[6px] rounded-full bg-[#1E261D] border border-white/15 shadow-[0_10px_28px_-8px_rgba(30,38,29,0.45),inset_0_1px_0_rgba(255,255,255,0.22)] cursor-pointer overflow-hidden select-none focus:outline-none focus-visible:ring-2 ${
+        theme === 'sage'
+          ? 'focus-visible:ring-[#789575] focus-visible:ring-offset-2 focus-visible:ring-offset-[#E5E8CE]'
+          : 'focus-visible:ring-[#D1462F] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F6F2EA]'
+      } ${className}`}
     >
       {/* Top glossy highlight rim */}
       <span
@@ -109,7 +115,11 @@ export const BookACallLottieButton: React.FC<BookACallLottieButtonProps> = ({
               ? { duration: 1.35, repeat: Infinity, ease: 'easeInOut' }
               : { type: 'spring', stiffness: 380, damping: 24 }
         }
-        className="absolute left-[6px] top-[6px] bottom-[6px] rounded-full bg-gradient-to-br from-[#FF8A4C] via-[#F26422] to-[#E55314] shadow-[0_2px_12px_rgba(242,100,34,0.45)]"
+        className={`absolute left-[6px] top-[6px] bottom-[6px] rounded-full ${
+          theme === 'sage'
+            ? 'bg-gradient-to-br from-[#8FAD8C] via-[#789575] to-[#5F7A5C] shadow-[0_2px_12px_rgba(120,149,117,0.45)]'
+            : 'bg-gradient-to-br from-[#FF8A4C] via-[#D1462F] to-[#E55314] shadow-[0_2px_12px_rgba(209,70,47,0.45)]'
+        }`}
       />
 
       {/* Icon Slot (Left) */}

@@ -88,7 +88,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
           <button
             type="button"
             onClick={onBackHome}
-            className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#3F3A34] hover:text-[#F26422] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#3F3A34] hover:text-[#D1462F] transition-colors cursor-pointer"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Back to Home</span>
@@ -105,7 +105,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                 <span className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-[#181716] text-[#F6F2EA]">
                   <Icon className="w-4 h-4" />
                 </span>
-                <span className="text-xs font-semibold uppercase tracking-[0.16em] text-[#F26422]">
+                <span className="text-xs font-semibold uppercase tracking-[0.16em] text-[#D1462F]">
                   {cfg.eyebrow}
                 </span>
                 <span className="px-3 py-1 rounded-full bg-[#EFE9DD] border border-[#181716]/12 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#3F3A34]">
@@ -115,7 +115,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
 
               <h1 className="font-hero-display text-4xl sm:text-5xl font-bold tracking-[-0.03em] leading-[1.06] text-[#181716]">
                 {cfg.title}{' '}
-                <span className="block font-serif-editorial italic font-normal text-[#F26422] tracking-normal mt-0.5">
+                <span className="block font-serif-editorial italic font-normal text-[#D1462F] tracking-normal mt-0.5">
                   {cfg.italicAccent}
                 </span>
               </h1>
@@ -143,7 +143,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                     key={cap}
                     className="flex items-start gap-2.5 text-sm text-[#181716]"
                   >
-                    <CheckCircle2 className="w-4 h-4 text-[#F26422] shrink-0 mt-0.5" />
+                    <CheckCircle2 className="w-4 h-4 text-[#D1462F] shrink-0 mt-0.5" />
                     <span>{cap}</span>
                   </div>
                 ))}
@@ -157,7 +157,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                       .getElementById('final-cta')
                       ?.scrollIntoView({ behavior: 'smooth' })
                   }
-                  className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#181716] text-[#F6F2EA] text-sm font-semibold hover:bg-[#F26422] transition-colors cursor-pointer group"
+                  className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#181716] text-[#F6F2EA] text-sm font-semibold hover:bg-[#D1462F] transition-colors cursor-pointer group"
                 >
                   <span>Request Early Access</span>
                   <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" />
