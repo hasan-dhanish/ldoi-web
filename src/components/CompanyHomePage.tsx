@@ -24,6 +24,74 @@ import { ShaderBackground } from './ui/saddu';
 import { CurvedProjectCarousel } from './CurvedProjectCarousel';
 import { FinalCtaSection } from './FinalCtaSection';
 
+const MARQUEE_TEXT =
+  'ELLDO TECH • SCHOOL ERP • POS & BILLING • BIOMETRIC • HARDWARE INTEGRATION •';
+
+const ProductsMovingBackdrop: React.FC<{ reducedMotion: boolean | null }> = ({
+  reducedMotion,
+}) => (
+  <div
+    aria-hidden="true"
+    className="pointer-events-none absolute inset-0 overflow-hidden select-none"
+  >
+    {/* Drifting Soft Sage Radial Orbs */}
+    <motion.div
+      animate={
+        reducedMotion
+          ? undefined
+          : {
+              x: [-30, 45, -15, -30],
+              y: [-20, 30, 15, -20],
+              scale: [1, 1.08, 0.96, 1],
+            }
+      }
+      transition={{ duration: 16, repeat: Infinity, ease: 'easeInOut' }}
+      className="absolute -top-24 -left-24 w-[420px] h-[420px] rounded-full bg-[radial-gradient(circle_at_center,rgba(120,149,117,0.22)_0%,transparent_70%)] blur-2xl"
+    />
+    <motion.div
+      animate={
+        reducedMotion
+          ? undefined
+          : {
+              x: [30, -40, 20, 30],
+              y: [25, -25, 10, 25],
+              scale: [1, 0.94, 1.06, 1],
+            }
+      }
+      transition={{ duration: 19, repeat: Infinity, ease: 'easeInOut' }}
+      className="absolute -bottom-28 -right-20 w-[480px] h-[480px] rounded-full bg-[radial-gradient(circle_at_center,rgba(229,232,206,0.1)_0%,transparent_70%)] blur-3xl"
+    />
+
+    {/* Seamless GPU-Composited Alternating Multi-Row Marquee */}
+    <div className="absolute inset-0 flex flex-col justify-between py-4 pointer-events-none">
+      {[0, 1, 2, 3, 4].map((row) => {
+        const toRight = row % 2 === 1;
+        return (
+          <div
+            key={row}
+            style={
+              {
+                '--marquee-duration': `${34 + row * 3}s`,
+                animationDelay: `${-(row * 7.5)}s`,
+              } as React.CSSProperties
+            }
+            className={`flex w-max whitespace-nowrap will-change-transform font-poster-block uppercase text-[72px] md:text-[118px] leading-[0.9] tracking-[0.04em] text-[#E5E8CE]/[0.06] ${
+              reducedMotion
+                ? ''
+                : toRight
+                  ? 'animate-marquee-right'
+                  : 'animate-marquee-left'
+            }`}
+          >
+            <span className="shrink-0 pr-10">{MARQUEE_TEXT}</span>
+            <span className="shrink-0 pr-10">{MARQUEE_TEXT}</span>
+          </div>
+        );
+      })}
+    </div>
+  </div>
+);
+
 interface CompanyHomePageProps {
   onOpenSchoolErp?: () => void;
   onOpenPos?: () => void;
@@ -32,7 +100,7 @@ interface CompanyHomePageProps {
 }
 
 interface ShowcaseSlide {
-  id: 'school-erp' | 'pos';
+  id: 'school-erp' | 'pos' | 'biometric';
   index: string;
   label: string;
   titlePrefix: string;
@@ -68,32 +136,47 @@ const SHOWCASE_SLIDES: ShowcaseSlide[] = [
     bgSrc: 'images/products/pos-bg.webp',
     bgAlt: 'Modern restaurant and café counter backdrop',
   },
+  {
+    id: 'biometric',
+    index: '03',
+    label: 'Biometric & Hardware',
+    titlePrefix: 'Elldo',
+    titleAccent: 'Biometric & Hardware',
+    tagline: '< 0.3s RFID & Edge Sync',
+    description:
+      'Smart biometric attendance, RFID gate access, and custom hardware integrations engineered for real-time automation.',
+    bgSrc: 'images/products/biometric-product.jpg',
+    bgAlt: 'Biometric RFID access and connected hardware integration',
+  },
 ];
 
 export const CompanyHomePage: React.FC<CompanyHomePageProps> = ({
   onOpenSchoolErp,
   onOpenPos,
+  onOpenBiometric,
   onOpenAbout,
 }) => {
   const prefersReducedMotion = useReducedMotion();
   const heroRef = useRef<HTMLElement>(null);
-  const [activeIdx, setActiveIdx] = useState(0);
+  const productsDesktopRef = useRef<HTMLElement>(null);
+  const [virtualIdx, setVirtualIdx] = useState(0);
   const [direction, setDirection] = useState(1);
   const [paused, setPaused] = useState(false);
 
-  const goToSlide = (nextIdx: number) => {
-    const normalized =
-      (nextIdx + SHOWCASE_SLIDES.length) % SHOWCASE_SLIDES.length;
-    if (normalized === activeIdx) return;
-    setDirection(nextIdx > activeIdx ? 1 : -1);
-    setActiveIdx(normalized);
+  const N = SHOWCASE_SLIDES.length;
+  const activeIdx = ((virtualIdx % N) + N) % N;
+
+  const stepBy = (delta: number) => {
+    if (delta === 0) return;
+    setDirection(delta > 0 ? 1 : -1);
+    setVirtualIdx((prev) => prev + delta);
   };
 
   useEffect(() => {
     if (prefersReducedMotion || paused) return;
     const timer = window.setInterval(() => {
       setDirection(1);
-      setActiveIdx((prev) => (prev + 1) % SHOWCASE_SLIDES.length);
+      setVirtualIdx((prev) => prev + 1);
     }, 5500);
     return () => window.clearInterval(timer);
   }, [prefersReducedMotion, paused]);
@@ -126,6 +209,26 @@ export const CompanyHomePage: React.FC<CompanyHomePageProps> = ({
     scrollYProgress,
     [0, 1],
     prefersReducedMotion ? [0, 0] : [0, -85]
+  );
+
+  const { scrollYProgress: productsScroll } = useScroll({
+    target: productsDesktopRef,
+    offset: ['start start', 'end end'],
+  });
+  const productsCardOpacity = useTransform(
+    productsScroll,
+    [0.1, 0.45],
+    prefersReducedMotion ? [1, 1] : [0, 1]
+  );
+  const productsCardY = useTransform(
+    productsScroll,
+    [0.1, 0.5],
+    prefersReducedMotion ? [0, 0] : [100, 0]
+  );
+  const productsCardScale = useTransform(
+    productsScroll,
+    [0.1, 0.5],
+    prefersReducedMotion ? [1, 1] : [0.93, 1]
   );
 
   const scrollToProducts = () => {
@@ -206,16 +309,16 @@ export const CompanyHomePage: React.FC<CompanyHomePageProps> = ({
                   : { opacity: 0, y: 36, scale: 0.94 }
               }
               transition={{ duration: 0.65, delay: 0.45, ease: [0.22, 1, 0.36, 1] }}
-              className="pointer-events-none select-none z-10 w-full flex flex-col items-center justify-center lg:absolute lg:left-1/2 lg:-translate-x-1/2 lg:w-max lg:top-[5%] xl:top-[3%]"
+              className="pointer-events-none select-none z-10 w-full flex flex-col items-center justify-center lg:absolute lg:left-1/2 lg:-translate-x-1/2 lg:w-max lg:top-[3%] xl:top-[1%]"
             >
-              <div className="font-poster-block uppercase text-[#789575] text-center leading-[0.88] tracking-[-0.02em]">
-                <span className="block text-[21vw] sm:text-[16vw] lg:text-[min(12vw,20svh)] xl:text-[min(176px,21svh)]">
+              <div className="font-poster-block uppercase text-[#789575] text-center leading-[0.87] tracking-[-0.02em]">
+                <span className="block text-[23vw] sm:text-[17.5vw] lg:text-[min(13.5vw,23svh)] xl:text-[min(204px,24.5svh)]">
                   SMARTER
                 </span>
-                <span className="block text-[21vw] sm:text-[16vw] lg:text-[min(12vw,20svh)] xl:text-[min(176px,21svh)]">
+                <span className="block text-[23vw] sm:text-[17.5vw] lg:text-[min(13.5vw,23svh)] xl:text-[min(204px,24.5svh)]">
                   BUSINESS
                 </span>
-                <span className="block text-[21vw] sm:text-[16vw] lg:text-[min(12vw,20svh)] xl:text-[min(176px,21svh)]">
+                <span className="block text-[23vw] sm:text-[17.5vw] lg:text-[min(13.5vw,23svh)] xl:text-[min(204px,24.5svh)]">
                   SYSTEMS
                 </span>
               </div>
@@ -231,7 +334,7 @@ export const CompanyHomePage: React.FC<CompanyHomePageProps> = ({
                   : { opacity: 0, y: 48, scale: 0.96 }
               }
               transition={{ duration: 0.75, delay: 1.52, ease: [0.22, 1, 0.36, 1] }}
-              className="relative z-20 w-full max-w-[390px] sm:max-w-[520px] lg:w-[min(680px,82svh)] xl:w-[min(740px,88svh)] lg:-translate-x-7 lg:max-w-none shrink-0 mx-auto -mt-14 sm:-mt-24 lg:mt-auto lg:pb-16 xl:pb-20"
+              className="relative z-20 w-full max-w-[390px] sm:max-w-[520px] lg:w-[min(680px,82svh)] xl:w-[min(740px,88svh)] lg:-translate-x-1 lg:max-w-none shrink-0 mx-auto -mt-14 sm:-mt-24 lg:mt-auto lg:pb-16 xl:pb-20"
             >
               <div
                 aria-hidden="true"
@@ -348,17 +451,18 @@ export const CompanyHomePage: React.FC<CompanyHomePageProps> = ({
       {/* OUR PRODUCTS SECTION — MOBILE SINGLE-CARD CAROUSEL (<md) + DESKTOP EDITORIAL STAGE (md+) */}
       <section
         id="products"
-        className="md:hidden w-full bg-[#E5E8CE] text-[#1E261D] border-t border-[#1E261D]/10 px-4 py-12 space-y-5"
+        className="md:hidden relative overflow-hidden w-full bg-[#1E261D] text-[#E5E8CE] border-t border-[#E5E8CE]/10 px-4 py-12 space-y-5"
       >
-        <div className="flex items-end justify-between gap-4">
+        <ProductsMovingBackdrop reducedMotion={prefersReducedMotion} />
+        <div className="relative z-10 flex items-end justify-between gap-4">
           <div className="space-y-1.5">
-            <h2 className="font-poster-block uppercase tracking-[0.02em] text-3xl text-[#1E261D]">
+            <h2 className="font-poster-block uppercase tracking-[0.02em] text-3xl text-[#E5E8CE]">
               Our{' '}
               <span className="font-hero-display normal-case font-light tracking-[-0.025em] text-[#789575]">
                 Products
               </span>
             </h2>
-            <p className="text-xs text-[#3F4A3D] leading-relaxed">
+            <p className="text-xs text-[#E5E8CE]/75 leading-relaxed">
               Purpose-built software and hardware for real operations.
             </p>
           </div>
@@ -367,16 +471,16 @@ export const CompanyHomePage: React.FC<CompanyHomePageProps> = ({
             <button
               type="button"
               aria-label="Previous product"
-              onClick={() => goToSlide(activeIdx - 1)}
-              className="w-9 h-9 rounded-full bg-[#EEF0DC] border border-[#1E261D]/12 flex items-center justify-center text-[#1E261D] hover:bg-[#789575] hover:text-white hover:border-[#789575] transition-colors cursor-pointer"
+              onClick={() => stepBy(-1)}
+              className="w-9 h-9 rounded-full bg-[#253024] border border-[#E5E8CE]/15 flex items-center justify-center text-[#E5E8CE] hover:bg-[#789575] hover:text-white hover:border-[#789575] transition-colors cursor-pointer"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
             <button
               type="button"
               aria-label="Next product"
-              onClick={() => goToSlide(activeIdx + 1)}
-              className="w-9 h-9 rounded-full bg-[#EEF0DC] border border-[#1E261D]/12 flex items-center justify-center text-[#1E261D] hover:bg-[#789575] hover:text-white hover:border-[#789575] transition-colors cursor-pointer"
+              onClick={() => stepBy(1)}
+              className="w-9 h-9 rounded-full bg-[#253024] border border-[#E5E8CE]/15 flex items-center justify-center text-[#E5E8CE] hover:bg-[#789575] hover:text-white hover:border-[#789575] transition-colors cursor-pointer"
             >
               <ChevronRight className="w-4 h-4" />
             </button>
@@ -391,7 +495,7 @@ export const CompanyHomePage: React.FC<CompanyHomePageProps> = ({
             animate={{ opacity: 1, x: 0 }}
             exit={prefersReducedMotion ? undefined : { opacity: 0, x: -direction * 24 }}
             transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-            className="rounded-3xl bg-[#EEF0DC] border border-[#1E261D]/10 overflow-hidden shadow-[0_14px_34px_-16px_rgba(30,38,29,0.14)]"
+            className="relative z-10 rounded-3xl bg-[#EEF0DC] border border-[#1E261D]/12 overflow-hidden shadow-[0_20px_44px_-16px_rgba(0,0,0,0.45)]"
           >
             <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#D8DDBB]">
               <img
@@ -401,23 +505,12 @@ export const CompanyHomePage: React.FC<CompanyHomePageProps> = ({
                 decoding="async"
                 className="w-full h-full object-cover object-center"
               />
-              <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#1E261D]/80 backdrop-blur-md text-[11px] font-semibold text-[#E5E8CE]">
-                {currentSlide.id === 'school-erp' ? (
-                  <GraduationCap className="w-3.5 h-3.5 text-[#789575]" />
-                ) : (
-                  <CreditCard className="w-3.5 h-3.5 text-[#789575]" />
-                )}
-                <span>{currentSlide.tagline}</span>
-              </span>
-              <span className="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-[#EEF0DC]/90 text-[10px] font-bold text-[#1E261D]">
-                {currentSlide.index} / 0{SHOWCASE_SLIDES.length}
-              </span>
             </div>
 
             <div className="p-5 space-y-3">
               <h3 className="font-poster-block uppercase tracking-[0.02em] text-2xl text-[#1E261D]">
                 {currentSlide.titlePrefix}{' '}
-                <span className="font-hero-display normal-case font-light tracking-[-0.02em] text-[#789575]">
+                <span className="font-hero-display normal-case font-light tracking-[-0.02em] text-[#4E6B4B]">
                   {currentSlide.titleAccent}
                 </span>
               </h3>
@@ -429,7 +522,9 @@ export const CompanyHomePage: React.FC<CompanyHomePageProps> = ({
                 onClick={() =>
                   currentSlide.id === 'school-erp'
                     ? onOpenSchoolErp?.()
-                    : onOpenPos?.()
+                    : currentSlide.id === 'pos'
+                      ? onOpenPos?.()
+                      : onOpenBiometric?.()
                 }
                 className="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[#243023] text-[#E5E8CE] text-xs font-semibold hover:bg-[#789575] hover:text-white transition-colors cursor-pointer"
               >
@@ -443,105 +538,149 @@ export const CompanyHomePage: React.FC<CompanyHomePageProps> = ({
 
       <section
         id="products-desktop"
+        ref={productsDesktopRef}
         onMouseEnter={() => setPaused(true)}
         onMouseLeave={() => setPaused(false)}
-        className="hidden md:flex relative w-full min-h-[100svh] items-center bg-[#E5E8CE] text-[#1E261D] border-t border-[#1E261D]/10 py-16 px-8 overflow-hidden scroll-mt-0"
+        className="hidden md:block relative w-full h-[230svh] bg-[#1E261D] text-[#E5E8CE] border-t border-[#E5E8CE]/10 scroll-mt-0"
       >
-        <div className="max-w-6xl w-full mx-auto space-y-8">
-          {/* Header Row: Title + Prev/Next Nav Buttons (same as mobile, scaled for PC) */}
-          <div className="flex items-end justify-between gap-6">
-            <div className="space-y-2">
-              <h2 className="font-poster-block uppercase tracking-[0.02em] text-4xl lg:text-5xl text-[#1E261D]">
-                Our{' '}
-                <span className="font-hero-display normal-case font-light tracking-[-0.025em] text-[#789575]">
-                  Products
-                </span>
-              </h2>
-              <p className="text-sm lg:text-base text-[#3F4A3D] leading-relaxed">
-                Purpose-built software and hardware engineered for real operations.
-              </p>
-            </div>
-
-            <div className="inline-flex items-center gap-2 shrink-0">
-              <button
-                type="button"
-                aria-label="Previous product"
-                onClick={() => goToSlide(activeIdx - 1)}
-                className="w-11 h-11 rounded-full bg-[#EEF0DC] border border-[#1E261D]/12 flex items-center justify-center text-[#1E261D] hover:bg-[#789575] hover:text-white hover:border-[#789575] transition-colors cursor-pointer shadow-sm"
-              >
-                <ChevronLeft className="w-5 h-5" />
-              </button>
-              <button
-                type="button"
-                aria-label="Next product"
-                onClick={() => goToSlide(activeIdx + 1)}
-                className="w-11 h-11 rounded-full bg-[#EEF0DC] border border-[#1E261D]/12 flex items-center justify-center text-[#1E261D] hover:bg-[#789575] hover:text-white hover:border-[#789575] transition-colors cursor-pointer shadow-sm"
-              >
-                <ChevronRight className="w-5 h-5" />
-              </button>
-            </div>
-          </div>
-
-          {/* Single-Card Carousel Optimized for PC */}
-          <AnimatePresence initial={false} custom={direction} mode="wait">
-            <motion.div
-              key={`desktop-card-${currentSlide.id}`}
-              custom={direction}
-              initial={prefersReducedMotion ? false : { opacity: 0, x: direction * 28 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={prefersReducedMotion ? undefined : { opacity: 0, x: -direction * 28 }}
-              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-              className="rounded-3xl bg-[#EEF0DC] border border-[#1E261D]/10 overflow-hidden shadow-[0_24px_60px_-20px_rgba(30,38,29,0.14)] grid grid-cols-12 items-stretch"
-            >
-              {/* Left: Product Image */}
-              <div className="col-span-7 relative min-h-[380px] lg:min-h-[430px] overflow-hidden bg-[#D8DDBB]">
-                <img
-                  src={currentSlide.bgSrc}
-                  alt={currentSlide.bgAlt}
-                  loading="lazy"
-                  decoding="async"
-                  className="absolute inset-0 w-full h-full object-cover object-center select-none"
-                  draggable={false}
-                />
-                <span className="absolute top-5 left-5 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#1E261D]/80 backdrop-blur-md text-xs font-semibold text-[#E5E8CE]">
-                  {currentSlide.id === 'school-erp' ? (
-                    <GraduationCap className="w-4 h-4 text-[#789575]" />
-                  ) : (
-                    <CreditCard className="w-4 h-4 text-[#789575]" />
-                  )}
-                  <span>{currentSlide.tagline}</span>
-                </span>
-                <span className="absolute top-5 right-5 px-3 py-1.5 rounded-full bg-[#EEF0DC]/92 text-xs font-bold text-[#1E261D]">
-                  {currentSlide.index} / 0{SHOWCASE_SLIDES.length}
-                </span>
+        <div className="sticky top-0 h-[100svh] w-full overflow-hidden flex items-center py-16 px-8">
+          <ProductsMovingBackdrop reducedMotion={prefersReducedMotion} />
+          <div className="relative z-10 max-w-6xl w-full mx-auto space-y-8">
+            {/* Header Row: Title visible on entry; Prev/Next Nav Buttons fade in with card */}
+            <div className="flex items-end justify-between gap-6">
+              <div className="space-y-2">
+                <h2 className="font-poster-block uppercase tracking-[0.02em] text-4xl lg:text-5xl text-[#E5E8CE]">
+                  Our{' '}
+                  <span className="font-hero-display normal-case font-light tracking-[-0.025em] text-[#789575]">
+                    Products
+                  </span>
+                </h2>
+                <p className="text-sm lg:text-base text-[#E5E8CE]/75 leading-relaxed">
+                  Purpose-built software and hardware engineered for real operations.
+                </p>
               </div>
 
-              {/* Right: Product Copy & CTA */}
-              <div className="col-span-5 p-8 lg:p-10 flex flex-col justify-center items-start space-y-5">
-                <h3 className="font-poster-block uppercase tracking-[0.02em] text-3xl lg:text-4xl text-[#1E261D]">
-                  {currentSlide.titlePrefix}{' '}
-                  <span className="font-hero-display normal-case font-light tracking-[-0.02em] text-[#789575]">
-                    {currentSlide.titleAccent}
-                  </span>
-                </h3>
-                <p className="text-sm lg:text-base text-[#3F4A3D] leading-relaxed">
-                  {currentSlide.description}
-                </p>
+              <motion.div
+                style={{ opacity: productsCardOpacity }}
+                className="inline-flex items-center gap-2 shrink-0"
+              >
                 <button
                   type="button"
-                  onClick={() =>
-                    currentSlide.id === 'school-erp'
-                      ? onOpenSchoolErp?.()
-                      : onOpenPos?.()
-                  }
-                  className="inline-flex items-center gap-2.5 px-6 py-3 rounded-full bg-[#243023] text-[#E5E8CE] text-sm font-semibold hover:bg-[#789575] hover:text-white transition-colors cursor-pointer group shadow-sm"
+                  aria-label="Previous product"
+                  onClick={() => stepBy(-1)}
+                  className="w-11 h-11 rounded-full bg-[#253024] border border-[#E5E8CE]/15 flex items-center justify-center text-[#E5E8CE] hover:bg-[#789575] hover:text-white hover:border-[#789575] transition-colors cursor-pointer shadow-sm"
                 >
-                  <span>Read more</span>
-                  <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+                  <ChevronLeft className="w-5 h-5" />
                 </button>
-              </div>
+                <button
+                  type="button"
+                  aria-label="Next product"
+                  onClick={() => stepBy(1)}
+                  className="w-11 h-11 rounded-full bg-[#253024] border border-[#E5E8CE]/15 flex items-center justify-center text-[#E5E8CE] hover:bg-[#789575] hover:text-white hover:border-[#789575] transition-colors cursor-pointer shadow-sm"
+                >
+                  <ChevronRight className="w-5 h-5" />
+                </button>
+              </motion.div>
+            </div>
+
+            {/* 3-Card Continuous Rectangular Coverflow Carousel Revealed on Scroll */}
+            <motion.div
+              style={{
+                opacity: productsCardOpacity,
+                y: productsCardY,
+                scale: productsCardScale,
+              }}
+              className="relative w-full h-[380px] lg:h-[420px] flex items-center justify-center"
+            >
+              <AnimatePresence initial={false}>
+                {[-1, 0, 1].map((offset) => {
+                  const v = virtualIdx + offset;
+                  const slide = SHOWCASE_SLIDES[((v % N) + N) % N];
+                  const isCenter = offset === 0;
+                  const targetX =
+                    offset === 0 ? '0%' : offset < 0 ? '-102%' : '102%';
+                  const targetScale = isCenter ? 1 : 0.84;
+                  const targetOpacity = isCenter ? 1 : 0.68;
+                  const enterX = direction > 0 ? '168%' : '-168%';
+                  const exitX = direction > 0 ? '-168%' : '168%';
+
+                  return (
+                    <motion.div
+                      key={v}
+                      initial={
+                        prefersReducedMotion
+                          ? false
+                          : { x: enterX, scale: 0.74, opacity: 0 }
+                      }
+                      animate={{
+                        x: targetX,
+                        scale: targetScale,
+                        opacity: targetOpacity,
+                        zIndex: isCenter ? 30 : 20,
+                      }}
+                      exit={
+                        prefersReducedMotion
+                          ? undefined
+                          : { x: exitX, scale: 0.74, opacity: 0, zIndex: 10 }
+                      }
+                      transition={{
+                        duration: 0.58,
+                        ease: [0.22, 1, 0.36, 1],
+                      }}
+                      onClick={() => {
+                        if (!isCenter) stepBy(offset);
+                      }}
+                      className={`absolute w-[640px] lg:w-[760px] xl:w-[820px] h-[360px] lg:h-[410px] rounded-3xl bg-[#EEF0DC] border border-[#1E261D]/12 overflow-hidden shadow-[0_28px_70px_-20px_rgba(0,0,0,0.55)] grid grid-cols-12 items-stretch ${
+                        isCenter ? 'cursor-default' : 'cursor-pointer hover:opacity-90'
+                      }`}
+                    >
+                      {/* Left: Product Image */}
+                      <div className="col-span-7 relative h-full overflow-hidden bg-[#D8DDBB]">
+                        <img
+                          src={slide.bgSrc}
+                          alt={slide.bgAlt}
+                          loading="lazy"
+                          decoding="async"
+                          className="absolute inset-0 w-full h-full object-cover object-center select-none"
+                          draggable={false}
+                        />
+                      </div>
+
+                      {/* Right: Product Copy & CTA */}
+                      <div className="col-span-5 p-7 lg:p-9 flex flex-col justify-center items-start space-y-4">
+                        <h3 className="font-poster-block uppercase tracking-[0.02em] text-2xl lg:text-3xl text-[#1E261D]">
+                          {slide.titlePrefix}{' '}
+                          <span className="font-hero-display normal-case font-light tracking-[-0.02em] text-[#4E6B4B]">
+                            {slide.titleAccent}
+                          </span>
+                        </h3>
+                        <p className="text-xs lg:text-sm text-[#3F4A3D] leading-relaxed">
+                          {slide.description}
+                        </p>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            if (!isCenter) {
+                              stepBy(offset);
+                              return;
+                            }
+                            if (slide.id === 'school-erp') onOpenSchoolErp?.();
+                            else if (slide.id === 'pos') onOpenPos?.();
+                            else onOpenBiometric?.();
+                          }}
+                          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#243023] text-[#E5E8CE] text-xs lg:text-sm font-semibold hover:bg-[#789575] hover:text-white transition-colors cursor-pointer group shadow-sm"
+                        >
+                          <span>{isCenter ? 'Read more' : 'View product'}</span>
+                          <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
+                        </button>
+                      </div>
+                    </motion.div>
+                  );
+                })}
+              </AnimatePresence>
             </motion.div>
-          </AnimatePresence>
+          </div>
         </div>
       </section>
 
