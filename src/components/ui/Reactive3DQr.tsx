@@ -11,9 +11,28 @@ interface Reactive3DQrProps {
   redirectUrl?: string | null;
 }
 
+interface MossItem {
+  mesh: THREE.InstancedMesh;
+  index: number;
+  key: string;
+  x: number;
+  y: number;
+  z: number;
+  rotZ: number;
+  scaleX: number;
+  scaleY: number;
+  scaleZ: number;
+  morphCur: number;
+  morphTarget: number;
+  morphVel: number;
+  bloomCur: number;
+  bloomVel: number;
+}
+
 interface FoliageItem {
   mesh: THREE.InstancedMesh;
   index: number;
+  key: string;
   x: number;
   y: number;
   z: number;
@@ -27,6 +46,11 @@ interface FoliageItem {
   curY: number;
   velX: number;
   velY: number;
+  morphCur: number;
+  morphTarget: number;
+  morphVel: number;
+  bloomCur: number;
+  bloomVel: number;
   phase: number;
   flexibility: number;
 }
@@ -48,7 +72,7 @@ function buildRoundedRectShape(w: number, h: number, r: number): THREE.Shape {
   return s;
 }
 
-/** Arched 3D plane anchored at y = 0 for ferns, sprigs, and succulent petals */
+/** Arched 3D plane anchored at y = 0 for ferns, sprigs, succulents, and sprouts */
 function buildArchedFrondGeometry(archAmount = 0.16, cup = 0.08): THREE.BufferGeometry {
   const geo = new THREE.PlaneGeometry(1, 1, 3, 5);
   geo.translate(0, 0.5, 0);
@@ -63,29 +87,21 @@ function buildArchedFrondGeometry(archAmount = 0.16, cup = 0.08): THREE.BufferGe
   return geo;
 }
 
-/** Organic rounded moss puff mound (flattened hemisphere) */
-function buildMossMoundGeometry(): THREE.BufferGeometry {
-  const geo = new THREE.SphereGeometry(0.5, 10, 7, 0, Math.PI * 2, 0, Math.PI * 0.55);
-  geo.rotateX(Math.PI / 2); // dome faces +Z
-  return geo;
-}
-
 function createMossTexture(): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
   canvas.width = 256;
   canvas.height = 256;
   const ctx = canvas.getContext('2d');
   if (ctx) {
-    ctx.fillStyle = '#233A1D';
+    ctx.fillStyle = '#1E3F1C';
     ctx.fillRect(0, 0, 256, 256);
 
     const colors = [
-      '#172813',
-      '#22381B',
-      '#2E4C24',
-      '#3C612E',
-      '#4C753B',
-      '#5E8A48',
+      '#163015',
+      '#1E3F1C',
+      '#2D5A27',
+      '#3B7A33',
+      '#4E9144',
     ];
     let seed = 1337;
     const rand = () => {
@@ -96,7 +112,7 @@ function createMossTexture(): THREE.CanvasTexture {
     for (let i = 0; i < 1800; i++) {
       const x = rand() * 256;
       const y = rand() * 256;
-      const r = 1.5 + rand() * 5.0;
+      const r = 1.5 + rand() * 4.5;
       ctx.fillStyle = colors[Math.floor(rand() * colors.length)];
       ctx.beginPath();
       ctx.arc(x, y, r, 0, Math.PI * 2);
@@ -119,7 +135,7 @@ function createFernTexture(): THREE.CanvasTexture {
   if (ctx) {
     ctx.clearRect(0, 0, 256, 256);
 
-    ctx.strokeStyle = '#335428';
+    ctx.strokeStyle = '#2D5A27';
     ctx.lineWidth = 4;
     ctx.lineCap = 'round';
     ctx.beginPath();
@@ -132,8 +148,8 @@ function createFernTexture(): THREE.CanvasTexture {
       const t = i / (pairs - 1);
       const y = 228 - t * 202;
       const span = Math.sin(Math.pow(t, 0.72) * Math.PI * 0.92 + 0.18) * 76 + 10;
-      const green = i % 2 === 0 ? '#4B7B3A' : '#5E9149';
-      const tipGreen = '#7EB261';
+      const green = i % 2 === 0 ? '#3B7A33' : '#59AB4F';
+      const tipGreen = '#7CC76E';
 
       for (const side of [-1, 1]) {
         ctx.save();
@@ -141,7 +157,7 @@ function createFernTexture(): THREE.CanvasTexture {
         ctx.rotate(side * (-0.36 + t * 0.12));
 
         const grad = ctx.createLinearGradient(0, 0, side * span, -12);
-        grad.addColorStop(0, '#315226');
+        grad.addColorStop(0, '#1E3F1C');
         grad.addColorStop(0.55, green);
         grad.addColorStop(1, tipGreen);
 
@@ -171,10 +187,10 @@ function createSucculentPetalTexture(): THREE.CanvasTexture {
     ctx.clearRect(0, 0, 160, 160);
 
     const grad = ctx.createLinearGradient(80, 150, 80, 14);
-    grad.addColorStop(0, '#2F5228');
-    grad.addColorStop(0.45, '#558245');
-    grad.addColorStop(0.85, '#82AC68');
-    grad.addColorStop(1, '#A9CB8E');
+    grad.addColorStop(0, '#1E3F1C');
+    grad.addColorStop(0.42, '#3B7A33');
+    grad.addColorStop(0.82, '#59AB4F');
+    grad.addColorStop(1, '#7CC76E');
 
     ctx.fillStyle = grad;
     ctx.beginPath();
@@ -184,7 +200,7 @@ function createSucculentPetalTexture(): THREE.CanvasTexture {
     ctx.closePath();
     ctx.fill();
 
-    ctx.strokeStyle = 'rgba(229, 232, 206, 0.25)';
+    ctx.strokeStyle = 'rgba(245, 245, 240, 0.25)';
     ctx.lineWidth = 2.5;
     ctx.beginPath();
     ctx.moveTo(80, 144);
@@ -205,7 +221,7 @@ function createSprigTexture(): THREE.CanvasTexture {
   if (ctx) {
     ctx.clearRect(0, 0, 192, 192);
 
-    ctx.strokeStyle = '#335427';
+    ctx.strokeStyle = '#2D5A27';
     ctx.lineWidth = 4;
     ctx.beginPath();
     ctx.moveTo(96, 182);
@@ -227,8 +243,9 @@ function createSprigTexture(): THREE.CanvasTexture {
       ctx.rotate(lf.ang);
       ctx.scale(lf.s, lf.s);
       const grad = ctx.createLinearGradient(0, 0, 0, -46);
-      grad.addColorStop(0, '#38602D');
-      grad.addColorStop(1, '#7CA95E');
+      grad.addColorStop(0, '#2D5A27');
+      grad.addColorStop(0.55, '#59AB4F');
+      grad.addColorStop(1, '#7CC76E');
       ctx.fillStyle = grad;
       ctx.beginPath();
       ctx.moveTo(0, 0);
@@ -250,24 +267,18 @@ function createCenterEmblemTexture(): THREE.CanvasTexture {
   canvas.height = 256;
   const ctx = canvas.getContext('2d');
   if (ctx) {
-    ctx.fillStyle = '#F2F3E8';
+    ctx.fillStyle = '#F5F5F0';
     ctx.beginPath();
     ctx.arc(128, 128, 124, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.strokeStyle = '#2B4423';
-    ctx.lineWidth = 12;
+    ctx.strokeStyle = '#1E3F1C';
+    ctx.lineWidth = 10;
     ctx.beginPath();
     ctx.arc(128, 128, 114, 0, Math.PI * 2);
     ctx.stroke();
 
-    ctx.strokeStyle = '#6A8F58';
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.arc(128, 128, 98, 0, Math.PI * 2);
-    ctx.stroke();
-
-    ctx.fillStyle = '#1E261D';
+    ctx.fillStyle = '#1E3F1C';
     ctx.font = '800 96px "Plus Jakarta Sans", system-ui, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -281,9 +292,9 @@ function createCenterEmblemTexture(): THREE.CanvasTexture {
   const img = new Image();
   img.onload = () => {
     if (!ctx) return;
-    ctx.fillStyle = '#F2F3E8';
+    ctx.fillStyle = '#F5F5F0';
     ctx.beginPath();
-    ctx.arc(128, 128, 92, 0, Math.PI * 2);
+    ctx.arc(128, 128, 102, 0, Math.PI * 2);
     ctx.fill();
     ctx.drawImage(img, 54, 54, 148, 148);
     tex.needsUpdate = true;
@@ -296,17 +307,15 @@ function createCenterEmblemTexture(): THREE.CanvasTexture {
 export const Reactive3DQr: React.FC<Reactive3DQrProps> = ({
   value,
   channel,
-  syncPulse = 0,
   countdown = null,
   redirectUrl = null,
 }) => {
   const prefersReducedMotion = useReducedMotion();
   const mountRef = useRef<HTMLDivElement>(null);
-  const syncWaveRef = useRef<number>(0);
 
-  // Version 2-M (25x25) with 15% error correction so the small center emblem scans reliably
+  // Error Correction Level M keeps module density clean & scannable with the center emblem
   const qrData = useMemo(() => {
-    const qr = QRCode.create(value || 'HTTPS://LDOI-WEB.VERCEL.APP', {
+    const qr = QRCode.create(value || 'https://wa.me/917904187345', {
       errorCorrectionLevel: 'M',
     });
     return { size: qr.modules.size, data: qr.modules.data };
@@ -319,12 +328,6 @@ export const Reactive3DQr: React.FC<Reactive3DQrProps> = ({
   useEffect(() => {
     rebuildModulesRef.current?.(qrData.size, qrData.data);
   }, [qrData]);
-
-  useEffect(() => {
-    if (syncPulse > 0) {
-      syncWaveRef.current = 1.0;
-    }
-  }, [syncPulse]);
 
   useEffect(() => {
     const container = mountRef.current;
@@ -348,14 +351,14 @@ export const Reactive3DQr: React.FC<Reactive3DQrProps> = ({
     renderer.setSize(width, height);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.06;
+    renderer.toneMappingExposure = 1.04;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     container.appendChild(renderer.domElement);
 
-    // Bright studio botanical lighting with soft realistic shadows
-    scene.add(new THREE.AmbientLight('#F6F8EC', 1.2));
-    scene.add(new THREE.HemisphereLight('#FFFFFF', '#789575', 0.72));
+    // Soft ambient occlusion + natural directional lighting casting realistic drop shadows
+    scene.add(new THREE.AmbientLight('#F5F5F0', 1.15));
+    scene.add(new THREE.HemisphereLight('#FFFFFF', '#59AB4F', 0.62));
 
     const keyLight = new THREE.DirectionalLight('#FFFDF5', 1.55);
     keyLight.position.set(2.4, 3.1, 4.4);
@@ -372,11 +375,11 @@ export const Reactive3DQr: React.FC<Reactive3DQrProps> = ({
     keyLight.shadow.radius = 2.4;
     scene.add(keyLight);
 
-    const fillLight = new THREE.DirectionalLight('#93AF90', 0.65);
+    const fillLight = new THREE.DirectionalLight('#7CC76E', 0.45);
     fillLight.position.set(-3.0, -2.0, 3.0);
     scene.add(fillLight);
 
-    // Stationary 3D botanical plaque tilted slightly to the left
+    // Stationary left-tilted matte ceramic/stone tile
     const rootGroup = new THREE.Group();
     rootGroup.rotation.set(0.035, -0.14, 0.025);
     scene.add(rootGroup);
@@ -393,8 +396,8 @@ export const Reactive3DQr: React.FC<Reactive3DQrProps> = ({
     );
     plaqueGeo.center();
     const plaqueMat = new THREE.MeshStandardMaterial({
-      color: '#F2F3E8',
-      roughness: 0.88,
+      color: '#F5F5F0',
+      roughness: 0.90,
       metalness: 0.01,
     });
     const plaqueMesh = new THREE.Mesh(plaqueGeo, plaqueMat);
@@ -402,39 +405,52 @@ export const Reactive3DQr: React.FC<Reactive3DQrProps> = ({
     plaqueMesh.receiveShadow = true;
     rootGroup.add(plaqueMesh);
 
-    // Center Elldo Medallion (matches reference aesthetic, within 15% Level-M ECC)
+    // Center Elldo Tech Emblem + Tight Circular Moss Ring
+    const mossTex = createMossTexture();
     const emblemTex = createCenterEmblemTexture();
-    const emblemGeo = new THREE.CylinderGeometry(0.155, 0.165, 0.06, 36);
+    const emblemGeo = new THREE.CylinderGeometry(0.145, 0.155, 0.055, 36);
     emblemGeo.rotateX(Math.PI / 2);
     const emblemMat = new THREE.MeshStandardMaterial({
       map: emblemTex,
-      roughness: 0.55,
-      metalness: 0.04,
+      roughness: 0.58,
+      metalness: 0.03,
     });
     const emblemMesh = new THREE.Mesh(emblemGeo, emblemMat);
-    emblemMesh.position.z = 0.045;
+    emblemMesh.position.z = 0.04;
     emblemMesh.castShadow = true;
     emblemMesh.receiveShadow = true;
     rootGroup.add(emblemMesh);
 
+    const mossRingGeo = new THREE.TorusGeometry(0.165, 0.024, 12, 40);
+    const mossRingMat = new THREE.MeshStandardMaterial({
+      map: mossTex,
+      color: '#2D5A27',
+      roughness: 0.92,
+      metalness: 0.0,
+    });
+    const mossRingMesh = new THREE.Mesh(mossRingGeo, mossRingMat);
+    mossRingMesh.position.z = 0.035;
+    mossRingMesh.castShadow = true;
+    mossRingMesh.receiveShadow = true;
+    rootGroup.add(mossRingMesh);
+
     const qrGroup = new THREE.Group();
     rootGroup.add(qrGroup);
 
-    const mossTex = createMossTexture();
     const fernTex = createFernTexture();
     const succulentTex = createSucculentPetalTexture();
     const sprigTex = createSprigTexture();
 
-    const mossMoundGeo = buildMossMoundGeometry();
+    const boxGeo = new THREE.BoxGeometry(1, 1, 1);
     const mossDarkMat = new THREE.MeshStandardMaterial({
       map: mossTex,
-      color: '#9CB891',
+      color: '#B8D4B2',
       roughness: 0.94,
       metalness: 0.0,
     });
     const mossMidMat = new THREE.MeshStandardMaterial({
       map: mossTex,
-      color: '#BDD4B0',
+      color: '#D5E8CE',
       roughness: 0.92,
       metalness: 0.0,
     });
@@ -470,14 +486,26 @@ export const Reactive3DQr: React.FC<Reactive3DQrProps> = ({
     });
 
     let activeMeshes: THREE.Object3D[] = [];
+    let mossItems: MossItem[] = [];
     let foliageItems: FoliageItem[] = [];
+    let prevActiveKeys = new Set<string>();
+    let prevSize = 0;
 
     const rebuildModules = (size: number, data: Uint8Array) => {
+      // Capture previous morph scales so unchanged modules stay at 1 and new ones sprout from 0
+      const prevMorphMap = new Map<string, number>();
+      if (prevSize === size) {
+        for (const m of mossItems) {
+          if (m.morphTarget > 0) prevMorphMap.set(m.key, m.morphCur);
+        }
+      }
+
       for (const obj of activeMeshes) {
         qrGroup.remove(obj);
         if (obj instanceof THREE.InstancedMesh) obj.dispose();
       }
       activeMeshes = [];
+      mossItems = [];
       foliageItems = [];
 
       const area = 2.04;
@@ -485,11 +513,22 @@ export const Reactive3DQr: React.FC<Reactive3DQrProps> = ({
       const offset = -area / 2 + cell / 2;
       const centerClearRadius = size * 0.105;
 
-      const mossDarkMatrices: THREE.Matrix4[] = [];
-      const mossMidMatrices: THREE.Matrix4[] = [];
+      interface PendingMoss {
+        tier: 'dark' | 'mid';
+        key: string;
+        x: number;
+        y: number;
+        z: number;
+        rotZ: number;
+        sx: number;
+        sy: number;
+        sz: number;
+        startMorph: number;
+      }
 
       interface PendingFoliage {
         kind: 'fern' | 'succulent' | 'sprig';
+        key: string;
         x: number;
         y: number;
         z: number;
@@ -501,10 +540,13 @@ export const Reactive3DQr: React.FC<Reactive3DQrProps> = ({
         sz: number;
         phase: number;
         flex: number;
+        startMorph: number;
       }
 
-      const pending: PendingFoliage[] = [];
-      const dummy = new THREE.Object3D();
+      const pendingMoss: PendingMoss[] = [];
+      const pendingFoliage: PendingFoliage[] = [];
+      const nextActiveKeys = new Set<string>();
+      const isInitialRender = prevSize === 0;
 
       const isFinder = (r: number, c: number) =>
         (r < 7 && c < 7) ||
@@ -529,49 +571,50 @@ export const Reactive3DQr: React.FC<Reactive3DQrProps> = ({
           const dc = c - (size - 1) / 2;
           if (Math.hypot(dr, dc) < centerClearRadius) continue;
 
+          const key = `${r},${c}`;
+          nextActiveKeys.add(key);
+
+          // Newly toggled-on modules sprout from 0 -> 1; existing ones keep their scale
+          const startMorph = isInitialRender
+            ? 1
+            : prevMorphMap.get(key) ?? (prevActiveKeys.has(key) ? 1 : 0.001);
+
           const x = offset + c * cell;
           const y = -(offset + r * cell);
           const hash = ((r * 73856093) ^ (c * 19349663)) >>> 0;
 
-          // Organic overlapping moss tufts (NO boxy square blocks!)
-          const moundW = cell * 1.18;
-          const moundH = isFinder(r, c)
-            ? 0.065 + (hash % 4) * 0.008
-            : 0.052 + (hash % 5) * 0.008;
+          // Dense dark-green moss base blocks; finder patterns form neatly trimmed boxwood hedges
+          const isHedge = isFinder(r, c);
+          const padH = isHedge
+            ? 0.056 + (hash % 3) * 0.003
+            : 0.044 + (hash % 5) * 0.005;
+          const padW = isHedge ? cell * 0.96 : cell * 0.92;
 
-          dummy.position.set(x, y, 0.008);
-          dummy.rotation.set(0, 0, ((hash % 8) * Math.PI) / 4);
-          dummy.scale.set(moundW, moundW, moundH * 2.0);
-          dummy.updateMatrix();
+          pendingMoss.push({
+            tier: isFinderInner(r, c) || hash % 3 === 0 ? 'mid' : 'dark',
+            key,
+            x,
+            y,
+            z: padH / 2,
+            rotZ: isHedge ? 0 : ((hash % 4) * Math.PI) / 2,
+            sx: padW,
+            sy: padW,
+            sz: padH,
+            startMorph,
+          });
 
-          if (isFinderInner(r, c) || hash % 3 === 0) {
-            mossMidMatrices.push(dummy.matrix.clone());
-          } else {
-            mossDarkMatrices.push(dummy.matrix.clone());
-          }
-
-          // Secondary smaller moss puff offset slightly for organic mossy bed texture
-          const puffAng = ((hash % 360) * Math.PI) / 180;
-          dummy.position.set(
-            x + Math.cos(puffAng) * cell * 0.16,
-            y + Math.sin(puffAng) * cell * 0.16,
-            0.012
-          );
-          dummy.scale.set(cell * 0.85, cell * 0.85, moundH * 2.3);
-          dummy.updateMatrix();
-          mossMidMatrices.push(dummy.matrix.clone());
-
-          const topZ = 0.015 + moundH * 0.65;
+          const topZ = padH * 0.92;
           const baseAngle = ((hash % 360) * Math.PI) / 180;
 
           const addRosette = (scaleMul: number, petalCount: number) => {
             const outerS = cell * scaleMul;
             for (let p = 0; p < petalCount; p++) {
               const theta = baseAngle + (p * Math.PI * 2) / petalCount;
-              pending.push({
+              pendingFoliage.push({
                 kind: 'succulent',
-                x: x + Math.cos(theta) * cell * 0.12,
-                y: y + Math.sin(theta) * cell * 0.12,
+                key,
+                x: x + Math.cos(theta) * cell * 0.11,
+                y: y + Math.sin(theta) * cell * 0.11,
                 z: topZ,
                 rotX: Math.PI / 2 - (0.34 + (p % 2) * 0.14),
                 rotY: 0,
@@ -580,32 +623,34 @@ export const Reactive3DQr: React.FC<Reactive3DQrProps> = ({
                 sy: outerS,
                 sz: outerS,
                 phase: ((hash + p * 7) % 100) * 0.06,
-                flex: 0.78,
+                flex: 0.8,
+                startMorph,
               });
             }
-            const innerS = outerS * 0.66;
+            const innerS = outerS * 0.65;
             for (let p = 0; p < 4; p++) {
               const theta = baseAngle + 0.4 + (p * Math.PI * 2) / 4;
-              pending.push({
+              pendingFoliage.push({
                 kind: 'succulent',
+                key,
                 x: x + Math.cos(theta) * cell * 0.05,
                 y: y + Math.sin(theta) * cell * 0.05,
-                z: topZ + 0.012,
-                rotX: Math.PI / 2 - 0.75,
+                z: topZ + 0.01,
+                rotX: Math.PI / 2 - 0.76,
                 rotY: 0,
                 rotZ: theta - Math.PI / 2,
                 sx: innerS,
                 sy: innerS,
                 sz: innerS,
                 phase: ((hash + p * 13) % 100) * 0.06,
-                flex: 0.9,
+                flex: 0.95,
+                startMorph,
               });
             }
           };
 
-          if (isFinder(r, c)) {
+          if (isHedge) {
             if (isFinderOuterCorner(r, c)) {
-              // Feathery fern fronds fanning outward from the 3 outer finder corners
               const outAngle =
                 r === 0 && c === 0
                   ? Math.PI * 0.75
@@ -613,28 +658,31 @@ export const Reactive3DQr: React.FC<Reactive3DQrProps> = ({
                     ? Math.PI * 0.25
                     : -Math.PI * 0.75;
               for (let f = -1; f <= 1; f++) {
-                const fernS = cell * (2.2 + Math.abs(f) * 0.35);
-                pending.push({
+                const fernS = cell * (2.15 + Math.abs(f) * 0.3);
+                pendingFoliage.push({
                   kind: 'fern',
+                  key,
                   x,
                   y,
                   z: topZ,
-                  rotX: Math.PI / 2 - 0.45,
+                  rotX: Math.PI / 2 - 0.46,
                   rotY: 0,
-                  rotZ: outAngle + f * 0.38 - Math.PI / 2,
+                  rotZ: outAngle + f * 0.36 - Math.PI / 2,
                   sx: fernS,
                   sy: fernS * 1.15,
                   sz: fernS,
                   phase: ((hash + f * 9) % 100) * 0.06,
                   flex: 1.3,
+                  startMorph,
                 });
               }
             } else if (isFinderInner(r, c) && (r + c) % 2 === 0) {
-              addRosette(1.22, 7);
-            } else if (hash % 5 === 0) {
-              const sprigS = cell * 1.55;
-              pending.push({
+              addRosette(1.18, 6);
+            } else if (hash % 4 === 0) {
+              const sprigS = cell * 1.5;
+              pendingFoliage.push({
                 kind: 'sprig',
+                key,
                 x,
                 y,
                 z: topZ,
@@ -646,17 +694,18 @@ export const Reactive3DQr: React.FC<Reactive3DQrProps> = ({
                 sz: sprigS,
                 phase: (hash % 100) * 0.06,
                 flex: 1.0,
+                startMorph,
               });
             }
           } else {
-            // Varied botanical species across data modules (never repetitive!)
             const species = hash % 12;
             if (species < 3) {
-              addRosette(1.18 + (hash % 3) * 0.12, 7);
+              addRosette(1.15 + (hash % 3) * 0.12, 6);
             } else if (species === 3 || species === 4) {
-              const fernS = cell * (1.75 + (hash % 3) * 0.22);
-              pending.push({
+              const fernS = cell * (1.7 + (hash % 3) * 0.2);
+              pendingFoliage.push({
                 kind: 'fern',
+                key,
                 x,
                 y,
                 z: topZ,
@@ -668,11 +717,13 @@ export const Reactive3DQr: React.FC<Reactive3DQrProps> = ({
                 sz: fernS,
                 phase: (hash % 100) * 0.06,
                 flex: 1.25,
+                startMorph,
               });
-            } else if (species < 8) {
-              const sprigS = cell * (1.45 + (hash % 3) * 0.2);
-              pending.push({
+            } else if (species < 9) {
+              const sprigS = cell * (1.42 + (hash % 3) * 0.2);
+              pendingFoliage.push({
                 kind: 'sprig',
+                key,
                 x,
                 y,
                 z: topZ,
@@ -684,48 +735,94 @@ export const Reactive3DQr: React.FC<Reactive3DQrProps> = ({
                 sz: sprigS,
                 phase: (hash % 100) * 0.06,
                 flex: 1.1,
+                startMorph,
               });
             }
-            // Remaining modules stay as rich velvety moss cushions for natural contrast!
           }
         }
       }
 
-      const addMossInstanced = (mat: THREE.Material, mats: THREE.Matrix4[]) => {
-        if (mats.length === 0) return;
-        const im = new THREE.InstancedMesh(mossMoundGeo, mat, mats.length);
+      prevActiveKeys = nextActiveKeys;
+      prevSize = size;
+
+      const dummy = new THREE.Object3D();
+
+      const addMossInstanced = (
+        tier: PendingMoss['tier'],
+        mat: THREE.Material
+      ) => {
+        const items = pendingMoss.filter((m) => m.tier === tier);
+        if (items.length === 0) return;
+
+        const im = new THREE.InstancedMesh(boxGeo, mat, items.length);
         im.castShadow = true;
         im.receiveShadow = true;
-        mats.forEach((m, i) => im.setMatrixAt(i, m));
+
+        items.forEach((item, idx) => {
+          dummy.position.set(item.x, item.y, item.z * item.startMorph);
+          dummy.rotation.set(0, 0, item.rotZ);
+          dummy.scale.set(
+            item.sx * item.startMorph,
+            item.sy * item.startMorph,
+            item.sz * item.startMorph
+          );
+          dummy.updateMatrix();
+          im.setMatrixAt(idx, dummy.matrix);
+
+          mossItems.push({
+            mesh: im,
+            index: idx,
+            key: item.key,
+            x: item.x,
+            y: item.y,
+            z: item.z,
+            rotZ: item.rotZ,
+            scaleX: item.sx,
+            scaleY: item.sy,
+            scaleZ: item.sz,
+            morphCur: item.startMorph,
+            morphTarget: 1,
+            morphVel: 0,
+            bloomCur: 1,
+            bloomVel: 0,
+          });
+        });
+
         im.instanceMatrix.needsUpdate = true;
         qrGroup.add(im);
         activeMeshes.push(im);
       };
 
-      addMossInstanced(mossDarkMat, mossDarkMatrices);
-      addMossInstanced(mossMidMat, mossMidMatrices);
+      addMossInstanced('dark', mossDarkMat);
+      addMossInstanced('mid', mossMidMat);
 
       const createFoliageInstanced = (
         kind: PendingFoliage['kind'],
         geo: THREE.BufferGeometry,
         mat: THREE.Material
       ) => {
-        const items = pending.filter((p) => p.kind === kind);
+        const items = pendingFoliage.filter((p) => p.kind === kind);
         if (items.length === 0) return;
+
         const im = new THREE.InstancedMesh(geo, mat, items.length);
         im.castShadow = true;
         im.receiveShadow = true;
 
         items.forEach((item, idx) => {
-          dummy.position.set(item.x, item.y, item.z);
+          dummy.position.set(item.x, item.y, item.z * item.startMorph);
           dummy.rotation.set(item.rotX, item.rotY, item.rotZ, 'ZXY');
-          dummy.scale.set(item.sx, item.sy, item.sz);
+          dummy.scale.set(
+            item.sx * item.startMorph,
+            item.sy * item.startMorph,
+            item.sz * item.startMorph
+          );
           dummy.updateMatrix();
           im.setMatrixAt(idx, dummy.matrix);
 
           foliageItems.push({
             mesh: im,
             index: idx,
+            key: item.key,
             x: item.x,
             y: item.y,
             z: item.z,
@@ -739,6 +836,11 @@ export const Reactive3DQr: React.FC<Reactive3DQrProps> = ({
             curY: 0,
             velX: 0,
             velY: 0,
+            morphCur: item.startMorph,
+            morphTarget: 1,
+            morphVel: 0,
+            bloomCur: 1,
+            bloomVel: 0,
             phase: item.phase,
             flexibility: item.flex,
           });
@@ -757,7 +859,7 @@ export const Reactive3DQr: React.FC<Reactive3DQrProps> = ({
     rebuildModulesRef.current = rebuildModules;
     rebuildModules(qrData.size, qrData.data);
 
-    // Raycast pointer onto the stationary plaque plane so ONLY the plants react
+    // Raycast pointer onto the stationary ceramic tile plane
     const raycaster = new THREE.Raycaster();
     const pointerNdc = new THREE.Vector2(99, 99);
     const hitPoint = new THREE.Vector3();
@@ -824,21 +926,49 @@ export const Reactive3DQr: React.FC<Reactive3DQrProps> = ({
         }
       }
 
-      if (syncWaveRef.current > 0.001 && !prefersReducedMotion) {
-        syncWaveRef.current = Math.max(0, syncWaveRef.current - dt * 1.4);
-      } else {
-        syncWaveRef.current = 0;
-      }
-
       const brushRadius = 0.44;
-      const stiffness = 120;
-      const damping = 9.5;
+      const rotStiffness = 125;
+      const rotDamping = 9.5;
+      const morphStiffness = 150;
+      const morphDamping = 14;
       const touchedMeshes = new Set<THREE.InstancedMesh>();
 
+      // Animate moss base blocks (Live Typing Morph + subtle cursor bloom)
+      for (let i = 0; i < mossItems.length; i++) {
+        const m = mossItems[i];
+        let bloomTarget = 1;
+        if (!prefersReducedMotion && pointerInside) {
+          const dist = Math.hypot(m.x - mouseX, m.y - mouseY);
+          if (dist < brushRadius) {
+            const falloff = Math.pow(1 - dist / brushRadius, 1.5);
+            bloomTarget = 1 + falloff * 0.14;
+          }
+        }
+
+        const mAccel = (m.morphTarget - m.morphCur) * morphStiffness;
+        m.morphVel = (m.morphVel + mAccel * dt) * Math.exp(-morphDamping * dt);
+        m.morphCur = Math.max(0.001, m.morphCur + m.morphVel * dt);
+
+        const bAccel = (bloomTarget - m.bloomCur) * morphStiffness;
+        m.bloomVel = (m.bloomVel + bAccel * dt) * Math.exp(-morphDamping * dt);
+        m.bloomCur += m.bloomVel * dt;
+
+        const s = m.morphCur;
+        const bz = m.bloomCur;
+        animDummy.position.set(m.x, m.y, m.z * s * bz);
+        animDummy.rotation.set(0, 0, m.rotZ);
+        animDummy.scale.set(m.scaleX * s, m.scaleY * s, m.scaleZ * s * bz);
+        animDummy.updateMatrix();
+        m.mesh.setMatrixAt(m.index, animDummy.matrix);
+        touchedMeshes.add(m.mesh);
+      }
+
+      // Animate foliage (Live Typing Morph + Cursor Proximity Tilt & Bloom + Gentle Breeze)
       for (let i = 0; i < foliageItems.length; i++) {
         const item = foliageItems[i];
         let targetX = 0;
         let targetY = 0;
+        let bloomTarget = 1;
 
         if (!prefersReducedMotion) {
           targetX +=
@@ -846,38 +976,46 @@ export const Reactive3DQr: React.FC<Reactive3DQrProps> = ({
           targetY +=
             Math.cos(elapsed * 1.15 + item.phase) * 0.028 * item.flexibility;
 
-          if (syncWaveRef.current > 0) {
-            const wavePos = 1.0 - (1 - syncWaveRef.current) * 2.0;
-            const band = Math.max(0, 1 - Math.abs(item.y - wavePos) * 3.2);
-            targetX += band * 0.22 * item.flexibility;
-          }
-
           const dx = item.x - mouseX;
           const dy = item.y - mouseY;
           const dist = Math.hypot(dx, dy);
           if (dist < brushRadius && dist > 0.0001) {
-            const falloff = Math.pow(1 - dist / brushRadius, 1.65);
-            const push = falloff * 0.78 * item.flexibility;
+            const falloff = Math.pow(1 - dist / brushRadius, 1.6);
+            const push = falloff * 0.80 * item.flexibility;
             targetX += (dy / dist) * push;
             targetY += (-dx / dist) * push;
+            bloomTarget = 1 + falloff * 0.24;
           }
         }
 
-        const ax = (targetX - item.curX) * stiffness;
-        const ay = (targetY - item.curY) * stiffness;
-        item.velX = (item.velX + ax * dt) * Math.exp(-damping * dt);
-        item.velY = (item.velY + ay * dt) * Math.exp(-damping * dt);
+        const ax = (targetX - item.curX) * rotStiffness;
+        const ay = (targetY - item.curY) * rotStiffness;
+        item.velX = (item.velX + ax * dt) * Math.exp(-rotDamping * dt);
+        item.velY = (item.velY + ay * dt) * Math.exp(-rotDamping * dt);
         item.curX += item.velX * dt;
         item.curY += item.velY * dt;
 
-        animDummy.position.set(item.x, item.y, item.z);
+        const mAccel = (item.morphTarget - item.morphCur) * morphStiffness;
+        item.morphVel = (item.morphVel + mAccel * dt) * Math.exp(-morphDamping * dt);
+        item.morphCur = Math.max(0.001, item.morphCur + item.morphVel * dt);
+
+        const bAccel = (bloomTarget - item.bloomCur) * morphStiffness;
+        item.bloomVel = (item.bloomVel + bAccel * dt) * Math.exp(-morphDamping * dt);
+        item.bloomCur += item.bloomVel * dt;
+
+        const totalScale = item.morphCur * item.bloomCur;
+        animDummy.position.set(item.x, item.y, item.z * item.morphCur);
         animDummy.rotation.set(
           item.baseRotX + item.curX,
           item.baseRotY + item.curY,
           item.baseRotZ,
           'ZXY'
         );
-        animDummy.scale.set(item.scaleX, item.scaleY, item.scaleZ);
+        animDummy.scale.set(
+          item.scaleX * totalScale,
+          item.scaleY * totalScale,
+          item.scaleZ * totalScale
+        );
         animDummy.updateMatrix();
         item.mesh.setMatrixAt(item.index, animDummy.matrix);
         touchedMeshes.add(item.mesh);
@@ -906,7 +1044,9 @@ export const Reactive3DQr: React.FC<Reactive3DQrProps> = ({
       emblemGeo.dispose();
       emblemMat.dispose();
       emblemTex.dispose();
-      mossMoundGeo.dispose();
+      mossRingGeo.dispose();
+      mossRingMat.dispose();
+      boxGeo.dispose();
       mossDarkMat.dispose();
       mossMidMat.dispose();
       mossTex.dispose();
@@ -932,7 +1072,7 @@ export const Reactive3DQr: React.FC<Reactive3DQrProps> = ({
 
   return (
     <div className="relative w-full max-w-[520px] mx-auto select-none flex flex-col items-center">
-      {/* Stationary Left-Tilted 3D Botanical QR Plaque with Reactive Moss, Succulents & Ferns */}
+      {/* Stationary Left-Tilted 3D Botanical QR Tile */}
       <div
         ref={mountRef}
         className="w-full h-[400px] sm:h-[470px] lg:h-[500px]"
@@ -955,7 +1095,7 @@ export const Reactive3DQr: React.FC<Reactive3DQrProps> = ({
           </>
         ) : (
           <p className="text-xs sm:text-sm font-medium text-[#3F4A3D]">
-            Scan to open{' '}
+            Scan to pre-fill{' '}
             <span className="font-semibold text-[#1E261D]">{serviceLabel}</span>{' '}
             with your live details
             {redirectUrl && (

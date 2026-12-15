@@ -17,7 +17,6 @@ import { BookACallLottieButton } from './ui/BookACallLottieButton';
 import { Reactive3DQr } from './ui/Reactive3DQr';
 import {
   buildQrRedirectUrl,
-  buildShortQrUrl,
   generateQrSessionId,
   OWNER_EMAIL,
   OWNER_WHATSAPP_NUMBER,
@@ -179,8 +178,6 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({
 
   const [qrSessionId] = useState(() => generateQrSessionId());
   const [syncPulse, setSyncPulse] = useState(0);
-
-  const shortQrUrl = useMemo(() => buildShortQrUrl(qrSessionId), [qrSessionId]);
 
   const qrRedirectUrl = useMemo(
     () =>
@@ -697,7 +694,7 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({
             className="flex lg:col-span-6 items-center justify-center"
           >
             <Reactive3DQr
-              value={shortQrUrl}
+              value={qrRedirectUrl}
               channel={channel}
               syncPulse={syncPulse}
               redirectUrl={fallbackUrl || qrRedirectUrl}
