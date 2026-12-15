@@ -791,7 +791,7 @@ export const Reactive3DQr: React.FC<Reactive3DQrProps> = ({
             morphCur: item.startMorph,
             morphTarget: 1,
             morphVel: 0,
-            bloomCur: 1,
+            bloomCur: 1.24,
             bloomVel: 0,
           });
         });
@@ -847,7 +847,7 @@ export const Reactive3DQr: React.FC<Reactive3DQrProps> = ({
             morphCur: item.startMorph,
             morphTarget: 1,
             morphVel: 0,
-            bloomCur: 1,
+            bloomCur: 1.24,
             bloomVel: 0,
             phase: item.phase,
             flexibility: item.flex,
@@ -982,7 +982,7 @@ export const Reactive3DQr: React.FC<Reactive3DQrProps> = ({
         const item = foliageItems[i];
         let targetX = 0;
         let targetY = 0;
-        let bloomTarget = 1;
+        let bloomTarget = 1.24;
 
         if (!prefersReducedMotion) {
           targetX +=
@@ -994,7 +994,7 @@ export const Reactive3DQr: React.FC<Reactive3DQrProps> = ({
             const wavePos = 1.0 - (1 - syncWaveRef.current) * 2.0;
             const band = Math.max(0, 1 - Math.abs(item.y - wavePos) * 3.2);
             targetX += band * 0.22 * item.flexibility;
-            bloomTarget = Math.max(bloomTarget, 1 + band * 0.16);
+            bloomTarget = Math.max(bloomTarget, 1.24 + band * 0.14);
           }
 
           const dx = item.x - mouseX;
@@ -1005,7 +1005,7 @@ export const Reactive3DQr: React.FC<Reactive3DQrProps> = ({
             const push = falloff * 0.80 * item.flexibility;
             targetX += (dy / dist) * push;
             targetY += (-dx / dist) * push;
-            bloomTarget = 1 + falloff * 0.24;
+            bloomTarget = 1.24 + falloff * 0.16;
           }
         }
 
