@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   AnimatePresence,
   motion,
@@ -14,15 +14,12 @@ import {
   Mail,
 } from 'lucide-react';
 import { BookACallLottieButton } from './ui/BookACallLottieButton';
-import { Reactive3DQr } from './ui/Reactive3DQr';
+import KeycapOrb from './ui/keycap-orb';
+import { CONTACT_ORB_KEYCAPS } from './ui/contact-orb-icons';
 import {
-  buildQrRedirectUrl,
-  buildShortQrUrl,
-  generateQrSessionId,
   OWNER_EMAIL,
   OWNER_WHATSAPP_NUMBER,
   submitEnquiry,
-  syncQrSessionState,
   type EnquiryChannel,
 } from '../lib/enquiry';
 
@@ -177,54 +174,7 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({
     setSelectedNeed(needOptions[0]);
   };
 
-  const [qrSessionId] = useState(() => generateQrSessionId());
-  const [syncPulse, setSyncPulse] = useState(0);
-
-  // Channel-specific short ID keeps QR at 25x25 while morphing when switching WhatsApp <-> Email
-  const activeQrId = `${channel === 'whatsapp' ? 'W' : 'E'}${qrSessionId.slice(0, 3)}`;
-  const shortQrUrl = useMemo(() => buildShortQrUrl(activeQrId), [activeQrId]);
-
-  const qrRedirectUrl = useMemo(
-    () =>
-      buildQrRedirectUrl({
-        channel,
-        name: contactName,
-        organization: schoolName,
-        need: selectedNeed,
-        contact: contactInfo,
-        notes,
-      }),
-    [channel, contactName, schoolName, selectedNeed, contactInfo, notes]
-  );
-
   const isCompany = variant === 'company';
-
-  useEffect(() => {
-    if (!isCompany) return;
-    const timer = window.setTimeout(() => {
-      void syncQrSessionState({
-        id: activeQrId,
-        channel,
-        name: contactName,
-        organization: schoolName,
-        need: selectedNeed,
-        contact: contactInfo,
-        notes,
-      }).then((ok) => {
-        if (ok) setSyncPulse((n) => n + 1);
-      });
-    }, 220);
-    return () => window.clearTimeout(timer);
-  }, [
-    isCompany,
-    activeQrId,
-    channel,
-    contactName,
-    schoolName,
-    selectedNeed,
-    contactInfo,
-    notes,
-  ]);
 
   return (
     <section
@@ -685,7 +635,7 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({
             </div>
           </form>
 
-          {/* RIGHT: Stationary Left-Tilted 3D Scannable QR Card */}
+          {/* RIGHT: Larger Seamless WebGL2 Keycap Orb */}
           <motion.div
             style={
               prefersReducedMotion
@@ -694,15 +644,38 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({
                     opacity: contactRevealOpacity,
                     y: contactRevealY,
                     scale: contactOrbScale,
+                    WebkitMaskImage:
+                      'radial-gradient(ellipse 58% 54% at 50% 50%, black 42%, transparent 94%)',
+                    maskImage:
+                      'radial-gradient(ellipse 58% 54% at 50% 50%, black 42%, transparent 94%)',
                   }
             }
-            className="flex lg:col-span-6 items-center justify-center"
+            className="hidden lg:flex lg:col-span-6 items-center justify-center"
           >
-            <Reactive3DQr
-              value={shortQrUrl}
-              channel={channel}
-              syncPulse={syncPulse}
-              redirectUrl={fallbackUrl || qrRedirectUrl}
+            <KeycapOrb
+              keys={CONTACT_ORB_KEYCAPS}
+              rings={10}
+              scale={0.7}
+              height="500px"
+              background="#E5E8CE"
+              glow="#789575"
+              speed={-0.65}
+              palette={{
+                ink: { cap: '#243023', legend: '#E5E8CE' },
+                ash: { cap: '#D6DAB8', legend: '#243023' },
+                cobalt: { cap: '#789575', legend: '#E5E8CE' },
+                lime: { cap: '#93AF90', legend: '#1E261D' },
+                glass: { cap: '#C9D6B8', legend: '#4F6B4D' },
+              }}
+              onKeyPress={(key) => {
+                if (key.hotkey === 'w') {
+                  setChannel('whatsapp');
+                  setSubmitError(null);
+                } else if (key.hotkey === 'e' || key.icon === 'at') {
+                  setChannel('email');
+                  setSubmitError(null);
+                }
+              }}
             />
           </motion.div>
         </div>
