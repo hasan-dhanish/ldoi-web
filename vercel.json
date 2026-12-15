@@ -3,6 +3,10 @@
     {
       "source": "/q/:id",
       "destination": "/api/q?id=:id"
+    },
+    {
+      "source": "/Q/:id",
+      "destination": "/api/q?id=:id"
     }
   ]
 }

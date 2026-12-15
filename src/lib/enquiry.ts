@@ -84,19 +84,21 @@ export function buildQrRedirectUrl(payload: {
 }
 
 export function generateQrSessionId(): string {
-  const chars = 'abcdefghjkmnpqrstuvwxyz23456789';
+  const chars = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
   let out = '';
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 4; i++) {
     out += chars[Math.floor(Math.random() * chars.length)];
   }
   return out;
 }
 
 export function buildShortQrUrl(id: string): string {
-  if (typeof window !== 'undefined' && window.location.origin) {
-    return `${window.location.origin}/q/${id}`;
-  }
-  return `https://ldoi-web.vercel.app/q/${id}`;
+  const origin =
+    typeof window !== 'undefined' && window.location.origin
+      ? window.location.origin
+      : 'https://ldoi-web.vercel.app';
+  // Uppercase URL enables QR Alphanumeric mode (Version 2, 25x25 instead of 29x29+)
+  return `${origin}/Q/${id}`.toUpperCase();
 }
 
 export async function syncQrSessionState(payload: {

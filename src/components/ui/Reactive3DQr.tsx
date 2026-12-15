@@ -48,18 +48,18 @@ function buildRoundedRectShape(w: number, h: number, r: number): THREE.Shape {
   return s;
 }
 
-/** Sculpted 3D cupped leaf/floret petal anchored at base (y = 0) */
-function buildCuppedPetalGeometry(): THREE.BufferGeometry {
+/** Full, cupped 3D botanical leaf/floret petal anchored at base (y = 0) */
+function buildLushLeafGeometry(): THREE.BufferGeometry {
   const geo = new THREE.PlaneGeometry(1, 1, 3, 4);
   geo.translate(0, 0.5, 0);
   const pos = geo.attributes.position;
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i); // -0.5 .. 0.5
     const y = pos.getY(i); // 0 .. 1
-    // Taper into an organic leaf/petal silhouette and cup inward
-    const widthScale = Math.sin(Math.pow(y, 0.65) * Math.PI * 0.92 + 0.12);
+    // Full rounded leaf/petal silhouette that tapers smoothly at base & tip
+    const widthScale = Math.sin(Math.pow(y, 0.58) * Math.PI * 0.90 + 0.16) * 1.18;
     pos.setX(i, x * widthScale);
-    const cupZ = Math.sin(y * Math.PI * 0.85) * 0.22 - Math.abs(x) * 0.18;
+    const cupZ = Math.sin(y * Math.PI * 0.85) * 0.24 - Math.abs(x) * 0.16;
     pos.setZ(i, cupZ);
   }
   geo.computeVertexNormals();
@@ -67,7 +67,9 @@ function buildCuppedPetalGeometry(): THREE.BufferGeometry {
 }
 
 /** Procedural botanical texture in Elldo Tech's deep forest & sage palette */
-function createBotanicalLeafTexture(variant: 'deep' | 'sage' | 'highlight'): THREE.CanvasTexture {
+function createBotanicalLeafTexture(
+  variant: 'deep' | 'sage' | 'highlight'
+): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
   canvas.width = 128;
   canvas.height = 128;
@@ -75,40 +77,39 @@ function createBotanicalLeafTexture(variant: 'deep' | 'sage' | 'highlight'): THR
   if (ctx) {
     ctx.clearRect(0, 0, 128, 128);
 
-    const grad = ctx.createLinearGradient(64, 122, 64, 8);
+    const grad = ctx.createLinearGradient(64, 124, 64, 6);
     if (variant === 'deep') {
-      grad.addColorStop(0, '#0F1B0E');
-      grad.addColorStop(0.55, '#1D331B');
-      grad.addColorStop(1, '#2F4D2A');
+      grad.addColorStop(0, '#0C170B');
+      grad.addColorStop(0.55, '#172C15');
+      grad.addColorStop(1, '#264322');
     } else if (variant === 'sage') {
-      grad.addColorStop(0, '#162615');
-      grad.addColorStop(0.5, '#2B4627');
-      grad.addColorStop(0.88, '#466B3F');
-      grad.addColorStop(1, '#618856');
+      grad.addColorStop(0, '#122211');
+      grad.addColorStop(0.5, '#243E20');
+      grad.addColorStop(0.88, '#3B5E34');
+      grad.addColorStop(1, '#537A49');
     } else {
-      grad.addColorStop(0, '#1F351C');
-      grad.addColorStop(0.55, '#3E6037');
-      grad.addColorStop(0.88, '#6B915E');
-      grad.addColorStop(1, '#8EB07D');
+      grad.addColorStop(0, '#1A2F17');
+      grad.addColorStop(0.55, '#355730');
+      grad.addColorStop(0.88, '#5E8452');
+      grad.addColorStop(1, '#7FA470');
     }
 
     ctx.fillStyle = grad;
     ctx.beginPath();
-    ctx.moveTo(64, 122);
-    ctx.bezierCurveTo(16, 94, 14, 34, 64, 8);
-    ctx.bezierCurveTo(114, 34, 112, 94, 64, 122);
+    ctx.moveTo(64, 124);
+    ctx.bezierCurveTo(10, 96, 8, 30, 64, 6);
+    ctx.bezierCurveTo(120, 30, 118, 96, 64, 124);
     ctx.closePath();
     ctx.fill();
 
-    // Subtle organic central vein
     ctx.strokeStyle =
       variant === 'deep'
-        ? 'rgba(130, 165, 115, 0.22)'
-        : 'rgba(229, 232, 206, 0.28)';
+        ? 'rgba(130, 165, 115, 0.20)'
+        : 'rgba(229, 232, 206, 0.26)';
     ctx.lineWidth = 2.5;
     ctx.beginPath();
-    ctx.moveTo(64, 116);
-    ctx.lineTo(64, 22);
+    ctx.moveTo(64, 118);
+    ctx.lineTo(64, 20);
     ctx.stroke();
   }
 
@@ -129,9 +130,9 @@ export const Reactive3DQr: React.FC<Reactive3DQrProps> = ({
   const mountRef = useRef<HTMLDivElement>(null);
   const syncWaveRef = useRef<number>(0);
 
-  // Short URL + 'L' error correction keeps the QR sparse (Version 2-3) & scannable
+  // Alphanumeric uppercase short URL + 'L' error correction -> sparse Version 2 (25x25) QR
   const qrData = useMemo(() => {
-    const qr = QRCode.create(value || 'https://ldoi-web.vercel.app', {
+    const qr = QRCode.create(value || 'HTTPS://LDOI-WEB.VERCEL.APP', {
       errorCorrectionLevel: 'L',
     });
     return { size: qr.modules.size, data: qr.modules.data };
@@ -155,13 +156,13 @@ export const Reactive3DQr: React.FC<Reactive3DQrProps> = ({
     const container = mountRef.current;
     if (!container) return;
 
-    const width = container.clientWidth || 420;
-    const height = container.clientHeight || 400;
+    const width = container.clientWidth || 500;
+    const height = container.clientHeight || 480;
 
     const scene = new THREE.Scene();
 
     const camera = new THREE.PerspectiveCamera(28, width / height, 0.1, 100);
-    camera.position.set(0, 0.02, 5.45);
+    camera.position.set(0, 0.02, 4.65);
     camera.lookAt(0, 0, 0);
 
     const renderer = new THREE.WebGLRenderer({
@@ -178,9 +179,9 @@ export const Reactive3DQr: React.FC<Reactive3DQrProps> = ({
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     container.appendChild(renderer.domElement);
 
-    // Studio botanical lighting casting crisp shadows onto the light cream-sage card
-    scene.add(new THREE.AmbientLight('#F6F8EC', 1.08));
-    scene.add(new THREE.HemisphereLight('#FFFFFF', '#789575', 0.68));
+    // Studio botanical lighting casting rich shadows onto the cream-sage base
+    scene.add(new THREE.AmbientLight('#F6F8EC', 1.06));
+    scene.add(new THREE.HemisphereLight('#FFFFFF', '#789575', 0.65));
 
     const keyLight = new THREE.DirectionalLight('#FFFDF6', 1.65);
     keyLight.position.set(2.3, 3.0, 4.3);
@@ -193,27 +194,26 @@ export const Reactive3DQr: React.FC<Reactive3DQrProps> = ({
     keyLight.shadow.camera.top = 1.65;
     keyLight.shadow.camera.bottom = -1.65;
     keyLight.shadow.bias = -0.0005;
-    keyLight.shadow.normalBias = 0.015;
-    keyLight.shadow.radius = 2.2;
+    keyLight.shadow.normalBias = 0.014;
+    keyLight.shadow.radius = 2.0;
     scene.add(keyLight);
 
-    const fillLight = new THREE.DirectionalLight('#93AF90', 0.52);
+    const fillLight = new THREE.DirectionalLight('#93AF90', 0.50);
     fillLight.position.set(-2.8, -1.8, 2.8);
     scene.add(fillLight);
 
-    // Stationary 3D botanical plaque tilted slightly to the left (card does NOT tilt on hover)
+    // Stationary 3D botanical plaque tilted slightly to the left (card itself never tilts)
     const rootGroup = new THREE.Group();
     rootGroup.rotation.set(0.04, -0.15, 0.03);
     scene.add(rootGroup);
 
-    // Clean cream-sage matte base matching the Contact Us background (#E5E8CE / #F1F3E2)
     const plaqueGeo = new THREE.ExtrudeGeometry(
-      buildRoundedRectShape(2.44, 2.44, 0.22),
+      buildRoundedRectShape(2.46, 2.46, 0.20),
       {
-        depth: 0.10,
+        depth: 0.09,
         bevelEnabled: true,
-        bevelThickness: 0.025,
-        bevelSize: 0.025,
+        bevelThickness: 0.022,
+        bevelSize: 0.022,
         bevelSegments: 3,
       }
     );
@@ -224,22 +224,14 @@ export const Reactive3DQr: React.FC<Reactive3DQrProps> = ({
       metalness: 0.0,
     });
     const plaqueMesh = new THREE.Mesh(plaqueGeo, plaqueMat);
-    plaqueMesh.position.z = -0.065;
+    plaqueMesh.position.z = -0.055;
     plaqueMesh.receiveShadow = true;
     rootGroup.add(plaqueMesh);
 
     const qrGroup = new THREE.Group();
     rootGroup.add(qrGroup);
 
-    // Materials: dark forest-moss anchor cushions + 3 shades of botanical florets
-    const boxGeo = new THREE.BoxGeometry(1, 1, 1);
-    const cushionMat = new THREE.MeshStandardMaterial({
-      color: '#142113',
-      roughness: 0.92,
-      metalness: 0.0,
-    });
-
-    const petalGeo = buildCuppedPetalGeometry();
+    const petalGeo = buildLushLeafGeometry();
     const deepTex = createBotanicalLeafTexture('deep');
     const sageTex = createBotanicalLeafTexture('sage');
     const highlightTex = createBotanicalLeafTexture('highlight');
@@ -247,7 +239,7 @@ export const Reactive3DQr: React.FC<Reactive3DQrProps> = ({
     const makeLeafMat = (tex: THREE.CanvasTexture) =>
       new THREE.MeshStandardMaterial({
         map: tex,
-        alphaTest: 0.35,
+        alphaTest: 0.32,
         transparent: false,
         side: THREE.DoubleSide,
         roughness: 0.72,
@@ -269,11 +261,10 @@ export const Reactive3DQr: React.FC<Reactive3DQrProps> = ({
       activeMeshes = [];
       plantItems = [];
 
-      const area = 1.92;
+      // Larger QR footprint inside the 2.46 plaque while preserving a crisp quiet zone
+      const area = 2.10;
       const cell = area / size;
       const offset = -area / 2 + cell / 2;
-
-      const cushionMatrices: THREE.Matrix4[] = [];
 
       interface PendingLeaf {
         shade: 'deep' | 'sage' | 'highlight';
@@ -298,6 +289,14 @@ export const Reactive3DQr: React.FC<Reactive3DQrProps> = ({
         (r < 7 && c >= size - 7) ||
         (r >= size - 7 && c < 7);
 
+      // 4 sub-quadrant anchors inside each cell so plants themselves fill out the square module
+      const subOffsets: [number, number][] = [
+        [-0.22, -0.22],
+        [0.22, -0.22],
+        [-0.22, 0.22],
+        [0.22, 0.22],
+      ];
+
       for (let r = 0; r < size; r++) {
         for (let c = 0; c < size; c++) {
           if (!data[r * size + c]) continue;
@@ -305,29 +304,38 @@ export const Reactive3DQr: React.FC<Reactive3DQrProps> = ({
           const x = offset + c * cell;
           const y = -(offset + r * cell);
           const hash = ((r * 73856093) ^ (c * 19349663)) >>> 0;
-
-          // Dark forest-moss base cushion strictly within cell bounds so light cells stay crisp
-          const padH = isFinder(r, c)
-            ? 0.048 + (hash % 3) * 0.004
-            : 0.038 + (hash % 4) * 0.005;
-
-          dummy.position.set(x, y, padH / 2);
-          dummy.rotation.set(0, 0, 0);
-          dummy.scale.set(cell * 0.90, cell * 0.90, padH);
-          dummy.updateMatrix();
-          cushionMatrices.push(dummy.matrix.clone());
-
-          // Tightly packed 3D rosette cluster inside each dark module (never spilling into white cells)
-          const topZ = padH * 0.85;
           const baseAngle = ((hash % 360) * Math.PI) / 180;
-          const petalCount = 5;
-          const leafSize = cell * 0.74;
+          const flexBase = isFinder(r, c) ? 0.90 : 1.18;
 
-          for (let p = 0; p < petalCount; p++) {
-            const theta = baseAngle + (p * Math.PI * 2) / petalCount;
-            const radius = cell * 0.14;
+          // Layer 1: 4 dense base-filling flat-ish leaf rosettes at the 4 corners of the module
+          // (These form the solid square silhouette with zero box geometry!)
+          for (let q = 0; q < 4; q++) {
+            const [ox, oy] = subOffsets[q];
+            const theta = baseAngle + q * 1.57 + ((hash >> q) % 3) * 0.25;
+            const leafS = cell * 0.72;
+            pendingLeaves.push({
+              shade: (hash + q) % 3 === 0 ? 'sage' : 'deep',
+              x: x + ox * cell,
+              y: y + oy * cell,
+              z: 0.004 + (q % 2) * 0.004,
+              rotX: Math.PI / 2 - 0.16,
+              rotY: 0,
+              rotZ: theta,
+              sx: leafS,
+              sy: leafS * 0.95,
+              sz: leafS,
+              phase: ((hash + q * 17) % 100) * 0.06,
+              flex: flexBase * 0.75,
+            });
+          }
+
+          // Layer 2: 6 mid-tier angled rosette leaves creating lush 3D volume
+          for (let p = 0; p < 6; p++) {
+            const theta = baseAngle + (p * Math.PI * 2) / 6;
+            const radius = cell * 0.17;
+            const leafS = cell * 0.78;
             const shade: PendingLeaf['shade'] =
-              p === 0 && hash % 3 === 0
+              p % 3 === 0 && hash % 2 === 0
                 ? 'highlight'
                 : (hash + p) % 2 === 0
                   ? 'deep'
@@ -337,48 +345,38 @@ export const Reactive3DQr: React.FC<Reactive3DQrProps> = ({
               shade,
               x: x + Math.cos(theta) * radius,
               y: y + Math.sin(theta) * radius,
-              z: topZ,
-              rotX: Math.PI / 2 - (0.42 + (p % 2) * 0.16),
+              z: 0.012 + (p % 2) * 0.006,
+              rotX: Math.PI / 2 - (0.42 + (p % 2) * 0.18),
               rotY: 0,
               rotZ: theta - Math.PI / 2,
-              sx: leafSize,
-              sy: leafSize * (0.95 + ((hash + p) % 3) * 0.08),
-              sz: leafSize,
+              sx: leafS,
+              sy: leafS * (0.95 + ((hash + p) % 3) * 0.08),
+              sz: leafS,
               phase: ((hash + p * 11) % 100) * 0.06,
-              flex: isFinder(r, c) ? 0.85 : 1.15,
+              flex: flexBase,
             });
           }
 
-          // Central upright bud floret inside the rosette
-          pendingLeaves.push({
-            shade: hash % 4 === 0 ? 'highlight' : 'sage',
-            x,
-            y,
-            z: topZ + 0.008,
-            rotX: Math.PI / 2 - 0.85,
-            rotY: 0,
-            rotZ: baseAngle + 0.5,
-            sx: cell * 0.56,
-            sy: cell * 0.64,
-            sz: cell * 0.56,
-            phase: (hash % 100) * 0.06,
-            flex: 1.25,
-          });
+          // Layer 3: 3 central upright buds/shoots crowning each botanical module
+          for (let b = 0; b < 3; b++) {
+            const theta = baseAngle + (b * Math.PI * 2) / 3 + 0.4;
+            const budS = cell * 0.60;
+            pendingLeaves.push({
+              shade: b === 0 ? 'highlight' : 'sage',
+              x: x + Math.cos(theta) * cell * 0.06,
+              y: y + Math.sin(theta) * cell * 0.06,
+              z: 0.022 + b * 0.004,
+              rotX: Math.PI / 2 - (0.78 + b * 0.12),
+              rotY: 0,
+              rotZ: theta - Math.PI / 2,
+              sx: budS,
+              sy: budS * 1.12,
+              sz: budS,
+              phase: ((hash + b * 23) % 100) * 0.06,
+              flex: flexBase * 1.25,
+            });
+          }
         }
-      }
-
-      if (cushionMatrices.length > 0) {
-        const cushionIm = new THREE.InstancedMesh(
-          boxGeo,
-          cushionMat,
-          cushionMatrices.length
-        );
-        cushionIm.castShadow = true;
-        cushionIm.receiveShadow = true;
-        cushionMatrices.forEach((m, i) => cushionIm.setMatrixAt(i, m));
-        cushionIm.instanceMatrix.needsUpdate = true;
-        qrGroup.add(cushionIm);
-        activeMeshes.push(cushionIm);
       }
 
       const addShadeInstanced = (
@@ -488,7 +486,7 @@ export const Reactive3DQr: React.FC<Reactive3DQrProps> = ({
       if (pointerInside && !prefersReducedMotion) {
         rootGroup.updateMatrixWorld();
         planeNormal.set(0, 0, 1).transformDirection(rootGroup.matrixWorld);
-        planePoint.set(0, 0, 0.04).applyMatrix4(rootGroup.matrixWorld);
+        planePoint.set(0, 0, 0.03).applyMatrix4(rootGroup.matrixWorld);
         plaquePlane.setFromNormalAndCoplanarPoint(planeNormal, planePoint);
 
         raycaster.setFromCamera(pointerNdc, camera);
@@ -506,7 +504,7 @@ export const Reactive3DQr: React.FC<Reactive3DQrProps> = ({
         syncWaveRef.current = 0;
       }
 
-      const brushRadius = 0.40;
+      const brushRadius = 0.42;
       const stiffness = 135;
       const damping = 10.5;
       const touchedMeshes = new Set<THREE.InstancedMesh>();
@@ -517,26 +515,23 @@ export const Reactive3DQr: React.FC<Reactive3DQrProps> = ({
         let targetY = 0;
 
         if (!prefersReducedMotion) {
-          // Subtle living breeze
           targetX +=
-            Math.sin(elapsed * 1.6 + item.phase) * 0.04 * item.flexibility;
+            Math.sin(elapsed * 1.6 + item.phase) * 0.045 * item.flexibility;
           targetY +=
-            Math.cos(elapsed * 1.2 + item.phase) * 0.03 * item.flexibility;
+            Math.cos(elapsed * 1.2 + item.phase) * 0.035 * item.flexibility;
 
-          // Gentle ripple when form syncs
           if (syncWaveRef.current > 0) {
             const wavePos = 1.0 - (1 - syncWaveRef.current) * 2.0;
             const band = Math.max(0, 1 - Math.abs(item.y - wavePos) * 3.2);
-            targetX += band * 0.22 * item.flexibility;
+            targetX += band * 0.24 * item.flexibility;
           }
 
-          // Mouse brush repulsion on nearby plants
           const dx = item.x - mouseX;
           const dy = item.y - mouseY;
           const dist = Math.hypot(dx, dy);
           if (dist < brushRadius && dist > 0.0001) {
-            const falloff = Math.pow(1 - dist / brushRadius, 1.6);
-            const push = falloff * 0.78 * item.flexibility;
+            const falloff = Math.pow(1 - dist / brushRadius, 1.55);
+            const push = falloff * 0.85 * item.flexibility;
             targetX += (dy / dist) * push;
             targetY += (-dx / dist) * push;
           }
@@ -582,8 +577,6 @@ export const Reactive3DQr: React.FC<Reactive3DQrProps> = ({
       }
       plaqueGeo.dispose();
       plaqueMat.dispose();
-      boxGeo.dispose();
-      cushionMat.dispose();
       petalGeo.dispose();
       deepTex.dispose();
       sageTex.dispose();
@@ -603,16 +596,16 @@ export const Reactive3DQr: React.FC<Reactive3DQrProps> = ({
   const serviceLabel = channel === 'whatsapp' ? 'WhatsApp' : 'Email';
 
   return (
-    <div className="relative w-full max-w-[420px] mx-auto select-none flex flex-col items-center">
-      {/* Stationary Left-Tilted 3D Botanical QR with Mouse-Reactive Plants */}
+    <div className="relative w-full max-w-[520px] mx-auto select-none flex flex-col items-center">
+      {/* Larger Stationary Left-Tilted 3D Botanical QR with Mouse-Reactive Plants */}
       <div
         ref={mountRef}
-        className="w-full h-[330px] sm:h-[380px]"
+        className="w-full h-[400px] sm:h-[470px] lg:h-[500px]"
         aria-label={`Interactive 3D botanical QR code for ${serviceLabel} enquiry`}
       />
 
       {/* Live Caption & Direct Action */}
-      <div className="text-center space-y-1.5 px-4 -mt-2">
+      <div className="text-center space-y-1.5 px-4 -mt-3">
         {countdown !== null && countdown > 0 ? (
           <>
             <p className="text-xs sm:text-sm font-semibold text-[#1E261D]">
