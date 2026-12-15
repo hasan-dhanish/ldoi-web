@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion, AnimatePresence } from 'framer-motion';
-import { RotateCcw } from 'lucide-react';
+import { RotateCcw, Send } from 'lucide-react';
 
 export type BookCallButtonStatus = 'idle' | 'submitting' | 'confirmed';
 
@@ -13,19 +13,6 @@ interface BookACallLottieButtonProps {
   onReset?: () => void;
   className?: string;
 }
-
-// 9-dot pixel arrow matching the dotted right-arrow motif
-const DOTTED_ARROW_POINTS: Array<[number, number]> = [
-  [3, 9],
-  [6, 9],
-  [9, 9],
-  [12, 9],
-  [15, 9],
-  [12, 6],
-  [12, 12],
-  [9.5, 3.5],
-  [9.5, 14.5],
-];
 
 export const BookACallLottieButton: React.FC<BookACallLottieButtonProps> = ({
   type = 'submit',
@@ -82,8 +69,8 @@ export const BookACallLottieButton: React.FC<BookACallLottieButtonProps> = ({
         isConfirmed
           ? 'Send another request'
           : isSubmitting
-            ? 'Confirming Call'
-            : 'Book a Call'
+            ? 'Sending request'
+            : 'Get in Touch'
       }
       className={`relative inline-flex items-center w-[248px] h-[60px] p-[6px] rounded-full bg-[#1E261D] border border-white/15 shadow-[0_10px_28px_-8px_rgba(30,38,29,0.45),inset_0_1px_0_rgba(255,255,255,0.22)] cursor-pointer overflow-hidden select-none focus:outline-none focus-visible:ring-2 ${
         theme === 'sage'
@@ -164,13 +151,12 @@ export const BookACallLottieButton: React.FC<BookACallLottieButtonProps> = ({
               <RotateCcw className="w-[18px] h-[18px]" strokeWidth={2.2} />
             </motion.span>
           ) : (
-            <motion.svg
-              key="arrow"
-              viewBox="0 0 18 18"
-              className="w-[18px] h-[18px] text-[#181716]"
+            <motion.span
+              key="send"
+              className="inline-flex items-center justify-center text-[#181716]"
               animate={
                 hovered && !prefersReducedMotion
-                  ? { x: [0, 5, 1, 4, 0] }
+                  ? { x: [0, 4, 0, 3, 0] }
                   : { x: 0 }
               }
               transition={
@@ -179,10 +165,8 @@ export const BookACallLottieButton: React.FC<BookACallLottieButtonProps> = ({
                   : { type: 'spring', stiffness: 400, damping: 24 }
               }
             >
-              {DOTTED_ARROW_POINTS.map(([cx, cy], idx) => (
-                <circle key={idx} cx={cx} cy={cy} r="1.2" fill="currentColor" />
-              ))}
-            </motion.svg>
+              <Send className="w-[17px] h-[17px] rotate-45 -translate-x-[1px]" strokeWidth={2.2} />
+            </motion.span>
           )}
         </AnimatePresence>
       </span>
@@ -235,7 +219,7 @@ export const BookACallLottieButton: React.FC<BookACallLottieButtonProps> = ({
               color: 'transparent',
             }}
           >
-            Book a call
+            Get in Touch
           </motion.span>
         )}
       </span>

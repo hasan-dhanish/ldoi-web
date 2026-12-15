@@ -7,6 +7,7 @@ import {
 } from 'framer-motion';
 import { DottedGlobe } from './ui/DottedGlobe';
 import { TeamLanyardRail, type LanyardMember } from './ui/team-lanyard-rail';
+import { WhatWeDoSection } from './WhatWeDoSection';
 
 interface AboutUsPageProps {
   onBackHome?: () => void;
@@ -106,25 +107,30 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = () => {
 
   return (
     <div
-      className="bg-[#F4F5F7] text-[#181716]"
+      className="bg-[#E5E8CE] text-[#1E261D]"
       style={
         {
-          '--color-background': '#F4F5F7',
-          '--color-card': '#FFFFFF',
-          '--color-muted': '#EAECEF',
-          '--color-muted-foreground': '#52525B',
+          '--color-background': '#E5E8CE',
+          '--color-card': '#EEF0DC',
+          '--color-muted': '#D6DAB8',
+          '--color-muted-foreground': '#3F4A3D',
         } as React.CSSProperties
       }
     >
-      {/* HERO SECTION: FULL-SCREEN DARK OBSIDIAN & ORANGE BENTO (ZOOM-OUT ENTRANCE) */}
+      {/* HERO SECTION: FULL-SCREEN DEEP FOREST & SAGE BENTO (ZOOM-OUT ENTRANCE) */}
       <section
         ref={bentoRef}
-        className="relative w-full min-h-[100svh] lg:h-[100svh] bg-[#161514] text-white border-b border-white/12 overflow-hidden"
+        className="relative w-full min-h-[100svh] lg:h-[100svh] bg-[#1E261D] text-[#E5E8CE] border-b border-[#E5E8CE]/12 overflow-hidden"
       >
         {/* Floating "About Us" Title */}
-        <h1 className="pointer-events-none absolute top-16 sm:top-[68px] left-7 sm:left-8 lg:left-9 z-20 font-hero-display text-lg sm:text-xl font-bold tracking-[-0.02em] text-white/95 flex items-center gap-2.5">
-          <span className="w-2 h-2 rounded-full bg-[#D1462F]" />
-          <span>About Us</span>
+        <h1 className="pointer-events-none absolute top-16 sm:top-[68px] left-7 sm:left-8 lg:left-9 z-20 font-poster-block uppercase tracking-[0.04em] text-xl sm:text-2xl text-[#E5E8CE] flex items-center gap-2.5">
+          <span className="w-2 h-2 rounded-full bg-[#789575]" />
+          <span>
+            About{' '}
+            <span className="font-hero-display normal-case font-light tracking-[-0.02em] text-[#93AF90]">
+              Us
+            </span>
+          </span>
         </h1>
 
         {/* 3-Row x 4-Column Full-Screen Architectural Hairline Bento Matrix */}
@@ -133,18 +139,18 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = () => {
           <ZoomOutCell
             index={0}
             reducedMotion={prefersReducedMotion}
-            className="grain-card grain-card-dark relative overflow-hidden bg-[#161514] pt-32 sm:pt-36 p-7 sm:p-8 lg:p-9 flex flex-col justify-end border-b border-white/12 md:border-r"
+            className="grain-card grain-card-dark relative overflow-hidden bg-[#1E261D] pt-32 sm:pt-36 p-7 sm:p-8 lg:p-9 flex flex-col justify-end border-b border-white/12 md:border-r"
           >
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-0"
               style={{
                 background:
-                  'radial-gradient(circle at 22% 18%, rgba(209, 70, 47, 0.22), transparent 56%), radial-gradient(circle at 82% 58%, rgba(255, 255, 255, 0.05), transparent 55%)',
+                  'radial-gradient(circle at 22% 18%, rgba(120, 149, 117, 0.22), transparent 56%), radial-gradient(circle at 82% 58%, rgba(255, 255, 255, 0.05), transparent 55%)',
               }}
             />
             <div className="relative z-10 space-y-1.5">
-              <h3 className="font-hero-display text-lg font-semibold tracking-tight text-white">
+              <h3 className="font-poster-block uppercase tracking-[0.02em] text-lg sm:text-xl text-[#E5E8CE]">
                 Precision in Every Detail
               </h3>
               <p className="text-xs sm:text-[13px] text-white/70 leading-relaxed">
@@ -157,18 +163,18 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = () => {
           <ZoomOutCell
             index={1}
             reducedMotion={prefersReducedMotion}
-            className="grain-card grain-card-dark relative overflow-hidden bg-[#1B1918] pt-32 sm:pt-36 p-7 sm:p-8 lg:p-9 flex flex-col justify-end border-b border-white/12 lg:border-r"
+            className="grain-card grain-card-dark relative overflow-hidden bg-[#243023] pt-32 sm:pt-36 p-7 sm:p-8 lg:p-9 flex flex-col justify-end border-b border-white/12 lg:border-r"
           >
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-0"
               style={{
                 background:
-                  'radial-gradient(ellipse at 50% 0%, rgba(209, 70, 47, 0.16), transparent 62%), radial-gradient(ellipse at 50% 100%, rgba(255, 255, 255, 0.03), transparent 55%)',
+                  'radial-gradient(ellipse at 50% 0%, rgba(120, 149, 117, 0.16), transparent 62%), radial-gradient(ellipse at 50% 100%, rgba(255, 255, 255, 0.03), transparent 55%)',
               }}
             />
             <div className="relative z-10 space-y-1.5">
-              <h3 className="font-hero-display text-lg font-semibold tracking-tight text-white">
+              <h3 className="font-poster-block uppercase tracking-[0.02em] text-lg sm:text-xl text-[#E5E8CE]">
                 Reliability Above All
               </h3>
               <p className="text-xs sm:text-[13px] text-white/70 leading-relaxed">
@@ -181,14 +187,14 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = () => {
           <ZoomOutCell
             index={2}
             reducedMotion={prefersReducedMotion}
-            className="grain-card grain-card-dark md:col-span-2 relative overflow-hidden bg-[#161514] pt-32 sm:pt-36 p-7 sm:p-8 lg:p-9 flex flex-col justify-end border-b border-white/12"
+            className="grain-card grain-card-dark md:col-span-2 relative overflow-hidden bg-[#1E261D] pt-32 sm:pt-36 p-7 sm:p-8 lg:p-9 flex flex-col justify-end border-b border-white/12"
           >
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-0"
               style={{
                 background:
-                  'radial-gradient(circle at 86% 52%, rgba(209, 70, 47, 0.26), transparent 56%), radial-gradient(ellipse at 20% 25%, rgba(255, 255, 255, 0.05), transparent 55%)',
+                  'radial-gradient(circle at 86% 52%, rgba(120, 149, 117, 0.26), transparent 56%), radial-gradient(ellipse at 20% 25%, rgba(255, 255, 255, 0.05), transparent 55%)',
               }}
             />
             <motion.div
@@ -200,17 +206,17 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = () => {
                 className="w-full h-full rounded-full flex items-center justify-center"
                 style={{
                   background:
-                    'radial-gradient(circle at 75% 35%, rgba(209, 70, 47, 0.35), transparent 58%), radial-gradient(circle at 25% 75%, rgba(255, 255, 255, 0.08), transparent 55%)',
+                    'radial-gradient(circle at 75% 35%, rgba(120, 149, 117, 0.35), transparent 58%), radial-gradient(circle at 25% 75%, rgba(255, 255, 255, 0.08), transparent 55%)',
                 }}
               >
                 <div className="w-18 h-18 rounded-full border border-white/20 flex items-center justify-center">
-                  <div className="w-3.5 h-3.5 rounded-full bg-[#D1462F] shadow-[0_0_16px_rgba(209, 70, 47,0.9)]" />
+                  <div className="w-3.5 h-3.5 rounded-full bg-[#93AF90] shadow-[0_0_16px_rgba(120, 149, 117,0.9)]" />
                 </div>
               </div>
             </motion.div>
 
             <div className="relative z-10 max-w-md pr-20 sm:pr-32 space-y-1.5">
-              <h3 className="font-hero-display text-xl font-bold tracking-tight text-white">
+              <h3 className="font-poster-block uppercase tracking-[0.02em] text-xl sm:text-2xl text-[#E5E8CE]">
                 Built to Make an Impact
               </h3>
               <p className="text-xs sm:text-[13px] text-white/70 leading-relaxed">
@@ -223,14 +229,14 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = () => {
           <ZoomOutCell
             index={3}
             reducedMotion={prefersReducedMotion}
-            className="grain-card grain-card-dark relative overflow-hidden bg-[#1B1918] p-7 sm:p-8 lg:p-9 flex flex-col justify-end border-b border-white/12 md:border-r"
+            className="grain-card grain-card-dark relative overflow-hidden bg-[#243023] p-7 sm:p-8 lg:p-9 flex flex-col justify-end border-b border-white/12 md:border-r"
           >
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-0"
               style={{
                 background:
-                  'radial-gradient(circle at 50% 45%, rgba(209, 70, 47, 0.16), transparent 62%)',
+                  'radial-gradient(circle at 50% 45%, rgba(120, 149, 117, 0.16), transparent 62%)',
               }}
             />
             <motion.svg
@@ -262,7 +268,7 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = () => {
             </motion.svg>
 
             <div className="relative z-10 space-y-1.5">
-              <h3 className="font-hero-display text-lg font-semibold tracking-tight text-white">
+              <h3 className="font-poster-block uppercase tracking-[0.02em] text-lg sm:text-xl text-[#E5E8CE]">
                 Innovation with Purpose
               </h3>
               <p className="text-xs sm:text-[13px] text-white/70 leading-relaxed">
@@ -275,14 +281,14 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = () => {
           <ZoomOutCell
             index={4}
             reducedMotion={prefersReducedMotion}
-            className="grain-card grain-card-dark md:col-span-2 relative overflow-hidden bg-[#161514] text-white p-7 sm:p-8 lg:p-9 flex flex-col justify-between border-b border-white/12 lg:border-r"
+            className="grain-card grain-card-dark md:col-span-2 relative overflow-hidden bg-[#1E261D] text-white p-7 sm:p-8 lg:p-9 flex flex-col justify-between border-b border-white/12 lg:border-r"
           >
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-0"
               style={{
                 background:
-                  'radial-gradient(circle at 86% 52%, rgba(209, 70, 47, 0.28), transparent 56%), radial-gradient(ellipse at 20% 25%, rgba(255, 255, 255, 0.05), transparent 55%)',
+                  'radial-gradient(circle at 86% 52%, rgba(120, 149, 117, 0.28), transparent 56%), radial-gradient(ellipse at 20% 25%, rgba(255, 255, 255, 0.05), transparent 55%)',
               }}
             />
             <div
@@ -291,14 +297,14 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = () => {
             >
               <DottedGlobe variant="dark" className="w-full h-full block" />
             </div>
-            <span className="relative z-10 inline-flex items-center gap-2.5 font-mono text-sm sm:text-base font-bold uppercase tracking-[0.16em] text-[#D1462F]">
-              <span className="w-2 h-2 rounded-full bg-[#D1462F]" />
+            <span className="relative z-10 inline-flex items-center gap-2.5 font-mono text-sm sm:text-base font-bold uppercase tracking-[0.16em] text-[#93AF90]">
+              <span className="w-2 h-2 rounded-full bg-[#93AF90]" />
               Our Vision
             </span>
             <div className="relative z-10 max-w-sm sm:max-w-md pr-20 sm:pr-32 space-y-1.5">
-              <h3 className="font-hero-display text-2xl sm:text-[26px] font-bold tracking-tight text-white leading-tight">
+              <h3 className="font-poster-block uppercase tracking-[0.02em] text-2xl sm:text-[26px] text-[#E5E8CE] leading-tight">
                 Connected, intelligent systems for{' '}
-                <span className="font-serif-editorial italic font-normal text-[#D1462F]">
+                <span className="font-hero-display normal-case font-light tracking-[-0.02em] text-[#93AF90]">
                   how the world works.
                 </span>
               </h3>
@@ -312,18 +318,18 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = () => {
           <ZoomOutCell
             index={5}
             reducedMotion={prefersReducedMotion}
-            className="grain-card grain-card-dark relative overflow-hidden bg-[#1B1918] p-7 sm:p-8 lg:p-9 flex flex-col justify-end border-b border-white/12"
+            className="grain-card grain-card-dark relative overflow-hidden bg-[#243023] p-7 sm:p-8 lg:p-9 flex flex-col justify-end border-b border-white/12"
           >
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-0"
               style={{
                 background:
-                  'radial-gradient(circle at 80% 20%, rgba(209, 70, 47, 0.2), transparent 58%)',
+                  'radial-gradient(circle at 80% 20%, rgba(120, 149, 117, 0.2), transparent 58%)',
               }}
             />
             <div className="relative z-10 space-y-1.5">
-              <h3 className="font-hero-display text-lg font-semibold tracking-tight text-white">
+              <h3 className="font-poster-block uppercase tracking-[0.02em] text-lg sm:text-xl text-[#E5E8CE]">
                 People at the Centre
               </h3>
               <p className="text-xs sm:text-[13px] text-white/70 leading-relaxed">
@@ -336,14 +342,14 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = () => {
           <ZoomOutCell
             index={6}
             reducedMotion={prefersReducedMotion}
-            className="grain-card grain-card-dark md:col-span-2 relative overflow-hidden bg-[#161514] text-white p-7 sm:p-8 lg:p-9 flex flex-col justify-between border-b lg:border-b-0 border-white/12 lg:border-r"
+            className="grain-card grain-card-dark md:col-span-2 relative overflow-hidden bg-[#1E261D] text-white p-7 sm:p-8 lg:p-9 flex flex-col justify-between border-b lg:border-b-0 border-white/12 lg:border-r"
           >
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-0"
               style={{
                 background:
-                  'radial-gradient(circle at 86% 52%, rgba(209, 70, 47, 0.28), transparent 56%), radial-gradient(ellipse at 20% 25%, rgba(255, 255, 255, 0.05), transparent 55%)',
+                  'radial-gradient(circle at 86% 52%, rgba(120, 149, 117, 0.28), transparent 56%), radial-gradient(ellipse at 20% 25%, rgba(255, 255, 255, 0.05), transparent 55%)',
               }}
             />
             <motion.div
@@ -360,11 +366,11 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = () => {
                 <defs>
                   <linearGradient id="prismDarkL" x1="0" y1="0" x2="1" y2="1">
                     <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.2" />
-                    <stop offset="100%" stopColor="#161514" stopOpacity="0.85" />
+                    <stop offset="100%" stopColor="#1E261D" stopOpacity="0.85" />
                   </linearGradient>
                   <linearGradient id="prismDarkR" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stopColor="#D1462F" stopOpacity="0.58" />
-                    <stop offset="100%" stopColor="#161514" stopOpacity="0.9" />
+                    <stop offset="0%" stopColor="#93AF90" stopOpacity="0.58" />
+                    <stop offset="100%" stopColor="#1E261D" stopOpacity="0.9" />
                   </linearGradient>
                 </defs>
                 <polygon points="118,12 72,62 118,86" fill="url(#prismDarkL)" stroke="rgba(255,255,255,0.34)" strokeWidth="0.9" />
@@ -376,28 +382,31 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = () => {
                 <motion.circle
                   cy="74"
                   r="2.6"
-                  fill="#D1462F"
+                  fill="#93AF90"
                   animate={prefersReducedMotion ? { cx: 190 } : { cx: [164, 214, 164] }}
                   transition={{ duration: 2.6, repeat: Infinity, ease: 'easeInOut' }}
                 />
                 <motion.circle
                   cy="86"
                   r="2.4"
-                  fill="#D1462F"
+                  fill="#93AF90"
                   animate={prefersReducedMotion ? { cx: 180 } : { cx: [214, 164, 214] }}
                   transition={{ duration: 3.1, repeat: Infinity, ease: 'easeInOut' }}
                 />
-                <circle cx="118" cy="122" r="2.2" fill="#D1462F" />
+                <circle cx="118" cy="122" r="2.2" fill="#93AF90" />
               </motion.svg>
             </motion.div>
 
-            <span className="relative z-10 inline-flex items-center gap-2.5 font-mono text-sm sm:text-base font-bold uppercase tracking-[0.16em] text-[#D1462F]">
-              <span className="w-2 h-2 rounded-full bg-[#D1462F]" />
+            <span className="relative z-10 inline-flex items-center gap-2.5 font-mono text-sm sm:text-base font-bold uppercase tracking-[0.16em] text-[#93AF90]">
+              <span className="w-2 h-2 rounded-full bg-[#93AF90]" />
               Our Mission
             </span>
             <div className="relative z-10 max-w-md pr-20 sm:pr-32 space-y-1.5">
-              <h3 className="font-hero-display text-xl sm:text-2xl font-bold tracking-tight text-white">
-                Simplify complexity. Engineer possibilities.
+              <h3 className="font-poster-block uppercase tracking-[0.02em] text-xl sm:text-2xl text-[#E5E8CE]">
+                Simplify complexity.{' '}
+                <span className="font-hero-display normal-case font-light tracking-[-0.02em] text-[#93AF90]">
+                  Engineer possibilities.
+                </span>
               </h3>
               <p className="text-xs sm:text-[13px] text-white/70 leading-relaxed">
                 We turn complex challenges into simple, reliable systems through purposeful software and engineering.
@@ -409,18 +418,18 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = () => {
           <ZoomOutCell
             index={7}
             reducedMotion={prefersReducedMotion}
-            className="grain-card grain-card-dark relative overflow-hidden bg-[#1B1918] p-7 sm:p-8 lg:p-9 flex flex-col justify-end border-b md:border-b-0 md:border-r border-white/12"
+            className="grain-card grain-card-dark relative overflow-hidden bg-[#243023] p-7 sm:p-8 lg:p-9 flex flex-col justify-end border-b md:border-b-0 md:border-r border-white/12"
           >
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-0"
               style={{
                 background:
-                  'radial-gradient(ellipse at 50% 100%, rgba(209, 70, 47, 0.16), transparent 62%)',
+                  'radial-gradient(ellipse at 50% 100%, rgba(120, 149, 117, 0.16), transparent 62%)',
               }}
             />
             <div className="relative z-10 space-y-1.5">
-              <h3 className="font-hero-display text-lg font-semibold tracking-tight text-white">
+              <h3 className="font-poster-block uppercase tracking-[0.02em] text-lg sm:text-xl text-[#E5E8CE]">
                 Integrity in Every Action
               </h3>
               <p className="text-xs sm:text-[13px] text-white/70 leading-relaxed">
@@ -433,14 +442,14 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = () => {
           <ZoomOutCell
             index={8}
             reducedMotion={prefersReducedMotion}
-            className="grain-card grain-card-dark relative overflow-hidden bg-[#161514] p-7 sm:p-8 lg:p-9"
+            className="grain-card grain-card-dark relative overflow-hidden bg-[#1E261D] p-7 sm:p-8 lg:p-9"
           >
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-0"
               style={{
                 background:
-                  'radial-gradient(circle at 22% 85%, rgba(209, 70, 47, 0.24), transparent 54%), radial-gradient(circle at 82% 20%, rgba(255, 255, 255, 0.06), transparent 52%)',
+                  'radial-gradient(circle at 22% 85%, rgba(120, 149, 117, 0.24), transparent 54%), radial-gradient(circle at 82% 20%, rgba(255, 255, 255, 0.06), transparent 52%)',
               }}
             />
             <motion.svg
@@ -459,12 +468,15 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = () => {
               <line x1="100" y1="116" x2="100" y2="160" stroke="currentColor" strokeWidth="0.6" />
               <line x1="0" y1="80" x2="58" y2="80" stroke="currentColor" strokeWidth="0.6" />
               <line x1="142" y1="80" x2="200" y2="80" stroke="currentColor" strokeWidth="0.6" />
-              <circle cx="58" cy="44" r="2.2" fill="#D1462F" />
-              <circle cx="142" cy="116" r="2.2" fill="#D1462F" />
+              <circle cx="58" cy="44" r="2.2" fill="#93AF90" />
+              <circle cx="142" cy="116" r="2.2" fill="#93AF90" />
             </motion.svg>
           </ZoomOutCell>
         </div>
       </section>
+
+      {/* WHAT WE DO: SCROLL-ANIMATED STEP-BY-STEP PROCESS */}
+      <WhatWeDoSection />
 
       {/* OUR TEAM: INTERACTIVE LANYARD RAIL */}
       <motion.div

@@ -62,6 +62,19 @@
   font-family: "Anton", "Bebas Neue", "Impact", "Plus Jakarta Sans", sans-serif;
 }
 
+/* Dual-font editorial theme scoped to the School ERP tab */
+.school-erp-theme .font-hero-display {
+  font-family: "Space Grotesk", "Plus Jakarta Sans", sans-serif;
+  letter-spacing: -0.025em;
+}
+
+.school-erp-theme .font-serif-editorial {
+  font-family: "Instrument Serif", Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
@@ -110,15 +123,15 @@
     0 1px 0 0 rgba(255, 255, 255, 0.2) inset;
 }
 
-/* Floating Glass Navigation - Two-Color Sage Theme (#E5E8CE + #789575) */
+/* Floating Glass Navigation - Clean White Frosted Glass */
 .glass-nav-sage {
-  background: rgba(229, 232, 206, 0.72);
-  -webkit-backdrop-filter: blur(20px) saturate(1.35);
-  backdrop-filter: blur(20px) saturate(1.35);
-  border: 1px solid rgba(120, 149, 117, 0.35);
+  background: rgba(255, 255, 255, 0.78);
+  -webkit-backdrop-filter: blur(20px) saturate(1.4);
+  backdrop-filter: blur(20px) saturate(1.4);
+  border: 1px solid rgba(30, 38, 29, 0.12);
   box-shadow:
     0 12px 30px -12px rgba(30, 38, 29, 0.16),
-    0 1px 0 0 rgba(255, 255, 255, 0.55) inset;
+    0 1px 0 0 rgba(255, 255, 255, 0.85) inset;
 }
 
 .glass-curved-strip {
@@ -214,6 +227,38 @@
   border-radius: 4px;
 }
 
+/* Custom sleek sage scrollbar on PC / fine-pointer devices */
+@media (pointer: fine) {
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: #789575 #e5e8ce;
+  }
+
+  html::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  html::-webkit-scrollbar-track {
+    background: #e5e8ce;
+  }
+
+  html::-webkit-scrollbar-thumb {
+    background-color: #789575;
+    border-radius: 9999px;
+    border: 2px solid #e5e8ce;
+    transition: background-color 0.2s ease;
+  }
+
+  html::-webkit-scrollbar-thumb:hover {
+    background-color: #5f7a5c;
+  }
+
+  html::-webkit-scrollbar-thumb:active {
+    background-color: #243023;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -260,4 +305,133 @@
 .animate-marquee-left:hover,
 .animate-marquee-right:hover {
   animation-play-state: paused;
+}
+
+/* Tactile 3D Rocker Switch (WhatsApp / Email inline toggle) */
+.rocker {
+  display: inline-block;
+  position: relative;
+  font-size: 2em;
+  font-weight: 700;
+  text-align: center;
+  text-transform: uppercase;
+  color: #3f4a3d;
+  width: 8.6em;
+  height: 3.6em;
+  overflow: hidden;
+  border-bottom: 0.45em solid #d6dab8;
+  box-sizing: content-box;
+  vertical-align: middle;
+  user-select: none;
+  cursor: pointer;
+}
+
+.rocker-small {
+  font-size: 0.56em;
+  margin: 0 0.25em;
+}
+
+.rocker::before {
+  content: "";
+  position: absolute;
+  top: 0.45em;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #a8b08e;
+  border: 0.45em solid #d6dab8;
+  border-bottom: 0;
+}
+
+.rocker input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+  position: absolute;
+}
+
+/* Inner rectangle is 7.7em × 2.7em (each half = 3.85em × 2.7em) */
+.switch-left,
+.switch-right {
+  cursor: pointer;
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 2.7em;
+  width: 3.85em;
+  transition: 0.2s;
+  box-sizing: border-box;
+}
+
+/* Unchecked (WhatsApp selected/flat on left, Email unselected/raised on right) */
+.switch-left {
+  left: 0.45em;
+  bottom: 0;
+  background-color: #789575;
+  color: #f6f8ec;
+  transform: rotate(0deg) skewX(0deg);
+}
+
+.switch-right {
+  right: 0.85em;
+  width: 3.45em;
+  bottom: 0.35em;
+  background-color: #eef0dc;
+  color: #3f4a3d;
+  transform: rotate(-13deg) skewX(-13deg);
+}
+
+.switch-left::before,
+.switch-right::before {
+  content: "";
+  position: absolute;
+  width: 0.4em;
+  height: 2.7em;
+  bottom: -0.41em;
+  background-color: transparent;
+}
+
+.switch-left::before {
+  left: -0.4em;
+  transform: skewY(-65deg);
+}
+
+.switch-right::before {
+  right: -0.4em;
+  background-color: #c5cba4;
+  transform: skewY(65deg);
+}
+
+/* Checked (Email selected/flat on right, WhatsApp unselected/raised on left) */
+.rocker input:checked + .switch-left {
+  left: 0.85em;
+  width: 3.45em;
+  bottom: 0.35em;
+  background-color: #eef0dc;
+  color: #3f4a3d;
+  transform: rotate(13deg) skewX(13deg);
+}
+
+.rocker input:checked + .switch-left::before {
+  background-color: #c5cba4;
+}
+
+.rocker input:checked + .switch-left + .switch-right {
+  right: 0.45em;
+  width: 3.85em;
+  bottom: 0;
+  background-color: #243023;
+  color: #e5e8ce;
+  transform: rotate(0deg) skewX(0deg);
+}
+
+.rocker input:checked + .switch-left + .switch-right::before {
+  background-color: transparent;
+}
+
+.rocker input:focus-visible + .switch-left,
+.rocker input:focus-visible + .switch-left + .switch-right {
+  outline: 2px solid #789575;
+  outline-offset: 2px;
 }

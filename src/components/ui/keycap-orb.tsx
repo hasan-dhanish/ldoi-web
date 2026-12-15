@@ -49,6 +49,8 @@ export type KeycapIcon =
 export type Keycap = {
   /** A built-in glyph. Wins over `label` when both are set. */
   icon?: KeycapIcon
+  /** Custom 24x24 SVG path(s) (prefix `f:` for fill, otherwise stroked). */
+  paths?: string[]
   /** Text printed on the cap — "HTML", "JS", "⌘", "Esc". Keep it short. */
   label?: string
   finish?: KeycapFinish
@@ -504,7 +506,13 @@ const buildCore = (): Mesh => {
 }
 
 const legendKey = (k: Keycap) =>
-  k.icon && k.icon !== "none" ? "i:" + k.icon : k.label && k.icon !== "none" ? "t:" + k.label : ""
+  k.paths && k.paths.length
+    ? "p:" + k.paths.join("|")
+    : k.icon && k.icon !== "none"
+      ? "i:" + k.icon
+      : k.label && k.icon !== "none"
+        ? "t:" + k.label
+        : ""
 
 const drawAtlas = (legends: string[]) => {
   const cells = Math.max(1, Math.ceil(Math.sqrt(legends.length)))
@@ -523,8 +531,10 @@ const drawAtlas = (legends: string[]) => {
     const oy = Math.floor(n / cells) * CELL
     ctx.save()
     ctx.translate(ox, oy)
-    if (id.startsWith("i:")) {
-      const paths = ICONS[id.slice(2) as Exclude<KeycapIcon, "none">] ?? []
+    if (id.startsWith("i:") || id.startsWith("p:")) {
+      const paths = id.startsWith("p:")
+        ? id.slice(2).split("|")
+        : ICONS[id.slice(2) as Exclude<KeycapIcon, "none">] ?? []
       const s = (CELL * 0.66) / 24
       ctx.translate(CELL * 0.17, CELL * 0.17)
       ctx.scale(s, s)
@@ -901,7 +911,7 @@ export default function KeycapOrb({
     const cellOf = new Map<string, number>()
     for (const k of assigned) {
       const id = legendKey(k)
-      if (id && !cellOf.has(id) && legends.length < 64) {
+      if (id && !cellOf.has(id) && legends.length < 144) {
         cellOf.set(id, legends.length)
         legends.push(id)
       }

@@ -11,17 +11,11 @@ import {
   ChevronLeft,
   ChevronRight,
   Cpu,
-  CreditCard,
-  GraduationCap,
   Headphones,
-  Lightbulb,
   ShieldCheck,
-  Sparkles,
-  Target,
   Zap,
 } from 'lucide-react';
 import { ShaderBackground } from './ui/saddu';
-import { CurvedProjectCarousel } from './CurvedProjectCarousel';
 import { FinalCtaSection } from './FinalCtaSection';
 
 const MARQUEE_TEXT =
@@ -100,7 +94,7 @@ interface CompanyHomePageProps {
 }
 
 interface ShowcaseSlide {
-  id: 'school-erp' | 'pos' | 'biometric';
+  id: 'school-erp' | 'pos' | 'biometric' | 'custom';
   index: string;
   label: string;
   titlePrefix: string;
@@ -109,6 +103,7 @@ interface ShowcaseSlide {
   description: string;
   bgSrc: string;
   bgAlt: string;
+  ctaLabel?: string;
 }
 
 const SHOWCASE_SLIDES: ShowcaseSlide[] = [
@@ -148,13 +143,25 @@ const SHOWCASE_SLIDES: ShowcaseSlide[] = [
     bgSrc: 'images/products/biometric-product.jpg',
     bgAlt: 'Biometric RFID access and connected hardware integration',
   },
+  {
+    id: 'custom',
+    index: '04',
+    label: 'Custom Build',
+    titlePrefix: 'Need something',
+    titleAccent: 'specific?',
+    tagline: 'Custom Software & Edge IoT',
+    description:
+      'Have a unique campus, counter, or hardware workflow? Tell us what you need and we will engineer it to fit.',
+    bgSrc: '',
+    bgAlt: 'Custom software and edge IoT hardware engineering by Elldo Tech',
+    ctaLabel: 'Get in Touch',
+  },
 ];
 
 export const CompanyHomePage: React.FC<CompanyHomePageProps> = ({
   onOpenSchoolErp,
   onOpenPos,
   onOpenBiometric,
-  onOpenAbout,
 }) => {
   const prefersReducedMotion = useReducedMotion();
   const heroRef = useRef<HTMLElement>(null);
@@ -498,13 +505,36 @@ export const CompanyHomePage: React.FC<CompanyHomePageProps> = ({
             className="relative z-10 rounded-3xl bg-[#EEF0DC] border border-[#1E261D]/12 overflow-hidden shadow-[0_20px_44px_-16px_rgba(0,0,0,0.45)]"
           >
             <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#D8DDBB]">
-              <img
-                src={currentSlide.bgSrc}
-                alt={currentSlide.bgAlt}
-                loading="lazy"
-                decoding="async"
-                className="w-full h-full object-cover object-center"
-              />
+              {currentSlide.bgSrc ? (
+                <img
+                  src={currentSlide.bgSrc}
+                  alt={currentSlide.bgAlt}
+                  loading="lazy"
+                  decoding="async"
+                  className="w-full h-full object-cover object-center"
+                />
+              ) : (
+                <div className="w-full h-full bg-[#1E261D] text-[#E5E8CE] p-6 flex flex-col justify-between relative overflow-hidden">
+                  <div
+                    aria-hidden="true"
+                    className="absolute -right-10 -top-10 w-44 h-44 rounded-full bg-[#789575]/30 blur-2xl"
+                  />
+                  <span className="relative z-10 inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.18em] text-[#93AF90]">
+                    <Cpu className="w-3.5 h-3.5" />
+                    Custom Engineering
+                  </span>
+                  <div className="relative z-10 flex flex-wrap gap-2">
+                    {['Custom ERP', 'POS Integrations', 'ESP32 / IoT', 'RFID Automation'].map((tag) => (
+                      <span
+                        key={tag}
+                        className="px-2.5 py-1 rounded-full bg-white/[0.08] border border-white/15 text-[11px] font-medium"
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
 
             <div className="p-5 space-y-3">
@@ -519,16 +549,15 @@ export const CompanyHomePage: React.FC<CompanyHomePageProps> = ({
               </p>
               <button
                 type="button"
-                onClick={() =>
-                  currentSlide.id === 'school-erp'
-                    ? onOpenSchoolErp?.()
-                    : currentSlide.id === 'pos'
-                      ? onOpenPos?.()
-                      : onOpenBiometric?.()
-                }
+                onClick={() => {
+                  if (currentSlide.id === 'school-erp') onOpenSchoolErp?.();
+                  else if (currentSlide.id === 'pos') onOpenPos?.();
+                  else if (currentSlide.id === 'biometric') onOpenBiometric?.();
+                  else document.getElementById('final-cta')?.scrollIntoView({ behavior: 'smooth' });
+                }}
                 className="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[#243023] text-[#E5E8CE] text-xs font-semibold hover:bg-[#789575] hover:text-white transition-colors cursor-pointer"
               >
-                <span>Read more</span>
+                <span>{currentSlide.ctaLabel ?? 'Read more'}</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </button>
             </div>
@@ -634,16 +663,60 @@ export const CompanyHomePage: React.FC<CompanyHomePageProps> = ({
                         isCenter ? 'cursor-default' : 'cursor-pointer hover:opacity-90'
                       }`}
                     >
-                      {/* Left: Product Image */}
+                      {/* Left: Product Image or Custom Engineering Visual */}
                       <div className="col-span-7 relative h-full overflow-hidden bg-[#D8DDBB]">
-                        <img
-                          src={slide.bgSrc}
-                          alt={slide.bgAlt}
-                          loading="lazy"
-                          decoding="async"
-                          className="absolute inset-0 w-full h-full object-cover object-center select-none"
-                          draggable={false}
-                        />
+                        {slide.bgSrc ? (
+                          <img
+                            src={slide.bgSrc}
+                            alt={slide.bgAlt}
+                            loading="lazy"
+                            decoding="async"
+                            className="absolute inset-0 w-full h-full object-cover object-center select-none"
+                            draggable={false}
+                          />
+                        ) : (
+                          <div className="absolute inset-0 bg-[#1E261D] text-[#E5E8CE] p-8 flex flex-col justify-between overflow-hidden">
+                            <div
+                              aria-hidden="true"
+                              className="absolute -right-12 -top-12 w-64 h-64 rounded-full bg-[#789575]/28 blur-3xl"
+                            />
+                            <div
+                              aria-hidden="true"
+                              className="absolute -left-10 -bottom-12 w-56 h-56 rounded-full bg-[#93AF90]/18 blur-3xl"
+                            />
+                            <div className="relative z-10 flex items-center justify-between">
+                              <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-[#93AF90]">
+                                <Cpu className="w-4 h-4" />
+                                Tailored Architecture
+                              </span>
+                              <span className="font-poster-block text-2xl text-[#789575]/60">
+                                04
+                              </span>
+                            </div>
+                            <div className="relative z-10 space-y-3">
+                              <p className="font-hero-display text-2xl lg:text-[28px] font-light leading-snug text-[#F4F6E8]">
+                                Built around your{' '}
+                                <span className="italic text-[#93AF90]">exact</span>{' '}
+                                workflow.
+                              </p>
+                              <div className="flex flex-wrap gap-2">
+                                {[
+                                  'Custom ERP Modules',
+                                  'POS & API Sync',
+                                  'ESP32 & RFID Hardware',
+                                  'Dedicated Support',
+                                ].map((tag) => (
+                                  <span
+                                    key={tag}
+                                    className="px-3 py-1 rounded-full bg-white/[0.07] border border-white/15 text-xs font-medium text-[#E5E8CE]"
+                                  >
+                                    {tag}
+                                  </span>
+                                ))}
+                              </div>
+                            </div>
+                          </div>
+                        )}
                       </div>
 
                       {/* Right: Product Copy & CTA */}
@@ -667,11 +740,12 @@ export const CompanyHomePage: React.FC<CompanyHomePageProps> = ({
                             }
                             if (slide.id === 'school-erp') onOpenSchoolErp?.();
                             else if (slide.id === 'pos') onOpenPos?.();
-                            else onOpenBiometric?.();
+                            else if (slide.id === 'biometric') onOpenBiometric?.();
+                            else document.getElementById('final-cta')?.scrollIntoView({ behavior: 'smooth' });
                           }}
                           className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#243023] text-[#E5E8CE] text-xs lg:text-sm font-semibold hover:bg-[#789575] hover:text-white transition-colors cursor-pointer group shadow-sm"
                         >
-                          <span>{isCenter ? 'Read more' : 'View product'}</span>
+                          <span>{isCenter ? (slide.ctaLabel ?? 'Read more') : 'View product'}</span>
                           <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
                         </button>
                       </div>
@@ -679,165 +753,6 @@ export const CompanyHomePage: React.FC<CompanyHomePageProps> = ({
                   );
                 })}
               </AnimatePresence>
-            </motion.div>
-          </div>
-        </div>
-      </section>
-
-      {/* ABOUT OUR COMPANY SUMMARY SECTION (OUR THEME + REVOLVING GLOWCARDS + MISSION/VISION) */}
-      <section
-        id="about"
-        className="relative w-full bg-[#E5E8CE] text-[#1E261D] border-t border-[#1E261D]/10 py-14 sm:py-16 lg:min-h-[100svh] lg:flex lg:items-center px-5 sm:px-8 overflow-hidden"
-        style={{
-          backgroundImage:
-            'radial-gradient(ellipse 60% 55% at 82% 30%, rgba(120, 149, 117, 0.16) 0%, rgba(229, 232, 206, 0) 70%)',
-        }}
-      >
-        <div className="relative z-10 max-w-7xl w-full mx-auto space-y-10">
-          {/* Top Row: Left Editorial Intro | Right Circular Revolving Project GlowCards */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
-            <motion.div
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.25 }}
-              transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-              className="lg:col-span-6 space-y-5"
-            >
-              <h2 className="font-poster-block uppercase tracking-[0.02em] text-3xl sm:text-4xl lg:text-5xl leading-[1.06] text-[#1E261D]">
-                About{' '}
-                <span className="font-hero-display normal-case font-light tracking-[-0.025em] text-[#789575]">
-                  Us
-                </span>
-              </h2>
-
-              <h3 className="font-poster-block uppercase tracking-[0.02em] text-xl sm:text-2xl lg:text-[28px] leading-[1.18] text-[#1E261D]">
-                Building a smarter, more{' '}
-                <span className="font-hero-display normal-case font-light tracking-[-0.02em] text-[#789575]">
-                  connected
-                </span>{' '}
-                future.
-              </h3>
-
-              <p className="text-sm sm:text-base text-[#3F4A3D] leading-relaxed max-w-xl">
-                Elldo Tech builds connected ERP, point-of-sale, and edge
-                hardware automation—bridging cloud platforms with the real-world
-                devices schools, restaurants, cafés, and businesses rely on
-                every day.
-              </p>
-
-              {onOpenAbout && (
-                <div className="pt-1">
-                  <button
-                    type="button"
-                    onClick={onOpenAbout}
-                    className="inline-flex items-center gap-2.5 px-6 py-3 rounded-full bg-[#243023] text-[#E5E8CE] text-sm font-semibold hover:bg-[#789575] hover:text-white transition-colors cursor-pointer group shadow-sm"
-                  >
-                    <span>Read More About Us</span>
-                    <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" />
-                  </button>
-                </div>
-              )}
-            </motion.div>
-
-            {/* Right: 3D Curved Cylindrical Revolving Project Cards */}
-            <div className="lg:col-span-6 flex items-center justify-center py-8 sm:py-6">
-              <CurvedProjectCarousel
-                projects={[
-                  {
-                    title: 'School ERP',
-                    sub: '4-Portal Campus OS',
-                    stat: '96% Attd.',
-                    icon: GraduationCap,
-                  },
-                  {
-                    title: 'POS & Billing',
-                    sub: '0.4s Kitchen Sync',
-                    stat: 'T1–T8 Live',
-                    icon: CreditCard,
-                  },
-                  {
-                    title: 'Biometric RFID',
-                    sub: 'Smart Gate Access',
-                    stat: '< 0.3s Tap',
-                    icon: Cpu,
-                  },
-                  {
-                    title: 'Smart Relays',
-                    sub: 'ESP32 Bell Control',
-                    stat: '38/38 Rooms',
-                    icon: Zap,
-                  },
-                  {
-                    title: 'Fee Ledger',
-                    sub: 'UPI & Receipts',
-                    stat: '₹43K Today',
-                    icon: Sparkles,
-                  },
-                  {
-                    title: 'Custom IoT',
-                    sub: 'Cloud & Hardware',
-                    stat: '24/7 Edge',
-                    icon: Target,
-                  },
-                ]}
-              />
-            </div>
-          </div>
-
-          {/* Bottom Row: Symmetrical Mission & Vision Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 pt-2">
-            <motion.div
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.25 }}
-              transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-              className="rounded-3xl bg-[#EEF0DC] border border-[#1E261D]/10 p-6 sm:p-7 flex items-start gap-4 shadow-[0_14px_34px_-18px_rgba(30,38,29,0.12)]"
-            >
-              <span className="w-12 h-12 rounded-full bg-[#789575]/16 border border-[#789575]/30 flex items-center justify-center shrink-0 text-[#789575]">
-                <Target className="w-5 h-5" />
-              </span>
-              <div className="space-y-1.5">
-                <span className="block text-[11px] font-semibold uppercase tracking-[0.18em] text-[#789575]">
-                  Our Mission
-                </span>
-                <h3 className="font-poster-block uppercase tracking-[0.02em] text-lg sm:text-xl text-[#1E261D]">
-                  Simplify complexity.{' '}
-                  <span className="font-hero-display normal-case font-light tracking-[-0.02em] text-[#789575]">
-                    Engineer possibilities.
-                  </span>
-                </h3>
-                <p className="text-xs sm:text-sm text-[#3F4A3D] leading-relaxed">
-                  We turn complex operational challenges into simple, reliable
-                  systems through purposeful software and hardware engineering.
-                </p>
-              </div>
-            </motion.div>
-
-            <motion.div
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.25 }}
-              transition={{ duration: 0.55, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-              className="rounded-3xl bg-[#EEF0DC] border border-[#1E261D]/10 p-6 sm:p-7 flex items-start gap-4 shadow-[0_14px_34px_-18px_rgba(30,38,29,0.12)]"
-            >
-              <span className="w-12 h-12 rounded-full bg-[#789575]/16 border border-[#789575]/30 flex items-center justify-center shrink-0 text-[#789575]">
-                <Lightbulb className="w-5 h-5" />
-              </span>
-              <div className="space-y-1.5">
-                <span className="block text-[11px] font-semibold uppercase tracking-[0.18em] text-[#789575]">
-                  Our Vision
-                </span>
-                <h3 className="font-poster-block uppercase tracking-[0.02em] text-lg sm:text-xl text-[#1E261D]">
-                  Intelligent systems.{' '}
-                  <span className="font-hero-display normal-case font-light tracking-[-0.02em] text-[#789575]">
-                    Connected future.
-                  </span>
-                </h3>
-                <p className="text-xs sm:text-sm text-[#3F4A3D] leading-relaxed">
-                  To build a future powered by connected, intelligent systems
-                  that quietly elevate everyday operations.
-                </p>
-              </div>
             </motion.div>
           </div>
         </div>

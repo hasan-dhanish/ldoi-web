@@ -9,7 +9,7 @@ import {
 import {
   Menu,
   X,
-  ArrowRight,
+  Send,
   ChevronDown,
   GraduationCap,
   CreditCard,
@@ -70,6 +70,7 @@ export const TopNav: React.FC<TopNavProps> = ({
   const [mobileOpen, setMobileOpen] = useState(false);
   const [productsOpen, setProductsOpen] = useState(false);
   const [mobileProductsOpen, setMobileProductsOpen] = useState(false);
+  const [activeHomeSection, setActiveHomeSection] = useState<'home' | 'products' | 'contact'>('home');
   const prefersReducedMotion = useReducedMotion();
   const closeTimeoutRef = useRef<number | null>(null);
 
@@ -84,7 +85,8 @@ export const TopNav: React.FC<TopNavProps> = ({
   const notchWidthMv = useMotionValue(580);
 
   // Continuous 0 -> 1 progress: 0 = floating in Hero, 1 = unified Apple notch
-  const rawProgress = useMotionValue(activePage !== 'home' ? 1 : 0);
+  const hasHeroScroll = activePage !== 'about';
+  const rawProgress = useMotionValue(hasHeroScroll ? 0 : 1);
   const smoothProgress = useSpring(
     rawProgress,
     prefersReducedMotion
@@ -93,7 +95,7 @@ export const TopNav: React.FC<TopNavProps> = ({
   );
 
   // Measure untransformed layout positions (offsetLeft/offsetWidth ignore CSS transform)
-  // so Logo & Book a Call never mis-measure after navigating pages or resizing while notched.
+  // so Logo & Get in Touch never mis-measure after navigating pages or resizing while notched.
   useLayoutEffect(() => {
     const measure = () => {
       const bar = barRef.current;
@@ -154,16 +156,36 @@ export const TopNav: React.FC<TopNavProps> = ({
 
   useEffect(() => {
     const updateProgress = () => {
-      if (activePage !== 'home') {
+      if (!hasHeroScroll) {
         rawProgress.set(1);
         return;
       }
-      const heroEl = document.getElementById('top');
-      const heroH = heroEl ? heroEl.offsetHeight : window.innerHeight;
+      const heroEl = document.getElementById('top') ?? document.querySelector('main section');
+      const heroH = heroEl instanceof HTMLElement && heroEl.offsetHeight > 0 ? heroEl.offsetHeight : window.innerHeight;
       const start = heroH * 0.28;
       const end = heroH * 0.85;
       const p = Math.min(1, Math.max(0, (window.scrollY - start) / (end - start)));
       rawProgress.set(p);
+
+      if (activePage !== 'home') return;
+
+      // Track which home section is currently in view (Home & Products only)
+      const triggerY = window.innerHeight * 0.38;
+      const contactEl = document.getElementById('final-cta');
+      const productsDesktopEl = document.getElementById('products-desktop');
+      const productsMobileEl = document.getElementById('products');
+      const productsEl =
+        productsDesktopEl && window.getComputedStyle(productsDesktopEl).display !== 'none'
+          ? productsDesktopEl
+          : productsMobileEl;
+
+      if (contactEl && contactEl.getBoundingClientRect().top <= triggerY) {
+        setActiveHomeSection('contact');
+      } else if (productsEl && productsEl.getBoundingClientRect().top <= triggerY) {
+        setActiveHomeSection('products');
+      } else {
+        setActiveHomeSection('home');
+      }
     };
 
     updateProgress();
@@ -173,7 +195,7 @@ export const TopNav: React.FC<TopNavProps> = ({
       window.removeEventListener('scroll', updateProgress);
       window.removeEventListener('resize', updateProgress);
     };
-  }, [activePage, rawProgress]);
+  }, [activePage, hasHeroScroll, rawProgress]);
 
   const headerTop = useTransform(smoothProgress, [0, 1], [20, 0]);
   const leftX = useTransform(
@@ -213,13 +235,29 @@ export const TopNav: React.FC<TopNavProps> = ({
     }
   };
 
-  const isHome = activePage === 'home';
-  const navShellClass = isHome ? 'glass-nav-sage' : 'glass-nav-top';
-  const navTextClass = isHome ? 'text-[#1E261D]' : 'text-[#F8FAFC]';
-  const navLinkClass = isHome
-    ? 'text-[#1E261D]/85 hover:text-[#1E261D] hover:bg-[#789575]/18'
-    : 'text-white/90 hover:text-white hover:bg-white/12';
-  const navDividerClass = isHome ? 'bg-[#789575]/35' : 'bg-white/18';
+  const navShellClass = 'glass-nav-sage';
+  const navTextClass = 'text-[#1E261D]';
+  const navLinkClass =
+    'text-[#1E261D]/85 hover:text-[#1E261D] hover:bg-[#789575]/18';
+  const navDividerClass = 'bg-[#789575]/35';
+
+  const isHomeActive = activePage === 'home' && activeHomeSection === 'home';
+  const isProductPage =
+    activePage === 'school-erp' ||
+    activePage === 'pos' ||
+    activePage === 'biometric';
+  const isProductsActive =
+    (activePage === 'home' && activeHomeSection === 'products') ||
+    isProductPage;
+  const activeProductLabel =
+    activePage === 'school-erp'
+      ? 'School ERP'
+      : activePage === 'pos'
+        ? 'POS'
+        : activePage === 'biometric'
+          ? 'Biometric'
+          : null;
+  const activeItemClass = 'bg-[#789575]/22 text-[#1E261D] font-semibold';
 
   return (
     <motion.header
@@ -238,8 +276,9 @@ export const TopNav: React.FC<TopNavProps> = ({
             opacity: notchShellOpacity,
             scaleX: notchShellScaleX,
           }}
-          className={`pointer-events-none absolute left-1/2 -translate-x-1/2 top-0 bottom-0 -z-10 max-w-[calc(100vw-1rem)] ${navShellClass} !border-t-0 rounded-t-none rounded-b-[28px]`}
-        />
+          className={`pointer-events-none absolute left-1/2 -translate-x-1/2 top-0 bottom-0 -z-10 max-w-[calc(100vw-1rem)] ${navShellClass} !border-t-0 rounded-t-none rounded-b-[25px]`}
+        >        
+        </motion.div>
 
         {/* Brand Wordmark (glides smoothly from left edge toward center) */}
         <motion.button
@@ -283,7 +322,7 @@ export const TopNav: React.FC<TopNavProps> = ({
 
           <nav
             aria-label="Primary Navigation"
-            className={`relative flex items-center gap-1 rounded-full px-2.5 py-1 ${navTextClass}`}
+            className={`relative flex items-center gap-1 rounded-full p-1 ${navTextClass}`}
           >
             <motion.span
               aria-hidden="true"
@@ -293,7 +332,9 @@ export const TopNav: React.FC<TopNavProps> = ({
             <button
               type="button"
               onClick={() => onNavigate('home', 'top')}
-              className={`px-3.5 py-1.5 rounded-full text-[14px] font-medium transition-colors cursor-pointer ${navLinkClass}`}
+              className={`px-3.5 py-1.5 rounded-full text-[14px] font-medium transition-colors cursor-pointer ${
+                isHomeActive ? activeItemClass : navLinkClass
+              }`}
             >
               Home
             </button>
@@ -309,9 +350,16 @@ export const TopNav: React.FC<TopNavProps> = ({
                 setProductsOpen(false);
                 onNavigate('home', 'products');
               }}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[14px] font-medium transition-colors cursor-pointer ${navLinkClass}`}
+              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[14px] font-medium transition-colors cursor-pointer ${
+                isProductsActive ? activeItemClass : navLinkClass
+              }`}
             >
               <span>Products</span>
+              {activeProductLabel && (
+                <span className="text-[11px] font-semibold text-[#E5E8CE] px-2 py-0.5 rounded-full bg-[#243023] leading-none">
+                  {activeProductLabel}
+                </span>
+              )}
               <ChevronDown
                 className={`w-3.5 h-3.5 transition-transform duration-200 ${
                   productsOpen ? 'rotate-180' : ''
@@ -323,20 +371,10 @@ export const TopNav: React.FC<TopNavProps> = ({
 
             <button
               type="button"
-              onClick={() => onNavigate('home', 'solutions')}
-              className={`px-3.5 py-1.5 rounded-full text-[14px] font-medium transition-colors cursor-pointer ${navLinkClass}`}
-            >
-              Solutions
-            </button>
-
-            <span aria-hidden="true" className={`h-3.5 w-px ${navDividerClass}`} />
-
-            <button
-              type="button"
               onClick={() => onNavigate('about')}
               className={`px-3.5 py-1.5 rounded-full text-[14px] font-medium transition-colors cursor-pointer ${
                 activePage === 'about'
-                  ? 'bg-white/15 text-white'
+                  ? activeItemClass
                   : navLinkClass
               }`}
             >
@@ -351,8 +389,7 @@ export const TopNav: React.FC<TopNavProps> = ({
               className={`absolute left-1/2 -translate-x-1/2 top-full mt-2.5 min-w-[185px] rounded-2xl ${navShellClass} p-1.5 text-left space-y-0.5`}
             >
               {PRODUCT_ITEMS.map((item) => {
-                const isSelected =
-                  item.page === 'school-erp' && activePage === 'school-erp';
+                const isSelected = item.page === activePage;
 
                 return (
                   <button
@@ -362,9 +399,7 @@ export const TopNav: React.FC<TopNavProps> = ({
                     onClick={() => handleProductClick(item)}
                     className={`w-full text-left px-3.5 py-2 rounded-xl text-[13px] font-medium transition-colors cursor-pointer whitespace-nowrap ${
                       isSelected
-                        ? isHome
-                          ? 'bg-[#789575]/25 text-[#1E261D]'
-                          : 'bg-white/15 text-white'
+                        ? 'bg-[#789575]/25 text-[#1E261D] font-semibold'
                         : navLinkClass
                     }`}
                   >
@@ -376,7 +411,7 @@ export const TopNav: React.FC<TopNavProps> = ({
           )}
         </div>
 
-        {/* Right: Book a Call Button (glides smoothly from right edge toward center) */}
+        {/* Right: Get in Touch Button (glides smoothly from right edge toward center) */}
         <motion.div
           ref={rightRef}
           style={{ x: rightX }}
@@ -385,9 +420,7 @@ export const TopNav: React.FC<TopNavProps> = ({
           <button
             type="button"
             onClick={onOpenDemoModal}
-            className={`group relative overflow-hidden inline-flex items-center gap-2.5 pl-4 pr-2 py-1 rounded-full text-[13.5px] font-semibold cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#789575] ${
-              isHome ? 'text-[#1E261D] hover:text-white' : 'text-[#F8FAFC]'
-            }`}
+            className="group relative overflow-hidden inline-flex items-center gap-2.5 pl-4 pr-1 py-1 rounded-full text-[13.5px] font-semibold cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#789575] text-[#1E261D] hover:text-white"
           >
             <motion.span
               aria-hidden="true"
@@ -396,20 +429,14 @@ export const TopNav: React.FC<TopNavProps> = ({
             />
             <span
               aria-hidden="true"
-              className={`pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[14] ${
-                isHome ? 'bg-[#789575]' : 'bg-[#064E3B]'
-              }`}
+              className="pointer-events-none absolute right-1 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[14] bg-[#789575]"
             />
-            <span className="relative z-10 transition-colors duration-300">Book a Call</span>
+            <span className="relative z-10 transition-colors duration-300">Get in Touch</span>
             <span
               aria-hidden="true"
-              className={`relative z-10 w-7 h-7 rounded-full flex items-center justify-center border transition-transform duration-300 group-hover:translate-x-0.5 group-hover:border-transparent ${
-                isHome
-                  ? 'text-white border-[#789575]/55'
-                  : 'text-[#D9FF43] border-[#10B981]/35'
-              }`}
+              className="relative z-10 w-7 h-7 rounded-full flex items-center justify-center border transition-transform duration-300 group-hover:translate-x-0.5 group-hover:border-transparent text-white border-[#789575]/55"
             >
-              <ArrowRight className="w-3.5 h-3.5" />
+              <Send className="w-3.5 h-3.5 rotate-45 -translate-x-[1px]" />
             </span>
           </button>
         </motion.div>
@@ -425,11 +452,7 @@ export const TopNav: React.FC<TopNavProps> = ({
             onClick={onOpenDemoModal}
             aria-label="Contact Us"
             style={{ opacity: pillBgOpacity }}
-            className={`relative p-2 rounded-full text-white transition-colors cursor-pointer ${
-              isHome
-                ? 'bg-[#789575] hover:bg-[#647F61]'
-                : 'bg-[#064E3B] hover:bg-[#053E2F]'
-            }`}
+            className="relative p-2 rounded-full text-white transition-colors cursor-pointer bg-[#789575] hover:bg-[#647F61]"
           >
             <MessageSquare className="w-4 h-4" />
           </motion.button>
@@ -461,12 +484,19 @@ export const TopNav: React.FC<TopNavProps> = ({
             <button
               type="button"
               onClick={() => setMobileProductsOpen((prev) => !prev)}
-              className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-white/90 hover:bg-white/10 hover:text-white cursor-pointer"
+              className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium cursor-pointer ${navLinkClass}`}
             >
-              <span>Products</span>
+              <span className="inline-flex items-center gap-2">
+                <span>Products</span>
+                {activeProductLabel && (
+                  <span className="text-[11px] font-semibold text-[#E5E8CE] px-2 py-0.5 rounded-full bg-[#243023] leading-none">
+                    {activeProductLabel}
+                  </span>
+                )}
+              </span>
               <ChevronDown
                 className={`w-4 h-4 transition-transform ${
-                  mobileProductsOpen ? 'rotate-180 text-[#D9FF43]' : ''
+                  mobileProductsOpen ? 'rotate-180 text-[#789575]' : ''
                 }`}
               />
             </button>
@@ -477,7 +507,11 @@ export const TopNav: React.FC<TopNavProps> = ({
                     key={item.id}
                     type="button"
                     onClick={() => handleProductClick(item)}
-                    className="w-full text-left px-3 py-2 rounded-xl text-xs font-medium bg-white/[0.04] hover:bg-white/10 text-white/90 cursor-pointer"
+                    className={`w-full text-left px-3 py-2 rounded-xl text-xs font-medium cursor-pointer ${
+                      item.page === activePage
+                        ? 'bg-[#789575]/25 text-[#1E261D] font-semibold'
+                        : 'bg-[#789575]/10 hover:bg-[#789575]/20 text-[#1E261D]/90'
+                    }`}
                   >
                     {item.name}
                   </button>
@@ -490,20 +524,11 @@ export const TopNav: React.FC<TopNavProps> = ({
             type="button"
             onClick={() => {
               setMobileOpen(false);
-              onNavigate('home', 'solutions');
-            }}
-            className="w-full text-left block px-3 py-2.5 rounded-xl text-sm font-medium text-white/90 hover:bg-white/10 hover:text-white cursor-pointer"
-          >
-            Solutions
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              setMobileOpen(false);
               onNavigate('about');
             }}
-            className="w-full text-left block px-3 py-2.5 rounded-xl text-sm font-medium text-white/90 hover:bg-white/10 hover:text-white cursor-pointer"
+            className={`w-full text-left block px-3 py-2.5 rounded-xl text-sm font-medium cursor-pointer ${
+              activePage === 'about' ? activeItemClass : navLinkClass
+            }`}
           >
             About Us
           </button>

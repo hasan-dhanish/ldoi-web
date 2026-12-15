@@ -18,7 +18,7 @@ export const SchoolErpPage: React.FC = () => {
   };
 
   return (
-    <>
+    <div className="school-erp-theme">
       <HeroSection />
       <LaptopShowcaseSection />
       <IntroductionSection />
@@ -26,6 +26,6 @@ export const SchoolErpPage: React.FC = () => {
       <HowItWorksSection />
       <SubscriptionSection onSelectPlan={handleSelectPlan} />
       <FinalCtaSection variant="school-erp" prefillEnquiry={planEnquiry} />
-    </>
+    </div>
   );
 };

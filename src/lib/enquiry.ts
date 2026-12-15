@@ -43,6 +43,53 @@ export function buildFallbackUrl(payload: EnquirySubmission): string {
   return `mailto:${OWNER_EMAIL}?subject=${subject}&body=${body}`;
 }
 
+/**
+ * Builds a compact redirect URL for the Contact Us 3D QR code so the QR
+ * stays low-density (fewer modules, easier to scan) while still carrying
+ * the selected service and any entered form fields.
+ */
+export function buildQrRedirectUrl(payload: {
+  channel: EnquiryChannel;
+  name?: string;
+  organization?: string;
+  need?: string;
+  contact?: string;
+  notes?: string;
+}): string {
+  const name = payload.name?.trim();
+  const org = payload.organization?.trim();
+  const need = payload.need?.trim();
+  const contact = payload.contact?.trim();
+  const notes = payload.notes?.trim();
+
+  const parts: string[] = [];
+  if (name) parts.push(`Name: ${name}`);
+  if (org) parts.push(`Org: ${org}`);
+  if (need) parts.push(`Need: ${need}`);
+  if (contact) {
+    parts.push(
+      payload.channel === 'whatsapp' ? `WA: ${contact}` : `Email: ${contact}`
+    );
+  }
+  if (notes) parts.push(`Note: ${notes}`);
+
+  const text = parts.join('\n');
+
+  if (payload.channel === 'whatsapp') {
+    return text
+      ? `https://wa.me/${OWNER_WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`
+      : `https://wa.me/${OWNER_WHATSAPP_NUMBER}`;
+  }
+
+  const subject = name
+    ? `Enquiry: ${name}${org ? ` (${org})` : ''}`
+    : 'Elldo Tech Enquiry';
+
+  return text
+    ? `mailto:${OWNER_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`
+    : `mailto:${OWNER_EMAIL}?subject=${encodeURIComponent(subject)}`;
+}
+
 export async function submitEnquiry(
   payload: EnquirySubmission
 ): Promise<EnquiryResult> {

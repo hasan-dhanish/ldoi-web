@@ -1,37 +1,22 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AnimatePresence,
   motion,
   useReducedMotion,
+  useScroll,
+  useTransform,
 } from 'framer-motion';
 import {
   ArrowRight,
   Check,
   CheckCircle2,
   ChevronDown,
+  Mail,
 } from 'lucide-react';
 import { BookACallLottieButton } from './ui/BookACallLottieButton';
-import KeycapOrb, { type Keycap } from './ui/keycap-orb';
-
-const CONTACT_KEYCAPS: Keycap[] = [
-  { icon: 'at', finish: 'cobalt', hotkey: 'e' },
-  { label: 'WA', finish: 'lime', hotkey: 'w' },
-  { icon: 'quote', finish: 'ash' },
-  { label: 'CALL', finish: 'ink', hotkey: 'c' },
-  { icon: 'arrow', finish: 'ash' },
-  { icon: 'bolt', finish: 'ink' },
-  { icon: 'heart', finish: 'glass' },
-  { label: 'HI', finish: 'ink', hotkey: 'h' },
-  { icon: 'check', finish: 'lime' },
-  { icon: 'plus', finish: 'ash' },
-  { label: 'PING', finish: 'ink', hotkey: 'p' },
-  { icon: 'shield', finish: 'ash' },
-  { label: '24/7', finish: 'cobalt' },
-  { icon: 'cursor', finish: 'glass' },
-  { icon: 'star', finish: 'ink' },
-  { label: 'SYNC', finish: 'ash', hotkey: 's' },
-];
+import { Reactive3DQr } from './ui/Reactive3DQr';
 import {
+  buildQrRedirectUrl,
   OWNER_EMAIL,
   OWNER_WHATSAPP_NUMBER,
   submitEnquiry,
@@ -82,6 +67,27 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [fallbackUrl, setFallbackUrl] = useState<string | null>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const companySectionRef = useRef<HTMLElement>(null);
+
+  const { scrollYProgress: contactScroll } = useScroll({
+    target: companySectionRef,
+    offset: ['start 0.55', 'end end'],
+  });
+  const contactRevealOpacity = useTransform(
+    contactScroll,
+    [0.05, 0.35],
+    prefersReducedMotion ? [1, 1] : [0, 1]
+  );
+  const contactRevealY = useTransform(
+    contactScroll,
+    [0.05, 0.4],
+    prefersReducedMotion ? [0, 0] : [50, 0]
+  );
+  const contactOrbScale = useTransform(
+    contactScroll,
+    [0.05, 0.4],
+    prefersReducedMotion ? [1, 1] : [0.92, 1]
+  );
 
   useEffect(() => {
     if (!prefillEnquiry || !prefillEnquiry.text.trim()) return;
@@ -168,14 +174,28 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({
     setSelectedNeed(needOptions[0]);
   };
 
+  const qrRedirectUrl = useMemo(
+    () =>
+      buildQrRedirectUrl({
+        channel,
+        name: contactName,
+        organization: schoolName,
+        need: selectedNeed,
+        contact: contactInfo,
+        notes,
+      }),
+    [channel, contactName, schoolName, selectedNeed, contactInfo, notes]
+  );
+
   const isCompany = variant === 'company';
 
   return (
     <section
+      ref={isCompany ? companySectionRef : undefined}
       id="final-cta"
       className={
         isCompany
-          ? 'relative w-full min-h-[100svh] flex items-center pt-14 pb-8 sm:py-10 px-5 sm:px-8 bg-[#E5E8CE] text-[#1E261D] border-t border-[#1E261D]/10 scroll-mt-0 overflow-hidden'
+          ? 'relative w-full lg:h-[200svh] bg-[#E5E8CE] text-[#1E261D] border-t border-[#1E261D]/10 scroll-mt-0'
           : 'pt-16 sm:pt-24 pb-12 sm:pb-16 px-4 sm:px-8 scroll-mt-20'
       }
       style={
@@ -187,6 +207,115 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({
             }
       }
     >
+      <div
+        className={
+          isCompany
+            ? 'relative lg:sticky lg:top-0 min-h-[100svh] lg:h-[100svh] w-full flex items-center pt-14 pb-8 sm:py-10 px-5 sm:px-8 overflow-hidden'
+            : undefined
+        }
+      >
+      {isCompany && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 overflow-hidden"
+        >
+          {/* Drifting Organic Sage & Cream Mesh Auras */}
+          <motion.div
+            animate={
+              prefersReducedMotion
+                ? undefined
+                : {
+                    x: [0, 38, -24, 0],
+                    y: [0, -28, 22, 0],
+                    scale: [1, 1.08, 0.96, 1],
+                  }
+            }
+            transition={{ duration: 18, repeat: Infinity, ease: 'easeInOut' }}
+            className="absolute -top-28 -left-24 w-[520px] h-[520px] rounded-full bg-[#789575]/18 blur-[95px]"
+          />
+          <motion.div
+            animate={
+              prefersReducedMotion
+                ? undefined
+                : {
+                    x: [0, -42, 28, 0],
+                    y: [0, 32, -20, 0],
+                    scale: [1, 0.94, 1.07, 1],
+                  }
+            }
+            transition={{ duration: 22, repeat: Infinity, ease: 'easeInOut' }}
+            className="absolute -bottom-32 right-[8%] w-[580px] h-[580px] rounded-full bg-[#93AF90]/20 blur-[110px]"
+          />
+          <motion.div
+            animate={
+              prefersReducedMotion
+                ? undefined
+                : {
+                    x: [0, 26, -30, 0],
+                    y: [0, 20, -24, 0],
+                  }
+            }
+            transition={{ duration: 16, repeat: Infinity, ease: 'easeInOut' }}
+            className="absolute top-[22%] left-[38%] w-[420px] h-[420px] rounded-full bg-[#F7F9EC]/55 blur-[85px]"
+          />
+
+          {/* Abstract Flowing Contour Ribbons */}
+          <motion.svg
+            viewBox="0 0 1440 900"
+            preserveAspectRatio="none"
+            className="absolute inset-0 w-full h-full opacity-70"
+            animate={
+              prefersReducedMotion
+                ? undefined
+                : {
+                    y: [0, -12, 6, 0],
+                    scale: [1, 1.02, 1],
+                  }
+            }
+            transition={{ duration: 14, repeat: Infinity, ease: 'easeInOut' }}
+          >
+            <defs>
+              <linearGradient id="contactFlow1" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor="#789575" stopOpacity="0" />
+                <stop offset="35%" stopColor="#789575" stopOpacity="0.22" />
+                <stop offset="70%" stopColor="#93AF90" stopOpacity="0.26" />
+                <stop offset="100%" stopColor="#789575" stopOpacity="0" />
+              </linearGradient>
+              <linearGradient id="contactFlow2" x1="100%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stopColor="#F6F8EC" stopOpacity="0" />
+                <stop offset="45%" stopColor="#F6F8EC" stopOpacity="0.65" />
+                <stop offset="100%" stopColor="#F6F8EC" stopOpacity="0" />
+              </linearGradient>
+            </defs>
+
+            <path
+              d="M -120 640 C 220 460, 480 790, 820 560 C 1120 355, 1280 510, 1560 320"
+              fill="none"
+              stroke="url(#contactFlow1)"
+              strokeWidth="2.5"
+            />
+            <path
+              d="M -100 710 C 260 520, 520 840, 860 610 C 1160 405, 1310 560, 1580 370"
+              fill="none"
+              stroke="url(#contactFlow2)"
+              strokeWidth="3.5"
+            />
+            <path
+              d="M -140 240 C 180 380, 460 110, 780 290 C 1080 460, 1260 170, 1560 280"
+              fill="none"
+              stroke="url(#contactFlow1)"
+              strokeWidth="2"
+            />
+            <path
+              d="M -80 180 C 240 310, 500 60, 830 230 C 1120 380, 1300 120, 1560 210"
+              fill="none"
+              stroke="url(#contactFlow2)"
+              strokeWidth="2.5"
+            />
+          </motion.svg>
+        </div>
+      )}
+
       <motion.div
         id="contact"
         initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
@@ -195,7 +324,7 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({
         transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
         className={
           isCompany
-            ? 'max-w-7xl w-full mx-auto'
+            ? 'relative z-10 max-w-7xl w-full mx-auto'
             : 'max-w-5xl mx-auto rounded-3xl bg-[#09090B] text-[#F8FAFC] border border-white/15 shadow-2xl overflow-hidden p-8 sm:p-14 md:p-16'
         }
         style={
@@ -236,7 +365,14 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({
               </div>
 
               {/* Fixed-Height Content Area so the Button Below Never Moves */}
-              <div className="min-h-[205px] sm:min-h-[220px] flex flex-col justify-center">
+              <motion.div
+                style={
+                  prefersReducedMotion
+                    ? undefined
+                    : { opacity: contactRevealOpacity, y: contactRevealY }
+                }
+                className="min-h-[205px] sm:min-h-[220px] flex flex-col justify-center"
+              >
               <AnimatePresence mode="wait">
                 {submitted ? (
                   <motion.div
@@ -399,42 +535,38 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({
                       <span>.</span>
                       <br className="hidden sm:inline" />
                       <span> Reach me via </span>
-                      <span
-                        role="group"
-                        aria-label="Preferred contact channel"
-                        className="inline-flex items-center gap-1 rounded-full bg-[#EEF0DC] border border-[#1E261D]/15 p-0.5 align-middle mx-1 text-xs font-sans font-semibold"
+                      <label
+                        className="rocker rocker-small"
+                        aria-label="Preferred contact channel: WhatsApp or Email"
                       >
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setChannel('whatsapp');
+                        <input
+                          type="checkbox"
+                          checked={channel === 'email'}
+                          onChange={(e) => {
+                            setChannel(e.target.checked ? 'email' : 'whatsapp');
                             setContactInfo('');
                             setSubmitError(null);
                           }}
-                          className={`px-2.5 py-1 rounded-full transition-colors cursor-pointer ${
-                            channel === 'whatsapp'
-                              ? 'bg-[#243023] text-[#E5E8CE]'
-                              : 'text-[#3F4A3D] hover:text-[#1E261D]'
-                          }`}
-                        >
-                          WhatsApp
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setChannel('email');
-                            setContactInfo('');
-                            setSubmitError(null);
-                          }}
-                          className={`px-2.5 py-1 rounded-full transition-colors cursor-pointer ${
-                            channel === 'email'
-                              ? 'bg-[#243023] text-[#E5E8CE]'
-                              : 'text-[#3F4A3D] hover:text-[#1E261D]'
-                          }`}
-                        >
-                          Email
-                        </button>
-                      </span>
+                        />
+                        <span className="switch-left" title="WhatsApp">
+                          <svg
+                            viewBox="0 0 24 24"
+                            className="w-4 h-4"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2.1"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            aria-hidden="true"
+                          >
+                            <path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21" />
+                            <path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1" />
+                          </svg>
+                        </span>
+                        <span className="switch-right" title="Email">
+                          <Mail className="w-4 h-4" strokeWidth={2.1} aria-hidden="true" />
+                        </span>
+                      </label>
                       <span> at </span>
                       <input
                         id="contact-info"
@@ -479,7 +611,7 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({
                   </motion.div>
                 )}
               </AnimatePresence>
-            </div>
+            </motion.div>
 
             {/* Persistent Button + Direct Links (exact same size & position in all states) */}
             <div className="space-y-4 pt-1">
@@ -516,42 +648,25 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({
             </div>
           </form>
 
-          {/* RIGHT: Larger Seamless WebGL2 Keycap Orb on Two-Color Sage Theme */}
-          <div
-            className="hidden lg:flex lg:col-span-6 items-center justify-center"
-            style={{
-              WebkitMaskImage:
-                'radial-gradient(ellipse 58% 54% at 50% 50%, black 42%, transparent 94%)',
-              maskImage:
-                'radial-gradient(ellipse 58% 54% at 50% 50%, black 42%, transparent 94%)',
-            }}
+          {/* RIGHT: Stationary Left-Tilted 3D Scannable QR Card */}
+          <motion.div
+            style={
+              prefersReducedMotion
+                ? undefined
+                : {
+                    opacity: contactRevealOpacity,
+                    y: contactRevealY,
+                    scale: contactOrbScale,
+                  }
+            }
+            className="flex lg:col-span-6 items-center justify-center"
           >
-            <KeycapOrb
-              keys={CONTACT_KEYCAPS}
-              rings={10}
-              scale={0.68}
-              height="620px"
-              background="#E5E8CE"
-              glow="#789575"
-              speed={-0.65}
-              palette={{
-                ink: { cap: '#243023', legend: '#E5E8CE' },
-                ash: { cap: '#D6DAB8', legend: '#243023' },
-                cobalt: { cap: '#789575', legend: '#E5E8CE' },
-                lime: { cap: '#93AF90', legend: '#1E261D' },
-                glass: { cap: '#C9D6B8', legend: '#4F6B4D' },
-              }}
-              onKeyPress={(key) => {
-                if (key.label === 'WA') {
-                  setChannel('whatsapp');
-                  setSubmitError(null);
-                } else if (key.icon === 'at') {
-                  setChannel('email');
-                  setSubmitError(null);
-                }
-              }}
+            <Reactive3DQr
+              value={qrRedirectUrl}
+              channel={channel}
+              redirectUrl={fallbackUrl || qrRedirectUrl}
             />
-          </div>
+          </motion.div>
         </div>
         ) : (
           <AnimatePresence mode="wait">
@@ -790,6 +905,7 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({
           </AnimatePresence>
         )}
       </motion.div>
+      </div>
     </section>
   );
 };

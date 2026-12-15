@@ -130,18 +130,6 @@ function qrPath(seed: number) {
   return d;
 }
 
-function barcode(seed: number) {
-  const next = random(seed ^ 0x9e3779b9);
-  let x = 0;
-  let d = "";
-  while (x < 92) {
-    const w = 1 + Math.floor(next() * 3);
-    d += `M${x} 0h${w}v20h-${w}z`;
-    x += w + 1 + Math.floor(next() * 2.2);
-  }
-  return { d, width: x };
-}
-
 function soft(distance: number, max: number) {
   const knee = max * 0.75;
   if (distance <= knee) return distance;
@@ -318,8 +306,6 @@ function Silhouette() {
 const BadgeFaces = React.memo(function BadgeFaces({ item, tone }: { item: LanyardMember; tone: string }) {
   const seed = React.useMemo(() => hash(`${item.id}:${item.name}`), [item.id, item.name]);
   const qr = React.useMemo(() => qrPath(seed), [seed]);
-  const bars = React.useMemo(() => barcode(seed), [seed]);
-  const digits = String(seed % 1000000000).padStart(9, "0");
   const [failed, setFailed] = React.useState(false);
   const tags = (item.tags ?? []).slice(0, 3);
   const links = (item.links ?? []).slice(0, 3);
@@ -337,11 +323,16 @@ const BadgeFaces = React.memo(function BadgeFaces({ item, tone }: { item: Lanyar
         <span className="mt-[0.55em] block w-full truncate text-center text-[1.08em] font-semibold leading-tight tracking-tight">{item.name}</span>
         <span className="mt-[0.15em] block w-full truncate text-center text-[0.8em] leading-snug text-muted-foreground">{item.role}</span>
         {item.team && <span className="mt-[0.5em] block w-full truncate text-center text-[0.6em] font-medium uppercase tracking-[0.2em] text-muted-foreground">{item.team}</span>}
-        <span className="mt-auto block w-full border-t border-dashed border-border pt-[0.5em]">
-          <svg aria-hidden="true" viewBox={`0 0 ${bars.width} 20`} preserveAspectRatio="none" className="block h-[1.6em] w-full text-foreground/80">
-            <path d={bars.d} fill="currentColor" />
-          </svg>
-          <span className="mt-[0.25em] block text-center font-mono text-[0.52em] tracking-[0.32em] text-muted-foreground">{digits}</span>
+        <span className="mt-auto flex items-center justify-center gap-[0.45em] w-full border-t border-dashed border-border pt-[0.65em] pb-[0.15em]">
+          <img
+            src="brand/elldo-icon-dark.svg"
+            alt="Elldo Tech"
+            className="size-[1.5em] rounded-full object-contain ring-1 ring-black/10 shrink-0"
+            draggable={false}
+          />
+          <span className="text-[0.82em] font-bold tracking-tight text-foreground">
+            Elldo Tech
+          </span>
         </span>
         <Finish />
       </span>
