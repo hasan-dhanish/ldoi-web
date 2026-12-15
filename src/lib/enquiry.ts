@@ -61,12 +61,22 @@ export async function submitEnquiry(
       return { ok: true, mode: 'api' };
     }
 
-    // Static hosting (GitHub Pages), local `vite dev`, or unconfigured API keys (501)
+    // For WhatsApp, fall back to pre-filled wa.me link when Cloud API isn't configured.
+    // For Email, never open a mailto: browser popup — require /api/enquiry.
     if (resp.status === 404 || resp.status === 405 || resp.status === 501) {
+      if (payload.channel === 'whatsapp') {
+        return {
+          ok: true,
+          mode: 'fallback',
+          fallbackUrl: buildFallbackUrl(payload),
+        };
+      }
+      const data = (await resp.json().catch(() => ({}))) as { error?: string };
       return {
-        ok: true,
-        mode: 'fallback',
-        fallbackUrl: buildFallbackUrl(payload),
+        ok: false,
+        error:
+          data.error ||
+          'Email service is not configured yet. Add RESEND_API_KEY in Vercel.',
       };
     }
 
@@ -76,10 +86,16 @@ export async function submitEnquiry(
       error: data.error || `Delivery failed (${resp.status})`,
     };
   } catch {
+    if (payload.channel === 'whatsapp') {
+      return {
+        ok: true,
+        mode: 'fallback',
+        fallbackUrl: buildFallbackUrl(payload),
+      };
+    }
     return {
-      ok: true,
-      mode: 'fallback',
-      fallbackUrl: buildFallbackUrl(payload),
+      ok: false,
+      error: 'Could not reach the email API. Please try again.',
     };
   }
 }

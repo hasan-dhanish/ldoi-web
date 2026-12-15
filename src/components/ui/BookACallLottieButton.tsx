@@ -8,6 +8,7 @@ interface BookACallLottieButtonProps {
   type?: 'button' | 'submit' | 'reset';
   status?: BookCallButtonStatus;
   theme?: 'orange' | 'sage';
+  submittingLabel?: string;
   onClick?: (e: React.MouseEvent<HTMLButtonElement>) => void;
   onClickAnimComplete?: () => void;
   onReset?: () => void;
@@ -18,6 +19,7 @@ export const BookACallLottieButton: React.FC<BookACallLottieButtonProps> = ({
   type = 'submit',
   status = 'idle',
   theme = 'orange',
+  submittingLabel = 'Confirming Call...',
   onClick,
   onClickAnimComplete,
   onReset,
@@ -174,7 +176,7 @@ export const BookACallLottieButton: React.FC<BookACallLottieButtonProps> = ({
       {/* Label with Left-to-Right Soft Wave Glow on Hover */}
       <span className="relative z-10 flex-1 text-center pr-3 font-hero-display text-[14.5px] font-semibold tracking-tight whitespace-nowrap">
         {isSubmitting ? (
-          <span className="text-[#181716]">Confirming Call...</span>
+          <span className="text-[#181716]">{submittingLabel}</span>
         ) : isConfirmed ? (
           <motion.span
             animate={

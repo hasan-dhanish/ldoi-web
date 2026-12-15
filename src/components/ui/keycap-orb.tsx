@@ -1241,6 +1241,8 @@ export default function KeycapOrb({
     root.addEventListener("keyup", onKeyUp)
     root.addEventListener("blur", onBlur)
 
+    let smoothSpeed = clamp(tuning.current.speed, -28, 28)
+
     const io = new IntersectionObserver((entries) => {
       visible = entries.some((e) => e.isIntersecting)
       if (visible && !raf && !disposed) {
@@ -1275,7 +1277,11 @@ export default function KeycapOrb({
           vel = [vel[0] * damp, vel[1] * damp]
         }
         if (t.autoRotate && !calm) {
-          q = qNormalize(qMul(qAxis([0, 1, 0], 0.16 * clamp(t.speed, -6, 6) * dt), q))
+          const targetSpeed = clamp(t.speed, -28, 28)
+          const rampingUp = Math.abs(targetSpeed) > Math.abs(smoothSpeed)
+          const rate = rampingUp ? 1.85 : 1.35
+          smoothSpeed += (targetSpeed - smoothSpeed) * (1 - Math.exp(-dt * rate))
+          q = qNormalize(qMul(qAxis([0, 1, 0], 0.16 * smoothSpeed * dt), q))
         }
       }
 

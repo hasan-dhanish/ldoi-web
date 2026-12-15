@@ -361,12 +361,21 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({
               <div>
                 <h2 className="font-poster-block uppercase tracking-[0.02em] text-3xl sm:text-4xl lg:text-5xl leading-[1.06] text-[#1E261D]">
                   {submitted ? (
-                    <>
-                      Call{' '}
-                      <span className="font-hero-display normal-case font-light tracking-[-0.025em] text-[#789575]">
-                        Confirmed
-                      </span>
-                    </>
+                    channel === 'whatsapp' ? (
+                      <>
+                        WhatsApp{' '}
+                        <span className="font-hero-display normal-case font-light tracking-[-0.025em] text-[#789575]">
+                          Ready
+                        </span>
+                      </>
+                    ) : (
+                      <>
+                        Email{' '}
+                        <span className="font-hero-display normal-case font-light tracking-[-0.025em] text-[#789575]">
+                          Sent
+                        </span>
+                      </>
+                    )
                   ) : (
                     <>
                       Contact{' '}
@@ -406,10 +415,21 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({
                     className="space-y-4"
                   >
                     <p className="font-poster-block uppercase tracking-[0.02em] text-2xl sm:text-[32px] leading-[1.3] text-[#1E261D]">
-                      Confirmed the Call,{' '}
-                      <span className="font-hero-display normal-case font-light tracking-tight text-[#789575]">
-                        we&apos;ll get back.
-                      </span>
+                      {channel === 'whatsapp' ? (
+                        <>
+                          Opening WhatsApp,{' '}
+                          <span className="font-hero-display normal-case font-light tracking-tight text-[#789575]">
+                            we&apos;ll get right back.
+                          </span>
+                        </>
+                      ) : (
+                        <>
+                          Message Delivered,{' '}
+                          <span className="font-hero-display normal-case font-light tracking-tight text-[#789575]">
+                            we&apos;ll get right back.
+                          </span>
+                        </>
+                      )}
                     </p>
                     <p className="text-base sm:text-lg text-[#3F4A3D] leading-relaxed max-w-2xl">
                       Thanks,{' '}
@@ -633,6 +653,11 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({
                 <BookACallLottieButton
                   type="submit"
                   theme="sage"
+                  submittingLabel={
+                    channel === 'whatsapp'
+                      ? 'Opening WhatsApp...'
+                      : 'Sending Email...'
+                  }
                   status={
                     submitted
                       ? 'confirmed'
@@ -699,7 +724,7 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({
               height="500px"
               background="#E5E8CE"
               glow="#789575"
-              speed={countdown !== null ? -5.8 : -0.65}
+              speed={countdown !== null ? -22 : -0.65}
               palette={{
                 ink: { cap: '#243023', legend: '#E5E8CE' },
                 ash: { cap: '#D6DAB8', legend: '#243023' },
