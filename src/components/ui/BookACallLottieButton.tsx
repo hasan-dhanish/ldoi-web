@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion, AnimatePresence } from 'framer-motion';
-import { RotateCcw, Send } from 'lucide-react';
+import { Mail, RotateCcw, Send } from 'lucide-react';
 
 export type BookCallButtonStatus = 'idle' | 'submitting' | 'confirmed';
 
@@ -8,6 +8,7 @@ interface BookACallLottieButtonProps {
   type?: 'button' | 'submit' | 'reset';
   status?: BookCallButtonStatus;
   theme?: 'orange' | 'sage';
+  channel?: 'whatsapp' | 'email' | 'call';
   submittingLabel?: string;
   onClick?: (e: React.MouseEvent<HTMLButtonElement>) => void;
   onClickAnimComplete?: () => void;
@@ -19,6 +20,7 @@ export const BookACallLottieButton: React.FC<BookACallLottieButtonProps> = ({
   type = 'submit',
   status = 'idle',
   theme = 'orange',
+  channel = 'call',
   submittingLabel = 'Confirming Call...',
   onClick,
   onClickAnimComplete,
@@ -115,29 +117,66 @@ export const BookACallLottieButton: React.FC<BookACallLottieButtonProps> = ({
       <span className="relative z-10 w-[70px] h-full flex items-center justify-center shrink-0">
         <AnimatePresence mode="wait" initial={false}>
           {isSubmitting ? (
-            <motion.svg
-              key="phone"
-              viewBox="0 0 24 24"
-              className="w-5 h-5 text-[#181716]"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.1"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              initial={{ opacity: 0, scale: 0.6, rotate: -20 }}
-              animate={
-                prefersReducedMotion
-                  ? { opacity: 1, scale: 1 }
-                  : {
-                      opacity: 1,
-                      scale: 1,
-                      rotate: [0, -14, 14, -10, 10, 0],
-                    }
-              }
-              transition={{ duration: 0.55 }}
-            >
-              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" />
-            </motion.svg>
+            channel === 'email' ? (
+              <motion.span
+                key="mail"
+                className="inline-flex items-center justify-center text-[#181716]"
+                initial={{ opacity: 0, scale: 0.6, y: 4 }}
+                animate={
+                  prefersReducedMotion
+                    ? { opacity: 1, scale: 1 }
+                    : { opacity: 1, scale: 1, y: [0, -3, 0] }
+                }
+                transition={{ duration: 0.5 }}
+              >
+                <Mail className="w-5 h-5" strokeWidth={2.1} />
+              </motion.span>
+            ) : channel === 'whatsapp' ? (
+              <motion.svg
+                key="whatsapp"
+                viewBox="0 0 24 24"
+                className="w-5 h-5 text-[#181716]"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.1"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                initial={{ opacity: 0, scale: 0.6 }}
+                animate={
+                  prefersReducedMotion
+                    ? { opacity: 1, scale: 1 }
+                    : { opacity: 1, scale: [0.85, 1.08, 1] }
+                }
+                transition={{ duration: 0.45 }}
+              >
+                <path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21" />
+                <path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1" />
+              </motion.svg>
+            ) : (
+              <motion.svg
+                key="phone"
+                viewBox="0 0 24 24"
+                className="w-5 h-5 text-[#181716]"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.1"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                initial={{ opacity: 0, scale: 0.6, rotate: -20 }}
+                animate={
+                  prefersReducedMotion
+                    ? { opacity: 1, scale: 1 }
+                    : {
+                        opacity: 1,
+                        scale: 1,
+                        rotate: [0, -14, 14, -10, 10, 0],
+                      }
+                }
+                transition={{ duration: 0.55 }}
+              >
+                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" />
+              </motion.svg>
+            )
           ) : isConfirmed ? (
             <motion.span
               key="reset"

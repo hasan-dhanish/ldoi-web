@@ -653,6 +653,7 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({
                 <BookACallLottieButton
                   type="submit"
                   theme="sage"
+                  channel={channel}
                   submittingLabel={
                     channel === 'whatsapp'
                       ? 'Opening WhatsApp...'
