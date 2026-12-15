@@ -253,7 +253,7 @@ export const CompanyHomePage: React.FC<CompanyHomePageProps> = ({
       <section
         id="top"
         ref={heroRef}
-        className="relative min-h-[100svh] w-full overflow-hidden bg-[#E5E8CE] text-[#1E261D] flex flex-col justify-end px-5 sm:px-8 pt-24 sm:pt-28 pb-0"
+        className="relative min-h-[100svh] w-full overflow-hidden bg-[#E5E8CE] text-[#1E261D] flex flex-col justify-start lg:justify-end px-5 sm:px-8 pt-16 sm:pt-20 lg:pt-28 pb-0"
       >
         {/* Slow Drifting Orbs Behind Static Fluted Glass */}
         <motion.div
@@ -263,7 +263,7 @@ export const CompanyHomePage: React.FC<CompanyHomePageProps> = ({
           <ShaderBackground className="w-full h-full" />
         </motion.div>
 
-        <div className="relative z-10 max-w-7xl w-full mx-auto flex-1 flex flex-col justify-between lg:grid lg:grid-cols-12 lg:items-end gap-6 lg:gap-4">
+        <div className="relative z-10 max-w-7xl w-full mx-auto flex-1 flex flex-col justify-start lg:justify-between lg:grid lg:grid-cols-12 lg:items-end gap-5 lg:gap-4">
           {/* LEFT OF BLOCK TEXT: Eyebrow, Thinner Heading, Intro Text & Explore Products CTA (below image on mobile) */}
           <motion.div
             initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
@@ -305,7 +305,7 @@ export const CompanyHomePage: React.FC<CompanyHomePageProps> = ({
           </motion.div>
 
           {/* CENTER STAGE: Giant #789575 Block Text Behind + Hero Image at Center Bottom */}
-          <div className="order-1 lg:order-2 lg:col-span-6 relative flex flex-col items-center justify-end min-h-[360px] sm:min-h-[500px] lg:min-h-[calc(100svh-7rem)] pt-4 lg:pt-0">
+          <div className="order-1 lg:order-2 lg:col-span-6 relative flex flex-col items-center justify-start lg:justify-end lg:min-h-[calc(100svh-7rem)] pt-0">
             {/* Giant Block Thick Text Behind Hero Image (animates in first after site opens) */}
             <motion.div
               aria-hidden="true"
