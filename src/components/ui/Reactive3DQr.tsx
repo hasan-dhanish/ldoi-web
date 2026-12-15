@@ -11,7 +11,7 @@ interface Reactive3DQrProps {
   redirectUrl?: string | null;
 }
 
-interface PlantItem {
+interface FoliageItem {
   mesh: THREE.InstancedMesh;
   index: number;
   x: number;
@@ -48,74 +48,248 @@ function buildRoundedRectShape(w: number, h: number, r: number): THREE.Shape {
   return s;
 }
 
-/** Full, cupped 3D botanical leaf/floret petal anchored at base (y = 0) */
-function buildLushLeafGeometry(): THREE.BufferGeometry {
-  const geo = new THREE.PlaneGeometry(1, 1, 3, 4);
+/** Arched 3D plane anchored at y = 0 for ferns, sprigs, and succulent petals */
+function buildArchedFrondGeometry(archAmount = 0.16, cup = 0.08): THREE.BufferGeometry {
+  const geo = new THREE.PlaneGeometry(1, 1, 3, 5);
   geo.translate(0, 0.5, 0);
   const pos = geo.attributes.position;
   for (let i = 0; i < pos.count; i++) {
-    const x = pos.getX(i); // -0.5 .. 0.5
-    const y = pos.getY(i); // 0 .. 1
-    // Full rounded leaf/petal silhouette that tapers smoothly at base & tip
-    const widthScale = Math.sin(Math.pow(y, 0.58) * Math.PI * 0.90 + 0.16) * 1.18;
-    pos.setX(i, x * widthScale);
-    const cupZ = Math.sin(y * Math.PI * 0.85) * 0.24 - Math.abs(x) * 0.16;
-    pos.setZ(i, cupZ);
+    const x = pos.getX(i);
+    const y = pos.getY(i);
+    const archZ = Math.sin(y * Math.PI * 0.85) * archAmount - Math.abs(x) * cup;
+    pos.setZ(i, archZ);
   }
   geo.computeVertexNormals();
   return geo;
 }
 
-/** Procedural botanical texture in Elldo Tech's deep forest & sage palette */
-function createBotanicalLeafTexture(
-  variant: 'deep' | 'sage' | 'highlight'
-): THREE.CanvasTexture {
+/** Organic rounded moss puff mound (flattened hemisphere) */
+function buildMossMoundGeometry(): THREE.BufferGeometry {
+  const geo = new THREE.SphereGeometry(0.5, 10, 7, 0, Math.PI * 2, 0, Math.PI * 0.55);
+  geo.rotateX(Math.PI / 2); // dome faces +Z
+  return geo;
+}
+
+function createMossTexture(): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
-  canvas.width = 128;
-  canvas.height = 128;
+  canvas.width = 256;
+  canvas.height = 256;
   const ctx = canvas.getContext('2d');
   if (ctx) {
-    ctx.clearRect(0, 0, 128, 128);
+    ctx.fillStyle = '#233A1D';
+    ctx.fillRect(0, 0, 256, 256);
 
-    const grad = ctx.createLinearGradient(64, 124, 64, 6);
-    if (variant === 'deep') {
-      grad.addColorStop(0, '#0C170B');
-      grad.addColorStop(0.55, '#172C15');
-      grad.addColorStop(1, '#264322');
-    } else if (variant === 'sage') {
-      grad.addColorStop(0, '#122211');
-      grad.addColorStop(0.5, '#243E20');
-      grad.addColorStop(0.88, '#3B5E34');
-      grad.addColorStop(1, '#537A49');
-    } else {
-      grad.addColorStop(0, '#1A2F17');
-      grad.addColorStop(0.55, '#355730');
-      grad.addColorStop(0.88, '#5E8452');
-      grad.addColorStop(1, '#7FA470');
+    const colors = [
+      '#172813',
+      '#22381B',
+      '#2E4C24',
+      '#3C612E',
+      '#4C753B',
+      '#5E8A48',
+    ];
+    let seed = 1337;
+    const rand = () => {
+      seed = (seed * 16807) % 2147483647;
+      return (seed - 1) / 2147483646;
+    };
+
+    for (let i = 0; i < 1800; i++) {
+      const x = rand() * 256;
+      const y = rand() * 256;
+      const r = 1.5 + rand() * 5.0;
+      ctx.fillStyle = colors[Math.floor(rand() * colors.length)];
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
     }
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+function createFernTexture(): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 256;
+  canvas.height = 256;
+  const ctx = canvas.getContext('2d');
+  if (ctx) {
+    ctx.clearRect(0, 0, 256, 256);
+
+    ctx.strokeStyle = '#335428';
+    ctx.lineWidth = 4;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(128, 246);
+    ctx.quadraticCurveTo(132, 130, 128, 14);
+    ctx.stroke();
+
+    const pairs = 13;
+    for (let i = 0; i < pairs; i++) {
+      const t = i / (pairs - 1);
+      const y = 228 - t * 202;
+      const span = Math.sin(Math.pow(t, 0.72) * Math.PI * 0.92 + 0.18) * 76 + 10;
+      const green = i % 2 === 0 ? '#4B7B3A' : '#5E9149';
+      const tipGreen = '#7EB261';
+
+      for (const side of [-1, 1]) {
+        ctx.save();
+        ctx.translate(128, y);
+        ctx.rotate(side * (-0.36 + t * 0.12));
+
+        const grad = ctx.createLinearGradient(0, 0, side * span, -12);
+        grad.addColorStop(0, '#315226');
+        grad.addColorStop(0.55, green);
+        grad.addColorStop(1, tipGreen);
+
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.quadraticCurveTo(side * span * 0.45, -13, side * span, -6);
+        ctx.quadraticCurveTo(side * span * 0.5, 8, 0, 6);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+function createSucculentPetalTexture(): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 160;
+  canvas.height = 160;
+  const ctx = canvas.getContext('2d');
+  if (ctx) {
+    ctx.clearRect(0, 0, 160, 160);
+
+    const grad = ctx.createLinearGradient(80, 150, 80, 14);
+    grad.addColorStop(0, '#2F5228');
+    grad.addColorStop(0.45, '#558245');
+    grad.addColorStop(0.85, '#82AC68');
+    grad.addColorStop(1, '#A9CB8E');
 
     ctx.fillStyle = grad;
     ctx.beginPath();
-    ctx.moveTo(64, 124);
-    ctx.bezierCurveTo(10, 96, 8, 30, 64, 6);
-    ctx.bezierCurveTo(120, 30, 118, 96, 64, 124);
+    ctx.moveTo(80, 150);
+    ctx.bezierCurveTo(22, 126, 18, 44, 80, 14);
+    ctx.bezierCurveTo(142, 44, 138, 126, 80, 150);
     ctx.closePath();
     ctx.fill();
 
-    ctx.strokeStyle =
-      variant === 'deep'
-        ? 'rgba(130, 165, 115, 0.20)'
-        : 'rgba(229, 232, 206, 0.26)';
+    ctx.strokeStyle = 'rgba(229, 232, 206, 0.25)';
     ctx.lineWidth = 2.5;
     ctx.beginPath();
-    ctx.moveTo(64, 118);
-    ctx.lineTo(64, 20);
+    ctx.moveTo(80, 144);
+    ctx.lineTo(80, 28);
     ctx.stroke();
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+function createSprigTexture(): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 192;
+  canvas.height = 192;
+  const ctx = canvas.getContext('2d');
+  if (ctx) {
+    ctx.clearRect(0, 0, 192, 192);
+
+    ctx.strokeStyle = '#335427';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(96, 182);
+    ctx.quadraticCurveTo(92, 102, 98, 28);
+    ctx.stroke();
+
+    const leaves = [
+      { x: 95, y: 145, ang: -0.78, s: 0.92 },
+      { x: 96, y: 128, ang: 0.78, s: 0.92 },
+      { x: 95, y: 96, ang: -0.62, s: 1.0 },
+      { x: 97, y: 82, ang: 0.65, s: 0.95 },
+      { x: 97, y: 50, ang: -0.35, s: 0.85 },
+      { x: 98, y: 34, ang: 0.12, s: 0.88 },
+    ];
+
+    for (const lf of leaves) {
+      ctx.save();
+      ctx.translate(lf.x, lf.y);
+      ctx.rotate(lf.ang);
+      ctx.scale(lf.s, lf.s);
+      const grad = ctx.createLinearGradient(0, 0, 0, -46);
+      grad.addColorStop(0, '#38602D');
+      grad.addColorStop(1, '#7CA95E');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.bezierCurveTo(-19, -14, -15, -36, 0, -48);
+      ctx.bezierCurveTo(15, -36, 19, -14, 0, 0);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+function createCenterEmblemTexture(): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 256;
+  canvas.height = 256;
+  const ctx = canvas.getContext('2d');
+  if (ctx) {
+    ctx.fillStyle = '#F2F3E8';
+    ctx.beginPath();
+    ctx.arc(128, 128, 124, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = '#2B4423';
+    ctx.lineWidth = 12;
+    ctx.beginPath();
+    ctx.arc(128, 128, 114, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.strokeStyle = '#6A8F58';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(128, 128, 98, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.fillStyle = '#1E261D';
+    ctx.font = '800 96px "Plus Jakarta Sans", system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('E', 128, 134);
   }
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.needsUpdate = true;
+
+  const img = new Image();
+  img.onload = () => {
+    if (!ctx) return;
+    ctx.fillStyle = '#F2F3E8';
+    ctx.beginPath();
+    ctx.arc(128, 128, 92, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.drawImage(img, 54, 54, 148, 148);
+    tex.needsUpdate = true;
+  };
+  img.src = '/brand/elldo-icon-dark.svg';
+
   return tex;
 }
 
@@ -130,10 +304,10 @@ export const Reactive3DQr: React.FC<Reactive3DQrProps> = ({
   const mountRef = useRef<HTMLDivElement>(null);
   const syncWaveRef = useRef<number>(0);
 
-  // Alphanumeric uppercase short URL + 'L' error correction -> sparse Version 2 (25x25) QR
+  // Version 2-M (25x25) with 15% error correction so the small center emblem scans reliably
   const qrData = useMemo(() => {
     const qr = QRCode.create(value || 'HTTPS://LDOI-WEB.VERCEL.APP', {
-      errorCorrectionLevel: 'L',
+      errorCorrectionLevel: 'M',
     });
     return { size: qr.modules.size, data: qr.modules.data };
   }, [value]);
@@ -162,7 +336,7 @@ export const Reactive3DQr: React.FC<Reactive3DQrProps> = ({
     const scene = new THREE.Scene();
 
     const camera = new THREE.PerspectiveCamera(28, width / height, 0.1, 100);
-    camera.position.set(0, 0.02, 4.65);
+    camera.position.set(0, 0.02, 5.25);
     camera.lookAt(0, 0, 0);
 
     const renderer = new THREE.WebGLRenderer({
@@ -174,17 +348,17 @@ export const Reactive3DQr: React.FC<Reactive3DQrProps> = ({
     renderer.setSize(width, height);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.02;
+    renderer.toneMappingExposure = 1.06;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     container.appendChild(renderer.domElement);
 
-    // Studio botanical lighting casting rich shadows onto the cream-sage base
-    scene.add(new THREE.AmbientLight('#F6F8EC', 1.06));
-    scene.add(new THREE.HemisphereLight('#FFFFFF', '#789575', 0.65));
+    // Bright studio botanical lighting with soft realistic shadows
+    scene.add(new THREE.AmbientLight('#F6F8EC', 1.2));
+    scene.add(new THREE.HemisphereLight('#FFFFFF', '#789575', 0.72));
 
-    const keyLight = new THREE.DirectionalLight('#FFFDF6', 1.65);
-    keyLight.position.set(2.3, 3.0, 4.3);
+    const keyLight = new THREE.DirectionalLight('#FFFDF5', 1.55);
+    keyLight.position.set(2.4, 3.1, 4.4);
     keyLight.castShadow = true;
     keyLight.shadow.mapSize.set(1024, 1024);
     keyLight.shadow.camera.near = 1.0;
@@ -194,64 +368,109 @@ export const Reactive3DQr: React.FC<Reactive3DQrProps> = ({
     keyLight.shadow.camera.top = 1.65;
     keyLight.shadow.camera.bottom = -1.65;
     keyLight.shadow.bias = -0.0005;
-    keyLight.shadow.normalBias = 0.014;
-    keyLight.shadow.radius = 2.0;
+    keyLight.shadow.normalBias = 0.016;
+    keyLight.shadow.radius = 2.4;
     scene.add(keyLight);
 
-    const fillLight = new THREE.DirectionalLight('#93AF90', 0.50);
-    fillLight.position.set(-2.8, -1.8, 2.8);
+    const fillLight = new THREE.DirectionalLight('#93AF90', 0.65);
+    fillLight.position.set(-3.0, -2.0, 3.0);
     scene.add(fillLight);
 
-    // Stationary 3D botanical plaque tilted slightly to the left (card itself never tilts)
+    // Stationary 3D botanical plaque tilted slightly to the left
     const rootGroup = new THREE.Group();
-    rootGroup.rotation.set(0.04, -0.15, 0.03);
+    rootGroup.rotation.set(0.035, -0.14, 0.025);
     scene.add(rootGroup);
 
     const plaqueGeo = new THREE.ExtrudeGeometry(
-      buildRoundedRectShape(2.46, 2.46, 0.20),
+      buildRoundedRectShape(2.50, 2.50, 0.22),
       {
-        depth: 0.09,
+        depth: 0.12,
         bevelEnabled: true,
-        bevelThickness: 0.022,
-        bevelSize: 0.022,
+        bevelThickness: 0.028,
+        bevelSize: 0.028,
         bevelSegments: 3,
       }
     );
     plaqueGeo.center();
     const plaqueMat = new THREE.MeshStandardMaterial({
-      color: '#F2F4E4',
-      roughness: 0.92,
-      metalness: 0.0,
+      color: '#F2F3E8',
+      roughness: 0.88,
+      metalness: 0.01,
     });
     const plaqueMesh = new THREE.Mesh(plaqueGeo, plaqueMat);
-    plaqueMesh.position.z = -0.055;
+    plaqueMesh.position.z = -0.075;
     plaqueMesh.receiveShadow = true;
     rootGroup.add(plaqueMesh);
+
+    // Center Elldo Medallion (matches reference aesthetic, within 15% Level-M ECC)
+    const emblemTex = createCenterEmblemTexture();
+    const emblemGeo = new THREE.CylinderGeometry(0.155, 0.165, 0.06, 36);
+    emblemGeo.rotateX(Math.PI / 2);
+    const emblemMat = new THREE.MeshStandardMaterial({
+      map: emblemTex,
+      roughness: 0.55,
+      metalness: 0.04,
+    });
+    const emblemMesh = new THREE.Mesh(emblemGeo, emblemMat);
+    emblemMesh.position.z = 0.045;
+    emblemMesh.castShadow = true;
+    emblemMesh.receiveShadow = true;
+    rootGroup.add(emblemMesh);
 
     const qrGroup = new THREE.Group();
     rootGroup.add(qrGroup);
 
-    const petalGeo = buildLushLeafGeometry();
-    const deepTex = createBotanicalLeafTexture('deep');
-    const sageTex = createBotanicalLeafTexture('sage');
-    const highlightTex = createBotanicalLeafTexture('highlight');
+    const mossTex = createMossTexture();
+    const fernTex = createFernTexture();
+    const succulentTex = createSucculentPetalTexture();
+    const sprigTex = createSprigTexture();
 
-    const makeLeafMat = (tex: THREE.CanvasTexture) =>
-      new THREE.MeshStandardMaterial({
-        map: tex,
-        alphaTest: 0.32,
-        transparent: false,
-        side: THREE.DoubleSide,
-        roughness: 0.72,
-        metalness: 0.02,
-      });
+    const mossMoundGeo = buildMossMoundGeometry();
+    const mossDarkMat = new THREE.MeshStandardMaterial({
+      map: mossTex,
+      color: '#9CB891',
+      roughness: 0.94,
+      metalness: 0.0,
+    });
+    const mossMidMat = new THREE.MeshStandardMaterial({
+      map: mossTex,
+      color: '#BDD4B0',
+      roughness: 0.92,
+      metalness: 0.0,
+    });
 
-    const deepMat = makeLeafMat(deepTex);
-    const sageMat = makeLeafMat(sageTex);
-    const highlightMat = makeLeafMat(highlightTex);
+    const fernGeo = buildArchedFrondGeometry(0.18, 0.06);
+    const fernMat = new THREE.MeshStandardMaterial({
+      map: fernTex,
+      alphaTest: 0.35,
+      transparent: false,
+      side: THREE.DoubleSide,
+      roughness: 0.72,
+      metalness: 0.02,
+    });
+
+    const succulentGeo = buildArchedFrondGeometry(0.14, 0.10);
+    const succulentMat = new THREE.MeshStandardMaterial({
+      map: succulentTex,
+      alphaTest: 0.35,
+      transparent: false,
+      side: THREE.DoubleSide,
+      roughness: 0.58,
+      metalness: 0.03,
+    });
+
+    const sprigGeo = buildArchedFrondGeometry(0.12, 0.06);
+    const sprigMat = new THREE.MeshStandardMaterial({
+      map: sprigTex,
+      alphaTest: 0.35,
+      transparent: false,
+      side: THREE.DoubleSide,
+      roughness: 0.72,
+      metalness: 0.02,
+    });
 
     let activeMeshes: THREE.Object3D[] = [];
-    let plantItems: PlantItem[] = [];
+    let foliageItems: FoliageItem[] = [];
 
     const rebuildModules = (size: number, data: Uint8Array) => {
       for (const obj of activeMeshes) {
@@ -259,15 +478,18 @@ export const Reactive3DQr: React.FC<Reactive3DQrProps> = ({
         if (obj instanceof THREE.InstancedMesh) obj.dispose();
       }
       activeMeshes = [];
-      plantItems = [];
+      foliageItems = [];
 
-      // Larger QR footprint inside the 2.46 plaque while preserving a crisp quiet zone
-      const area = 2.10;
+      const area = 2.04;
       const cell = area / size;
       const offset = -area / 2 + cell / 2;
+      const centerClearRadius = size * 0.105;
 
-      interface PendingLeaf {
-        shade: 'deep' | 'sage' | 'highlight';
+      const mossDarkMatrices: THREE.Matrix4[] = [];
+      const mossMidMatrices: THREE.Matrix4[] = [];
+
+      interface PendingFoliage {
+        kind: 'fern' | 'succulent' | 'sprig';
         x: number;
         y: number;
         z: number;
@@ -281,7 +503,7 @@ export const Reactive3DQr: React.FC<Reactive3DQrProps> = ({
         flex: number;
       }
 
-      const pendingLeaves: PendingLeaf[] = [];
+      const pending: PendingFoliage[] = [];
       const dummy = new THREE.Object3D();
 
       const isFinder = (r: number, c: number) =>
@@ -289,104 +511,208 @@ export const Reactive3DQr: React.FC<Reactive3DQrProps> = ({
         (r < 7 && c >= size - 7) ||
         (r >= size - 7 && c < 7);
 
-      // 4 sub-quadrant anchors inside each cell so plants themselves fill out the square module
-      const subOffsets: [number, number][] = [
-        [-0.22, -0.22],
-        [0.22, -0.22],
-        [-0.22, 0.22],
-        [0.22, 0.22],
-      ];
+      const isFinderInner = (r: number, c: number) =>
+        (r >= 2 && r <= 4 && c >= 2 && c <= 4) ||
+        (r >= 2 && r <= 4 && c >= size - 5 && c <= size - 3) ||
+        (r >= size - 5 && r <= size - 3 && c >= 2 && c <= 4);
+
+      const isFinderOuterCorner = (r: number, c: number) =>
+        (r === 0 && c === 0) ||
+        (r === 0 && c === size - 1) ||
+        (r === size - 1 && c === 0);
 
       for (let r = 0; r < size; r++) {
         for (let c = 0; c < size; c++) {
           if (!data[r * size + c]) continue;
 
+          const dr = r - (size - 1) / 2;
+          const dc = c - (size - 1) / 2;
+          if (Math.hypot(dr, dc) < centerClearRadius) continue;
+
           const x = offset + c * cell;
           const y = -(offset + r * cell);
           const hash = ((r * 73856093) ^ (c * 19349663)) >>> 0;
+
+          // Organic overlapping moss tufts (NO boxy square blocks!)
+          const moundW = cell * 1.18;
+          const moundH = isFinder(r, c)
+            ? 0.065 + (hash % 4) * 0.008
+            : 0.052 + (hash % 5) * 0.008;
+
+          dummy.position.set(x, y, 0.008);
+          dummy.rotation.set(0, 0, ((hash % 8) * Math.PI) / 4);
+          dummy.scale.set(moundW, moundW, moundH * 2.0);
+          dummy.updateMatrix();
+
+          if (isFinderInner(r, c) || hash % 3 === 0) {
+            mossMidMatrices.push(dummy.matrix.clone());
+          } else {
+            mossDarkMatrices.push(dummy.matrix.clone());
+          }
+
+          // Secondary smaller moss puff offset slightly for organic mossy bed texture
+          const puffAng = ((hash % 360) * Math.PI) / 180;
+          dummy.position.set(
+            x + Math.cos(puffAng) * cell * 0.16,
+            y + Math.sin(puffAng) * cell * 0.16,
+            0.012
+          );
+          dummy.scale.set(cell * 0.85, cell * 0.85, moundH * 2.3);
+          dummy.updateMatrix();
+          mossMidMatrices.push(dummy.matrix.clone());
+
+          const topZ = 0.015 + moundH * 0.65;
           const baseAngle = ((hash % 360) * Math.PI) / 180;
-          const flexBase = isFinder(r, c) ? 0.90 : 1.18;
 
-          // Layer 1: 4 dense base-filling flat-ish leaf rosettes at the 4 corners of the module
-          // (These form the solid square silhouette with zero box geometry!)
-          for (let q = 0; q < 4; q++) {
-            const [ox, oy] = subOffsets[q];
-            const theta = baseAngle + q * 1.57 + ((hash >> q) % 3) * 0.25;
-            const leafS = cell * 0.72;
-            pendingLeaves.push({
-              shade: (hash + q) % 3 === 0 ? 'sage' : 'deep',
-              x: x + ox * cell,
-              y: y + oy * cell,
-              z: 0.004 + (q % 2) * 0.004,
-              rotX: Math.PI / 2 - 0.16,
-              rotY: 0,
-              rotZ: theta,
-              sx: leafS,
-              sy: leafS * 0.95,
-              sz: leafS,
-              phase: ((hash + q * 17) % 100) * 0.06,
-              flex: flexBase * 0.75,
-            });
-          }
+          const addRosette = (scaleMul: number, petalCount: number) => {
+            const outerS = cell * scaleMul;
+            for (let p = 0; p < petalCount; p++) {
+              const theta = baseAngle + (p * Math.PI * 2) / petalCount;
+              pending.push({
+                kind: 'succulent',
+                x: x + Math.cos(theta) * cell * 0.12,
+                y: y + Math.sin(theta) * cell * 0.12,
+                z: topZ,
+                rotX: Math.PI / 2 - (0.34 + (p % 2) * 0.14),
+                rotY: 0,
+                rotZ: theta - Math.PI / 2,
+                sx: outerS,
+                sy: outerS,
+                sz: outerS,
+                phase: ((hash + p * 7) % 100) * 0.06,
+                flex: 0.78,
+              });
+            }
+            const innerS = outerS * 0.66;
+            for (let p = 0; p < 4; p++) {
+              const theta = baseAngle + 0.4 + (p * Math.PI * 2) / 4;
+              pending.push({
+                kind: 'succulent',
+                x: x + Math.cos(theta) * cell * 0.05,
+                y: y + Math.sin(theta) * cell * 0.05,
+                z: topZ + 0.012,
+                rotX: Math.PI / 2 - 0.75,
+                rotY: 0,
+                rotZ: theta - Math.PI / 2,
+                sx: innerS,
+                sy: innerS,
+                sz: innerS,
+                phase: ((hash + p * 13) % 100) * 0.06,
+                flex: 0.9,
+              });
+            }
+          };
 
-          // Layer 2: 6 mid-tier angled rosette leaves creating lush 3D volume
-          for (let p = 0; p < 6; p++) {
-            const theta = baseAngle + (p * Math.PI * 2) / 6;
-            const radius = cell * 0.17;
-            const leafS = cell * 0.78;
-            const shade: PendingLeaf['shade'] =
-              p % 3 === 0 && hash % 2 === 0
-                ? 'highlight'
-                : (hash + p) % 2 === 0
-                  ? 'deep'
-                  : 'sage';
-
-            pendingLeaves.push({
-              shade,
-              x: x + Math.cos(theta) * radius,
-              y: y + Math.sin(theta) * radius,
-              z: 0.012 + (p % 2) * 0.006,
-              rotX: Math.PI / 2 - (0.42 + (p % 2) * 0.18),
-              rotY: 0,
-              rotZ: theta - Math.PI / 2,
-              sx: leafS,
-              sy: leafS * (0.95 + ((hash + p) % 3) * 0.08),
-              sz: leafS,
-              phase: ((hash + p * 11) % 100) * 0.06,
-              flex: flexBase,
-            });
-          }
-
-          // Layer 3: 3 central upright buds/shoots crowning each botanical module
-          for (let b = 0; b < 3; b++) {
-            const theta = baseAngle + (b * Math.PI * 2) / 3 + 0.4;
-            const budS = cell * 0.60;
-            pendingLeaves.push({
-              shade: b === 0 ? 'highlight' : 'sage',
-              x: x + Math.cos(theta) * cell * 0.06,
-              y: y + Math.sin(theta) * cell * 0.06,
-              z: 0.022 + b * 0.004,
-              rotX: Math.PI / 2 - (0.78 + b * 0.12),
-              rotY: 0,
-              rotZ: theta - Math.PI / 2,
-              sx: budS,
-              sy: budS * 1.12,
-              sz: budS,
-              phase: ((hash + b * 23) % 100) * 0.06,
-              flex: flexBase * 1.25,
-            });
+          if (isFinder(r, c)) {
+            if (isFinderOuterCorner(r, c)) {
+              // Feathery fern fronds fanning outward from the 3 outer finder corners
+              const outAngle =
+                r === 0 && c === 0
+                  ? Math.PI * 0.75
+                  : r === 0
+                    ? Math.PI * 0.25
+                    : -Math.PI * 0.75;
+              for (let f = -1; f <= 1; f++) {
+                const fernS = cell * (2.2 + Math.abs(f) * 0.35);
+                pending.push({
+                  kind: 'fern',
+                  x,
+                  y,
+                  z: topZ,
+                  rotX: Math.PI / 2 - 0.45,
+                  rotY: 0,
+                  rotZ: outAngle + f * 0.38 - Math.PI / 2,
+                  sx: fernS,
+                  sy: fernS * 1.15,
+                  sz: fernS,
+                  phase: ((hash + f * 9) % 100) * 0.06,
+                  flex: 1.3,
+                });
+              }
+            } else if (isFinderInner(r, c) && (r + c) % 2 === 0) {
+              addRosette(1.22, 7);
+            } else if (hash % 5 === 0) {
+              const sprigS = cell * 1.55;
+              pending.push({
+                kind: 'sprig',
+                x,
+                y,
+                z: topZ,
+                rotX: Math.PI / 2 - 0.5,
+                rotY: 0,
+                rotZ: baseAngle,
+                sx: sprigS,
+                sy: sprigS,
+                sz: sprigS,
+                phase: (hash % 100) * 0.06,
+                flex: 1.0,
+              });
+            }
+          } else {
+            // Varied botanical species across data modules (never repetitive!)
+            const species = hash % 12;
+            if (species < 3) {
+              addRosette(1.18 + (hash % 3) * 0.12, 7);
+            } else if (species === 3 || species === 4) {
+              const fernS = cell * (1.75 + (hash % 3) * 0.22);
+              pending.push({
+                kind: 'fern',
+                x,
+                y,
+                z: topZ,
+                rotX: Math.PI / 2 - 0.48,
+                rotY: 0,
+                rotZ: baseAngle,
+                sx: fernS,
+                sy: fernS * 1.12,
+                sz: fernS,
+                phase: (hash % 100) * 0.06,
+                flex: 1.25,
+              });
+            } else if (species < 8) {
+              const sprigS = cell * (1.45 + (hash % 3) * 0.2);
+              pending.push({
+                kind: 'sprig',
+                x,
+                y,
+                z: topZ,
+                rotX: Math.PI / 2 - 0.52,
+                rotY: 0,
+                rotZ: baseAngle,
+                sx: sprigS,
+                sy: sprigS,
+                sz: sprigS,
+                phase: (hash % 100) * 0.06,
+                flex: 1.1,
+              });
+            }
+            // Remaining modules stay as rich velvety moss cushions for natural contrast!
           }
         }
       }
 
-      const addShadeInstanced = (
-        shade: PendingLeaf['shade'],
+      const addMossInstanced = (mat: THREE.Material, mats: THREE.Matrix4[]) => {
+        if (mats.length === 0) return;
+        const im = new THREE.InstancedMesh(mossMoundGeo, mat, mats.length);
+        im.castShadow = true;
+        im.receiveShadow = true;
+        mats.forEach((m, i) => im.setMatrixAt(i, m));
+        im.instanceMatrix.needsUpdate = true;
+        qrGroup.add(im);
+        activeMeshes.push(im);
+      };
+
+      addMossInstanced(mossDarkMat, mossDarkMatrices);
+      addMossInstanced(mossMidMat, mossMidMatrices);
+
+      const createFoliageInstanced = (
+        kind: PendingFoliage['kind'],
+        geo: THREE.BufferGeometry,
         mat: THREE.Material
       ) => {
-        const items = pendingLeaves.filter((l) => l.shade === shade);
+        const items = pending.filter((p) => p.kind === kind);
         if (items.length === 0) return;
-
-        const im = new THREE.InstancedMesh(petalGeo, mat, items.length);
+        const im = new THREE.InstancedMesh(geo, mat, items.length);
         im.castShadow = true;
         im.receiveShadow = true;
 
@@ -397,7 +723,7 @@ export const Reactive3DQr: React.FC<Reactive3DQrProps> = ({
           dummy.updateMatrix();
           im.setMatrixAt(idx, dummy.matrix);
 
-          plantItems.push({
+          foliageItems.push({
             mesh: im,
             index: idx,
             x: item.x,
@@ -423,9 +749,9 @@ export const Reactive3DQr: React.FC<Reactive3DQrProps> = ({
         activeMeshes.push(im);
       };
 
-      addShadeInstanced('deep', deepMat);
-      addShadeInstanced('sage', sageMat);
-      addShadeInstanced('highlight', highlightMat);
+      createFoliageInstanced('fern', fernGeo, fernMat);
+      createFoliageInstanced('succulent', succulentGeo, succulentMat);
+      createFoliageInstanced('sprig', sprigGeo, sprigMat);
     };
 
     rebuildModulesRef.current = rebuildModules;
@@ -486,7 +812,7 @@ export const Reactive3DQr: React.FC<Reactive3DQrProps> = ({
       if (pointerInside && !prefersReducedMotion) {
         rootGroup.updateMatrixWorld();
         planeNormal.set(0, 0, 1).transformDirection(rootGroup.matrixWorld);
-        planePoint.set(0, 0, 0.03).applyMatrix4(rootGroup.matrixWorld);
+        planePoint.set(0, 0, 0.04).applyMatrix4(rootGroup.matrixWorld);
         plaquePlane.setFromNormalAndCoplanarPoint(planeNormal, planePoint);
 
         raycaster.setFromCamera(pointerNdc, camera);
@@ -504,34 +830,34 @@ export const Reactive3DQr: React.FC<Reactive3DQrProps> = ({
         syncWaveRef.current = 0;
       }
 
-      const brushRadius = 0.42;
-      const stiffness = 135;
-      const damping = 10.5;
+      const brushRadius = 0.44;
+      const stiffness = 120;
+      const damping = 9.5;
       const touchedMeshes = new Set<THREE.InstancedMesh>();
 
-      for (let i = 0; i < plantItems.length; i++) {
-        const item = plantItems[i];
+      for (let i = 0; i < foliageItems.length; i++) {
+        const item = foliageItems[i];
         let targetX = 0;
         let targetY = 0;
 
         if (!prefersReducedMotion) {
           targetX +=
-            Math.sin(elapsed * 1.6 + item.phase) * 0.045 * item.flexibility;
+            Math.sin(elapsed * 1.5 + item.phase) * 0.038 * item.flexibility;
           targetY +=
-            Math.cos(elapsed * 1.2 + item.phase) * 0.035 * item.flexibility;
+            Math.cos(elapsed * 1.15 + item.phase) * 0.028 * item.flexibility;
 
           if (syncWaveRef.current > 0) {
             const wavePos = 1.0 - (1 - syncWaveRef.current) * 2.0;
             const band = Math.max(0, 1 - Math.abs(item.y - wavePos) * 3.2);
-            targetX += band * 0.24 * item.flexibility;
+            targetX += band * 0.22 * item.flexibility;
           }
 
           const dx = item.x - mouseX;
           const dy = item.y - mouseY;
           const dist = Math.hypot(dx, dy);
           if (dist < brushRadius && dist > 0.0001) {
-            const falloff = Math.pow(1 - dist / brushRadius, 1.55);
-            const push = falloff * 0.85 * item.flexibility;
+            const falloff = Math.pow(1 - dist / brushRadius, 1.65);
+            const push = falloff * 0.78 * item.flexibility;
             targetX += (dy / dist) * push;
             targetY += (-dx / dist) * push;
           }
@@ -577,13 +903,22 @@ export const Reactive3DQr: React.FC<Reactive3DQrProps> = ({
       }
       plaqueGeo.dispose();
       plaqueMat.dispose();
-      petalGeo.dispose();
-      deepTex.dispose();
-      sageTex.dispose();
-      highlightTex.dispose();
-      deepMat.dispose();
-      sageMat.dispose();
-      highlightMat.dispose();
+      emblemGeo.dispose();
+      emblemMat.dispose();
+      emblemTex.dispose();
+      mossMoundGeo.dispose();
+      mossDarkMat.dispose();
+      mossMidMat.dispose();
+      mossTex.dispose();
+      fernGeo.dispose();
+      fernMat.dispose();
+      fernTex.dispose();
+      succulentGeo.dispose();
+      succulentMat.dispose();
+      succulentTex.dispose();
+      sprigGeo.dispose();
+      sprigMat.dispose();
+      sprigTex.dispose();
       renderer.dispose();
       if (renderer.domElement.parentNode === container) {
         container.removeChild(renderer.domElement);
@@ -597,7 +932,7 @@ export const Reactive3DQr: React.FC<Reactive3DQrProps> = ({
 
   return (
     <div className="relative w-full max-w-[520px] mx-auto select-none flex flex-col items-center">
-      {/* Larger Stationary Left-Tilted 3D Botanical QR with Mouse-Reactive Plants */}
+      {/* Stationary Left-Tilted 3D Botanical QR Plaque with Reactive Moss, Succulents & Ferns */}
       <div
         ref={mountRef}
         className="w-full h-[400px] sm:h-[470px] lg:h-[500px]"
