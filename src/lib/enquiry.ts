@@ -44,9 +44,8 @@ export function buildFallbackUrl(payload: EnquirySubmission): string {
 }
 
 /**
- * Builds a compact redirect URL for the Contact Us 3D QR code so the QR
- * stays low-density (fewer modules, easier to scan) while still carrying
- * the selected service and any entered form fields.
+ * Builds the full conversational redirect URL ("Hey Elldo Tech, I'm ...")
+ * matching the Contact Us form copy.
  */
 export function buildQrRedirectUrl(payload: {
   channel: EnquiryChannel;
@@ -61,33 +60,64 @@ export function buildQrRedirectUrl(payload: {
   const need = payload.need?.trim();
   const contact = payload.contact?.trim();
   const notes = payload.notes?.trim();
+  const channelLabel = payload.channel === 'whatsapp' ? 'WhatsApp' : 'Email';
 
-  const parts: string[] = [];
-  if (name) parts.push(`Name: ${name}`);
-  if (org) parts.push(`Org: ${org}`);
-  if (need) parts.push(`Need: ${need}`);
-  if (contact) {
-    parts.push(
-      payload.channel === 'whatsapp' ? `WA: ${contact}` : `Email: ${contact}`
-    );
-  }
-  if (notes) parts.push(`Note: ${notes}`);
-
-  const text = parts.join('\n');
+  const hasAny = Boolean(name || org || contact || notes);
+  const message = hasAny
+    ? [
+        `Hey Elldo Tech, I'm ${name || '______'}, from ${org || '______'}. I'm looking for ${need || 'a solution'}. Reach me via ${channelLabel} at ${contact || '______'}.`,
+        notes ? `Notes: ${notes}` : null,
+      ]
+        .filter(Boolean)
+        .join('\n')
+    : `Hey Elldo Tech, I'm interested in ${need || 'your solutions'}.`;
 
   if (payload.channel === 'whatsapp') {
-    return text
-      ? `https://wa.me/${OWNER_WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`
-      : `https://wa.me/${OWNER_WHATSAPP_NUMBER}`;
+    return `https://wa.me/${OWNER_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
   }
 
   const subject = name
-    ? `Enquiry: ${name}${org ? ` (${org})` : ''}`
+    ? `Elldo Tech Enquiry from ${name}${org ? ` (${org})` : ''}`
     : 'Elldo Tech Enquiry';
 
-  return text
-    ? `mailto:${OWNER_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`
-    : `mailto:${OWNER_EMAIL}?subject=${encodeURIComponent(subject)}`;
+  return `mailto:${OWNER_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(message)}`;
+}
+
+export function generateQrSessionId(): string {
+  const chars = 'abcdefghjkmnpqrstuvwxyz23456789';
+  let out = '';
+  for (let i = 0; i < 6; i++) {
+    out += chars[Math.floor(Math.random() * chars.length)];
+  }
+  return out;
+}
+
+export function buildShortQrUrl(id: string): string {
+  if (typeof window !== 'undefined' && window.location.origin) {
+    return `${window.location.origin}/q/${id}`;
+  }
+  return `https://ldoi-web.vercel.app/q/${id}`;
+}
+
+export async function syncQrSessionState(payload: {
+  id: string;
+  channel: EnquiryChannel;
+  name?: string;
+  organization?: string;
+  need?: string;
+  contact?: string;
+  notes?: string;
+}): Promise<boolean> {
+  try {
+    const resp = await fetch('/api/q', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    return resp.ok;
+  } catch {
+    return false;
+  }
 }
 
 export async function submitEnquiry(

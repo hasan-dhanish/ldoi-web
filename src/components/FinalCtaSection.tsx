@@ -17,9 +17,12 @@ import { BookACallLottieButton } from './ui/BookACallLottieButton';
 import { Reactive3DQr } from './ui/Reactive3DQr';
 import {
   buildQrRedirectUrl,
+  buildShortQrUrl,
+  generateQrSessionId,
   OWNER_EMAIL,
   OWNER_WHATSAPP_NUMBER,
   submitEnquiry,
+  syncQrSessionState,
   type EnquiryChannel,
 } from '../lib/enquiry';
 
@@ -174,6 +177,11 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({
     setSelectedNeed(needOptions[0]);
   };
 
+  const [qrSessionId] = useState(() => generateQrSessionId());
+  const [syncPulse, setSyncPulse] = useState(0);
+
+  const shortQrUrl = useMemo(() => buildShortQrUrl(qrSessionId), [qrSessionId]);
+
   const qrRedirectUrl = useMemo(
     () =>
       buildQrRedirectUrl({
@@ -188,6 +196,33 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({
   );
 
   const isCompany = variant === 'company';
+
+  useEffect(() => {
+    if (!isCompany) return;
+    const timer = window.setTimeout(() => {
+      void syncQrSessionState({
+        id: qrSessionId,
+        channel,
+        name: contactName,
+        organization: schoolName,
+        need: selectedNeed,
+        contact: contactInfo,
+        notes,
+      }).then((ok) => {
+        if (ok) setSyncPulse((n) => n + 1);
+      });
+    }, 220);
+    return () => window.clearTimeout(timer);
+  }, [
+    isCompany,
+    qrSessionId,
+    channel,
+    contactName,
+    schoolName,
+    selectedNeed,
+    contactInfo,
+    notes,
+  ]);
 
   return (
     <section
@@ -662,8 +697,9 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({
             className="flex lg:col-span-6 items-center justify-center"
           >
             <Reactive3DQr
-              value={qrRedirectUrl}
+              value={shortQrUrl}
               channel={channel}
+              syncPulse={syncPulse}
               redirectUrl={fallbackUrl || qrRedirectUrl}
             />
           </motion.div>

@@ -1,10 +1,12 @@
 import React, { useEffect, useMemo, useRef } from 'react';
+import { useReducedMotion } from 'framer-motion';
 import QRCode from 'qrcode';
 import * as THREE from 'three';
 
 interface Reactive3DQrProps {
   value: string;
   channel: 'whatsapp' | 'email';
+  syncPulse?: number;
   countdown?: number | null;
   redirectUrl?: string | null;
 }
@@ -26,17 +28,34 @@ function buildRoundedRectShape(w: number, h: number, r: number): THREE.Shape {
   return s;
 }
 
+function buildBezelRingShape(
+  outerW: number,
+  outerH: number,
+  outerR: number,
+  innerW: number,
+  innerH: number,
+  innerR: number
+): THREE.Shape {
+  const outer = buildRoundedRectShape(outerW, outerH, outerR);
+  const hole = buildRoundedRectShape(innerW, innerH, innerR);
+  outer.holes.push(hole);
+  return outer;
+}
+
 export const Reactive3DQr: React.FC<Reactive3DQrProps> = ({
   value,
   channel,
+  syncPulse = 0,
   countdown = null,
   redirectUrl = null,
 }) => {
+  const prefersReducedMotion = useReducedMotion();
   const mountRef = useRef<HTMLDivElement>(null);
+  const syncSweepRef = useRef<number>(0);
 
-  // Low error correction ('L') + no center cutout keeps the QR sparse and easy to scan
+  // Short URL + 'L' error correction keeps the QR sparse (Version 2-3) and ultra-scannable
   const qrData = useMemo(() => {
-    const qr = QRCode.create(value || 'https://wa.me/917904187345', {
+    const qr = QRCode.create(value || 'https://ldoi-web.vercel.app', {
       errorCorrectionLevel: 'L',
     });
     return { size: qr.modules.size, data: qr.modules.data };
@@ -51,6 +70,12 @@ export const Reactive3DQr: React.FC<Reactive3DQrProps> = ({
   }, [qrData]);
 
   useEffect(() => {
+    if (syncPulse > 0) {
+      syncSweepRef.current = 1.0;
+    }
+  }, [syncPulse]);
+
+  useEffect(() => {
     const container = mountRef.current;
     if (!container) return;
 
@@ -60,7 +85,7 @@ export const Reactive3DQr: React.FC<Reactive3DQrProps> = ({
     const scene = new THREE.Scene();
 
     const camera = new THREE.PerspectiveCamera(28, width / height, 0.1, 100);
-    camera.position.set(0, 0.02, 5.45);
+    camera.position.set(0, 0.02, 5.55);
     camera.lookAt(0, 0, 0);
 
     const renderer = new THREE.WebGLRenderer({
@@ -76,60 +101,106 @@ export const Reactive3DQr: React.FC<Reactive3DQrProps> = ({
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     container.appendChild(renderer.domElement);
 
-    // Even, high-contrast studio lighting so dark modules stay crisp and scannable
-    scene.add(new THREE.AmbientLight('#FFFFFF', 1.45));
-    scene.add(new THREE.HemisphereLight('#FFFFFF', '#CBD5C0', 0.55));
+    // Balanced studio lighting for crisp QR contrast + metallic bezel highlights
+    scene.add(new THREE.AmbientLight('#FFFFFF', 1.35));
+    scene.add(new THREE.HemisphereLight('#FFFFFF', '#93AF90', 0.55));
 
-    const keyLight = new THREE.DirectionalLight('#FFFDF8', 0.95);
+    const keyLight = new THREE.DirectionalLight('#FFFDF8', 1.05);
     keyLight.position.set(2.2, 2.8, 4.6);
     keyLight.castShadow = true;
     keyLight.shadow.mapSize.set(1024, 1024);
     keyLight.shadow.camera.near = 1.0;
     keyLight.shadow.camera.far = 12.0;
-    keyLight.shadow.camera.left = -1.6;
-    keyLight.shadow.camera.right = 1.6;
-    keyLight.shadow.camera.top = 1.6;
-    keyLight.shadow.camera.bottom = -1.6;
+    keyLight.shadow.camera.left = -1.7;
+    keyLight.shadow.camera.right = 1.7;
+    keyLight.shadow.camera.top = 1.7;
+    keyLight.shadow.camera.bottom = -1.7;
     keyLight.shadow.bias = -0.0005;
     keyLight.shadow.normalBias = 0.012;
     keyLight.shadow.radius = 2.0;
     scene.add(keyLight);
 
-    // Static, non-reactive 3D card tilted slightly to the left
+    // Reactive pointer-tracking specular light (glides over tech chassis & block edges)
+    const pointerLight = new THREE.PointLight('#A7F3D0', 0.0, 4.2, 1.6);
+    pointerLight.position.set(0, 0, 1.35);
+    scene.add(pointerLight);
+
+    // Stationary 3D tech card tilted slightly to the left (card itself never tilts on hover)
     const rootGroup = new THREE.Group();
     rootGroup.rotation.set(0.04, -0.15, 0.03);
     scene.add(rootGroup);
 
-    // Outer sage-forest frame backing
-    const frameGeo = new THREE.ExtrudeGeometry(
-      buildRoundedRectShape(2.58, 2.58, 0.24),
+    // 1. Machined dark-anodized aluminum outer tech chassis
+    const chassisGeo = new THREE.ExtrudeGeometry(
+      buildRoundedRectShape(2.68, 2.68, 0.25),
       {
-        depth: 0.14,
+        depth: 0.16,
         bevelEnabled: true,
-        bevelThickness: 0.03,
-        bevelSize: 0.03,
+        bevelThickness: 0.035,
+        bevelSize: 0.035,
         bevelSegments: 3,
       }
     );
-    frameGeo.center();
-    const frameMat = new THREE.MeshStandardMaterial({
-      color: '#789575',
-      roughness: 0.78,
-      metalness: 0.04,
+    chassisGeo.center();
+    const chassisMat = new THREE.MeshStandardMaterial({
+      color: '#1E261D',
+      roughness: 0.34,
+      metalness: 0.58,
     });
-    const frameMesh = new THREE.Mesh(frameGeo, frameMat);
-    frameMesh.position.z = -0.11;
-    frameMesh.receiveShadow = true;
-    rootGroup.add(frameMesh);
+    const chassisMesh = new THREE.Mesh(chassisGeo, chassisMat);
+    chassisMesh.position.z = -0.12;
+    chassisMesh.receiveShadow = true;
+    rootGroup.add(chassisMesh);
 
-    // Crisp bright matte card face for maximum QR quiet-zone contrast
-    const plaqueGeo = new THREE.ExtrudeGeometry(
-      buildRoundedRectShape(2.42, 2.42, 0.18),
+    // 2. Reactive LED perimeter ring around the QR face
+    const ledGeo = new THREE.ExtrudeGeometry(
+      buildBezelRingShape(2.50, 2.50, 0.20, 2.38, 2.38, 0.17),
       {
-        depth: 0.06,
+        depth: 0.03,
+        bevelEnabled: false,
+      }
+    );
+    ledGeo.center();
+    const ledMat = new THREE.MeshStandardMaterial({
+      color: '#789575',
+      emissive: new THREE.Color('#6EE7B7'),
+      emissiveIntensity: 0.35,
+      roughness: 0.25,
+      metalness: 0.1,
+    });
+    const ledMesh = new THREE.Mesh(ledGeo, ledMat);
+    ledMesh.position.z = 0.004;
+    rootGroup.add(ledMesh);
+
+    // 3. Corner precision titanium rivets (outside QR quiet zone)
+    const pinGeo = new THREE.CylinderGeometry(0.032, 0.032, 0.03, 18);
+    pinGeo.rotateX(Math.PI / 2);
+    const pinMat = new THREE.MeshStandardMaterial({
+      color: '#C7D3C2',
+      roughness: 0.22,
+      metalness: 0.85,
+    });
+    const pinOffset = 1.24;
+    const pinCoords: [number, number][] = [
+      [-pinOffset, pinOffset],
+      [pinOffset, pinOffset],
+      [-pinOffset, -pinOffset],
+      [pinOffset, -pinOffset],
+    ];
+    for (const [px, py] of pinCoords) {
+      const pin = new THREE.Mesh(pinGeo, pinMat);
+      pin.position.set(px, py, 0.012);
+      rootGroup.add(pin);
+    }
+
+    // 4. Crisp bright matte card face for maximum QR quiet-zone contrast
+    const plaqueGeo = new THREE.ExtrudeGeometry(
+      buildRoundedRectShape(2.36, 2.36, 0.16),
+      {
+        depth: 0.055,
         bevelEnabled: true,
-        bevelThickness: 0.015,
-        bevelSize: 0.015,
+        bevelThickness: 0.012,
+        bevelSize: 0.012,
         bevelSegments: 2,
       }
     );
@@ -140,25 +211,33 @@ export const Reactive3DQr: React.FC<Reactive3DQrProps> = ({
       metalness: 0.0,
     });
     const plaqueMesh = new THREE.Mesh(plaqueGeo, plaqueMat);
-    plaqueMesh.position.z = -0.025;
+    plaqueMesh.position.z = -0.022;
     plaqueMesh.receiveShadow = true;
     rootGroup.add(plaqueMesh);
+
+    // 5. Subtle telemetry laser sweep bar (animates briefly on live form sync)
+    const sweepGeo = new THREE.PlaneGeometry(2.26, 0.028);
+    const sweepMat = new THREE.MeshBasicMaterial({
+      color: '#6EE7B7',
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+    });
+    const sweepMesh = new THREE.Mesh(sweepGeo, sweepMat);
+    sweepMesh.position.set(0, 0, 0.085);
+    rootGroup.add(sweepMesh);
 
     const qrGroup = new THREE.Group();
     rootGroup.add(qrGroup);
 
     const boxGeo = new THREE.BoxGeometry(1, 1, 1);
     const moduleMat = new THREE.MeshStandardMaterial({
-      color: '#111810',
-      roughness: 0.88,
-      metalness: 0.0,
+      color: '#10170F',
+      roughness: 0.55,
+      metalness: 0.12,
     });
 
     let activeMesh: THREE.InstancedMesh | null = null;
-
-    const renderScene = () => {
-      renderer.render(scene, camera);
-    };
 
     const rebuildModules = (size: number, data: Uint8Array) => {
       if (activeMesh) {
@@ -167,8 +246,7 @@ export const Reactive3DQr: React.FC<Reactive3DQrProps> = ({
         activeMesh = null;
       }
 
-      // Generous quiet zone inside the 2.42 card face
-      const area = 1.84;
+      const area = 1.80;
       const cell = area / size;
       const offset = -area / 2 + cell / 2;
 
@@ -186,7 +264,7 @@ export const Reactive3DQr: React.FC<Reactive3DQrProps> = ({
 
           const x = offset + c * cell;
           const y = -(offset + r * cell);
-          const heightZ = isFinder(r, c) ? 0.052 : 0.038;
+          const heightZ = isFinder(r, c) ? 0.058 : 0.042;
 
           dummy.position.set(x, y, 0.012 + heightZ / 2);
           dummy.rotation.set(0, 0, 0);
@@ -205,12 +283,36 @@ export const Reactive3DQr: React.FC<Reactive3DQrProps> = ({
         qrGroup.add(im);
         activeMesh = im;
       }
-
-      renderScene();
     };
 
     rebuildModulesRef.current = rebuildModules;
     rebuildModules(qrData.size, qrData.data);
+
+    // Track pointer position for reactive lighting (without moving the card)
+    let pointerInside = false;
+    let targetLightX = 0;
+    let targetLightY = 0;
+
+    const onPointerMove = (e: PointerEvent) => {
+      const rect = renderer.domElement.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      const ny = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      targetLightX = nx * 1.65;
+      targetLightY = ny * 1.65;
+      pointerInside = true;
+    };
+
+    const onPointerLeave = () => {
+      pointerInside = false;
+    };
+
+    renderer.domElement.addEventListener('pointermove', onPointerMove, {
+      passive: true,
+    });
+    renderer.domElement.addEventListener('pointerleave', onPointerLeave, {
+      passive: true,
+    });
 
     const ro = new ResizeObserver(() => {
       if (!container) return;
@@ -220,20 +322,63 @@ export const Reactive3DQr: React.FC<Reactive3DQrProps> = ({
         camera.aspect = w / h;
         camera.updateProjectionMatrix();
         renderer.setSize(w, h);
-        renderScene();
       }
     });
     ro.observe(container);
 
-    return () => {
-      ro.disconnect();
-      if (activeMesh) {
-        activeMesh.dispose();
+    let rafId = 0;
+    const clock = new THREE.Clock();
+
+    const animate = () => {
+      rafId = requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const elapsed = clock.getElapsedTime();
+
+      // Smoothly glide reactive specular light over the tech chassis
+      const targetIntensity = pointerInside && !prefersReducedMotion ? 1.55 : 0.0;
+      pointerLight.intensity += (targetIntensity - pointerLight.intensity) * Math.min(1, dt * 8);
+      pointerLight.position.x += (targetLightX - pointerLight.position.x) * Math.min(1, dt * 10);
+      pointerLight.position.y += (targetLightY - pointerLight.position.y) * Math.min(1, dt * 10);
+
+      // Subtle LED perimeter pulse + sync boost
+      const breathe = prefersReducedMotion ? 0.35 : 0.28 + Math.sin(elapsed * 2.2) * 0.1;
+      const hoverBoost = pointerInside ? 0.35 : 0;
+      const syncBoost = syncSweepRef.current * 0.65;
+      ledMat.emissiveIntensity = breathe + hoverBoost + syncBoost;
+
+      // Telemetry sweep animation on form sync
+      if (syncSweepRef.current > 0.001 && !prefersReducedMotion) {
+        syncSweepRef.current = Math.max(0, syncSweepRef.current - dt * 1.6);
+        const progress = 1 - syncSweepRef.current;
+        sweepMesh.position.y = 1.05 - progress * 2.1;
+        sweepMat.opacity = Math.sin(progress * Math.PI) * 0.45;
+      } else {
+        syncSweepRef.current = 0;
+        sweepMat.opacity = 0;
       }
-      frameGeo.dispose();
-      frameMat.dispose();
+
+      renderer.render(scene, camera);
+    };
+
+    animate();
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      ro.disconnect();
+      renderer.domElement.removeEventListener('pointermove', onPointerMove);
+      renderer.domElement.removeEventListener('pointerleave', onPointerLeave);
+
+      if (activeMesh) activeMesh.dispose();
+      chassisGeo.dispose();
+      chassisMat.dispose();
+      ledGeo.dispose();
+      ledMat.dispose();
+      pinGeo.dispose();
+      pinMat.dispose();
       plaqueGeo.dispose();
       plaqueMat.dispose();
+      sweepGeo.dispose();
+      sweepMat.dispose();
       boxGeo.dispose();
       moduleMat.dispose();
       renderer.dispose();
@@ -243,17 +388,17 @@ export const Reactive3DQr: React.FC<Reactive3DQrProps> = ({
     };
     // Scene mounts once; live QR updates flow via rebuildModulesRef
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [prefersReducedMotion]);
 
   const serviceLabel = channel === 'whatsapp' ? 'WhatsApp' : 'Email';
 
   return (
     <div className="relative w-full max-w-[420px] mx-auto select-none flex flex-col items-center">
-      {/* Stationary Left-Tilted 3D Scannable QR Card */}
+      {/* Stationary Left-Tilted Reactive 3D Tech QR */}
       <div
         ref={mountRef}
         className="w-full h-[330px] sm:h-[380px]"
-        aria-label={`3D scannable QR code for ${serviceLabel} enquiry`}
+        aria-label={`Interactive 3D QR badge for ${serviceLabel} enquiry`}
       />
 
       {/* Live Caption & Direct Action */}
@@ -274,7 +419,7 @@ export const Reactive3DQr: React.FC<Reactive3DQrProps> = ({
           <p className="text-xs sm:text-sm font-medium text-[#3F4A3D]">
             Scan to open{' '}
             <span className="font-semibold text-[#1E261D]">{serviceLabel}</span>{' '}
-            with your details
+            with your live details
             {redirectUrl && (
               <>
                 {' · '}
