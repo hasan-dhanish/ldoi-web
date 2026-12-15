@@ -145,6 +145,49 @@ async function sendEmailMessage(payload: EnquiryPayload) {
   }
 }
 
+async function sendTelegramNotification(payload: EnquiryPayload) {
+  const botToken = process.env.TELEGRAM_BOT_TOKEN?.trim();
+  const chatId = process.env.TELEGRAM_CHAT_ID?.trim();
+  if (!botToken || !chatId) return;
+
+  const lines = [
+    `📩 *New Elldo Tech Enquiry* (${payload.source || 'Website'})`,
+    '',
+    `*Channel:* ${payload.channel === 'whatsapp' ? 'WhatsApp' : 'Email'}`,
+    `*Name:* ${payload.name}`,
+    `*Organization:* ${payload.organization}`,
+    `*Looking for:* ${payload.need}`,
+    `*Contact:* ${payload.contact}`,
+    payload.notes ? `*Notes:* ${payload.notes}` : null,
+  ]
+    .filter((l) => l !== null)
+    .join('\n');
+
+  const replyButton =
+    payload.channel === 'whatsapp'
+      ? {
+          text: '💬 Reply on WhatsApp',
+          url: `https://wa.me/${payload.contact.replace(/\D/g, '')}`,
+        }
+      : {
+          text: '✉️ Reply via Email',
+          url: `mailto:${payload.contact}`,
+        };
+
+  await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      chat_id: chatId,
+      text: lines,
+      parse_mode: 'Markdown',
+      reply_markup: {
+        inline_keyboard: [[replyButton]],
+      },
+    }),
+  }).catch(() => {});
+}
+
 export default async function handler(
   req: IncomingMessage & { body?: unknown },
   res: ServerResponse
@@ -189,11 +232,21 @@ export default async function handler(
       source: payload.source?.trim() || undefined,
     };
 
+    // Fire Telegram notification in parallel if configured (never blocks primary delivery)
+    const telegramPromise = sendTelegramNotification(cleanPayload);
+
     if (channel === 'whatsapp') {
-      await sendWhatsAppMessage(cleanPayload);
+      try {
+        await sendWhatsAppMessage(cleanPayload);
+      } catch (waErr) {
+        await telegramPromise;
+        throw waErr;
+      }
     } else {
       await sendEmailMessage(cleanPayload);
     }
+
+    await telegramPromise;
 
     sendJson(res, 200, { ok: true, channel });
   } catch (err) {
