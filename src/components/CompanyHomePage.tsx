@@ -264,7 +264,7 @@ export const CompanyHomePage: React.FC<CompanyHomePageProps> = ({
         </motion.div>
 
         <div className="relative z-10 max-w-7xl w-full mx-auto flex-1 flex flex-col justify-between lg:grid lg:grid-cols-12 lg:items-end gap-6 lg:gap-4">
-          {/* LEFT OF BLOCK TEXT: Eyebrow, Thinner Heading, Intro Text & Explore Products CTA */}
+          {/* LEFT OF BLOCK TEXT: Eyebrow, Thinner Heading, Intro Text & Explore Products CTA (below image on mobile) */}
           <motion.div
             initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
             animate={
@@ -273,7 +273,7 @@ export const CompanyHomePage: React.FC<CompanyHomePageProps> = ({
                 : { opacity: 0, y: 20 }
             }
             transition={{ duration: 0.6, delay: 0.8, ease: [0.22, 1, 0.36, 1] }}
-            className="lg:col-span-3 lg:self-center text-left flex flex-col items-start space-y-4 z-30 pb-2 lg:pb-12"
+            className="order-2 lg:order-1 lg:col-span-3 lg:self-center text-left flex flex-col items-start space-y-4 z-30 pb-8 lg:pb-12"
           >
             <div className="flex items-center gap-3">
               <span className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.18em] text-[#1E261D]/75 whitespace-nowrap">
@@ -305,7 +305,7 @@ export const CompanyHomePage: React.FC<CompanyHomePageProps> = ({
           </motion.div>
 
           {/* CENTER STAGE: Giant #789575 Block Text Behind + Hero Image at Center Bottom */}
-          <div className="lg:col-span-6 relative flex flex-col items-center justify-end min-h-[400px] sm:min-h-[520px] lg:min-h-[calc(100svh-7rem)] pt-6 lg:pt-0">
+          <div className="order-1 lg:order-2 lg:col-span-6 relative flex flex-col items-center justify-end min-h-[360px] sm:min-h-[500px] lg:min-h-[calc(100svh-7rem)] pt-4 lg:pt-0">
             {/* Giant Block Thick Text Behind Hero Image (animates in first after site opens) */}
             <motion.div
               aria-hidden="true"
@@ -356,8 +356,8 @@ export const CompanyHomePage: React.FC<CompanyHomePageProps> = ({
             </motion.div>
           </div>
 
-          {/* RIGHT OF BLOCK TEXT: 4 Trust Items (enter one by one) */}
-          <div className="lg:col-span-3 lg:self-center z-30 pb-8 lg:pb-12 flex lg:justify-end">
+          {/* RIGHT OF BLOCK TEXT: 4 Trust Items (desktop only, hidden on mobile) */}
+          <div className="hidden lg:flex lg:order-3 lg:col-span-3 lg:self-center z-30 pb-8 lg:pb-12 lg:justify-end">
             <div className="w-full lg:max-w-[215px] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 divide-y sm:divide-y-0 lg:divide-y divide-[#1E261D]/12">
               <motion.div
                 initial={prefersReducedMotion ? false : { opacity: 0, x: 18 }}
