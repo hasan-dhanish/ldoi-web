@@ -61,8 +61,8 @@ export async function submitEnquiry(
       return { ok: true, mode: 'api' };
     }
 
-    // Static hosting (GitHub Pages) or local `vite dev` without serverless functions returns 404/405
-    if (resp.status === 404 || resp.status === 405) {
+    // Static hosting (GitHub Pages), local `vite dev`, or unconfigured API keys (501)
+    if (resp.status === 404 || resp.status === 405 || resp.status === 501) {
       return {
         ok: true,
         mode: 'fallback',

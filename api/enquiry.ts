@@ -40,7 +40,9 @@ async function sendWhatsAppMessage(payload: EnquiryPayload) {
   const templateLang = process.env.WHATSAPP_TEMPLATE_LANG?.trim() || 'en_US';
 
   if (!phoneNumberId || !accessToken) {
-    throw new Error('WHATSAPP_PHONE_NUMBER_ID and WHATSAPP_ACCESS_TOKEN are not configured.');
+    const err = new Error('WHATSAPP_PHONE_NUMBER_ID and WHATSAPP_ACCESS_TOKEN are not configured.');
+    (err as Error & { statusCode?: number }).statusCode = 501;
+    throw err;
   }
 
   const summary = [
@@ -105,7 +107,9 @@ async function sendEmailMessage(payload: EnquiryPayload) {
     process.env.ENQUIRY_EMAIL_FROM || 'Elldo Tech Enquiries <onboarding@resend.dev>';
 
   if (!resendKey) {
-    throw new Error('RESEND_API_KEY is not configured.');
+    const err = new Error('RESEND_API_KEY is not configured.');
+    (err as Error & { statusCode?: number }).statusCode = 501;
+    throw err;
   }
 
   const textBody = [
@@ -193,7 +197,12 @@ export default async function handler(
 
     sendJson(res, 200, { ok: true, channel });
   } catch (err) {
+    const statusCode = (err as Error & { statusCode?: number }).statusCode || 500;
     const message = err instanceof Error ? err.message : 'Failed to deliver enquiry.';
-    sendJson(res, 500, { ok: false, error: message });
+    sendJson(res, statusCode, {
+      ok: false,
+      notConfigured: statusCode === 501,
+      error: message,
+    });
   }
 }

@@ -66,6 +66,8 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({
   const [submitted, setSubmitted] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [fallbackUrl, setFallbackUrl] = useState<string | null>(null);
+  const [countdown, setCountdown] = useState<number | null>(null);
+  const pendingFallbackRef = useRef<string | null>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const companySectionRef = useRef<HTMLElement>(null);
 
@@ -131,6 +133,8 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({
 
     if (variant === 'company') {
       setIsClickingCall(true);
+      setCountdown(3);
+      pendingFallbackRef.current = null;
     }
 
     const res = await submitEnquiry({
@@ -144,6 +148,7 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({
     });
 
     if (!res.ok) {
+      setCountdown(null);
       setIsClickingCall(false);
       setSubmitError(res.error || 'Could not send enquiry. Please try again.');
       return;
@@ -151,9 +156,13 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({
 
     if (res.mode === 'fallback' && res.fallbackUrl) {
       setFallbackUrl(res.fallbackUrl);
-      window.open(res.fallbackUrl, '_blank', 'noopener,noreferrer');
+      pendingFallbackRef.current = res.fallbackUrl;
+      if (variant !== 'company') {
+        window.open(res.fallbackUrl, '_blank', 'noopener,noreferrer');
+      }
     } else {
       setFallbackUrl(null);
+      pendingFallbackRef.current = null;
     }
 
     if (variant !== 'company') {
@@ -161,7 +170,25 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({
     }
   };
 
+  useEffect(() => {
+    if (countdown === null) return;
+    if (countdown <= 0) {
+      setCountdown(null);
+      setSubmitted(true);
+      if (pendingFallbackRef.current) {
+        window.open(pendingFallbackRef.current, '_blank', 'noopener,noreferrer');
+      }
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      setCountdown((prev) => (prev !== null ? prev - 1 : null));
+    }, 1000);
+    return () => window.clearTimeout(timer);
+  }, [countdown]);
+
   const handleReset = () => {
+    setCountdown(null);
+    pendingFallbackRef.current = null;
     setIsClickingCall(false);
     setSubmitted(false);
     setSubmitError(null);
@@ -602,19 +629,32 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({
 
             {/* Persistent Button + Direct Links (exact same size & position in all states) */}
             <div className="space-y-4 pt-1">
-              <BookACallLottieButton
-                type="submit"
-                theme="sage"
-                status={
-                  submitted
-                    ? 'confirmed'
-                    : isClickingCall
-                      ? 'submitting'
-                      : 'idle'
-                }
-                onClickAnimComplete={() => setSubmitted(true)}
-                onReset={handleReset}
-              />
+              <div className="flex flex-wrap items-center gap-4">
+                <BookACallLottieButton
+                  type="submit"
+                  theme="sage"
+                  status={
+                    submitted
+                      ? 'confirmed'
+                      : isClickingCall
+                        ? 'submitting'
+                        : 'idle'
+                  }
+                  onClickAnimComplete={() => {
+                    if (countdown === null) setSubmitted(true);
+                  }}
+                  onReset={handleReset}
+                />
+
+                {countdown !== null && countdown > 0 && (
+                  <span className="inline-flex items-center gap-2 rounded-full bg-[#243023] px-3.5 py-1.5 text-xs font-semibold text-[#E5E8CE] tabular-nums shadow-sm">
+                    <span className="h-2 w-2 rounded-full bg-[#86EFAC] animate-pulse" />
+                    {channel === 'whatsapp'
+                      ? `Redirecting in ${countdown}s...`
+                      : `Sending in ${countdown}s...`}
+                  </span>
+                )}
+              </div>
 
               <div className="pt-1 flex flex-wrap items-center gap-6 text-xs font-medium text-[#1E261D]/85">
                 <a
@@ -650,7 +690,7 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({
                       'radial-gradient(ellipse 58% 54% at 50% 50%, black 42%, transparent 94%)',
                   }
             }
-            className="hidden lg:flex lg:col-span-6 items-center justify-center"
+            className="hidden lg:flex lg:col-span-6 flex-col items-center justify-center"
           >
             <KeycapOrb
               keys={CONTACT_ORB_KEYCAPS}
@@ -659,7 +699,7 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({
               height="500px"
               background="#E5E8CE"
               glow="#789575"
-              speed={-0.65}
+              speed={countdown !== null ? -5.8 : -0.65}
               palette={{
                 ink: { cap: '#243023', legend: '#E5E8CE' },
                 ash: { cap: '#D6DAB8', legend: '#243023' },
