@@ -307,15 +307,17 @@ function createCenterEmblemTexture(): THREE.CanvasTexture {
 export const Reactive3DQr: React.FC<Reactive3DQrProps> = ({
   value,
   channel,
+  syncPulse = 0,
   countdown = null,
   redirectUrl = null,
 }) => {
   const prefersReducedMotion = useReducedMotion();
   const mountRef = useRef<HTMLDivElement>(null);
+  const syncWaveRef = useRef<number>(0);
 
   // Error Correction Level M keeps module density clean & scannable with the center emblem
   const qrData = useMemo(() => {
-    const qr = QRCode.create(value || 'https://wa.me/917904187345', {
+    const qr = QRCode.create(value || 'HTTPS://LDOI-WEB.VERCEL.APP/Q/W8F2', {
       errorCorrectionLevel: 'M',
     });
     return { size: qr.modules.size, data: qr.modules.data };
@@ -330,16 +332,22 @@ export const Reactive3DQr: React.FC<Reactive3DQrProps> = ({
   }, [qrData]);
 
   useEffect(() => {
+    if (syncPulse > 0) {
+      syncWaveRef.current = 1.0;
+    }
+  }, [syncPulse]);
+
+  useEffect(() => {
     const container = mountRef.current;
     if (!container) return;
 
-    const width = container.clientWidth || 500;
-    const height = container.clientHeight || 480;
+    const width = container.clientWidth || 380;
+    const height = container.clientHeight || 360;
 
     const scene = new THREE.Scene();
 
     const camera = new THREE.PerspectiveCamera(28, width / height, 0.1, 100);
-    camera.position.set(0, 0.02, 5.25);
+    camera.position.set(0, 0.02, 5.45);
     camera.lookAt(0, 0, 0);
 
     const renderer = new THREE.WebGLRenderer({
@@ -926,6 +934,12 @@ export const Reactive3DQr: React.FC<Reactive3DQrProps> = ({
         }
       }
 
+      if (syncWaveRef.current > 0.001 && !prefersReducedMotion) {
+        syncWaveRef.current = Math.max(0, syncWaveRef.current - dt * 1.4);
+      } else {
+        syncWaveRef.current = 0;
+      }
+
       const brushRadius = 0.44;
       const rotStiffness = 125;
       const rotDamping = 9.5;
@@ -975,6 +989,13 @@ export const Reactive3DQr: React.FC<Reactive3DQrProps> = ({
             Math.sin(elapsed * 1.5 + item.phase) * 0.038 * item.flexibility;
           targetY +=
             Math.cos(elapsed * 1.15 + item.phase) * 0.028 * item.flexibility;
+
+          if (syncWaveRef.current > 0) {
+            const wavePos = 1.0 - (1 - syncWaveRef.current) * 2.0;
+            const band = Math.max(0, 1 - Math.abs(item.y - wavePos) * 3.2);
+            targetX += band * 0.22 * item.flexibility;
+            bloomTarget = Math.max(bloomTarget, 1 + band * 0.16);
+          }
 
           const dx = item.x - mouseX;
           const dy = item.y - mouseY;
@@ -1071,11 +1092,11 @@ export const Reactive3DQr: React.FC<Reactive3DQrProps> = ({
   const serviceLabel = channel === 'whatsapp' ? 'WhatsApp' : 'Email';
 
   return (
-    <div className="relative w-full max-w-[520px] mx-auto select-none flex flex-col items-center">
+    <div className="relative w-full max-w-[380px] mx-auto select-none flex flex-col items-center">
       {/* Stationary Left-Tilted 3D Botanical QR Tile */}
       <div
         ref={mountRef}
-        className="w-full h-[400px] sm:h-[470px] lg:h-[500px]"
+        className="w-full h-[310px] sm:h-[360px]"
         aria-label={`Interactive 3D botanical QR code for ${serviceLabel} enquiry`}
       />
 

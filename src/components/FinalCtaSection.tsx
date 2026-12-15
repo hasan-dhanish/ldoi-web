@@ -17,6 +17,7 @@ import { BookACallLottieButton } from './ui/BookACallLottieButton';
 import { Reactive3DQr } from './ui/Reactive3DQr';
 import {
   buildQrRedirectUrl,
+  buildShortQrUrl,
   generateQrSessionId,
   OWNER_EMAIL,
   OWNER_WHATSAPP_NUMBER,
@@ -179,6 +180,10 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({
   const [qrSessionId] = useState(() => generateQrSessionId());
   const [syncPulse, setSyncPulse] = useState(0);
 
+  // Channel-specific short ID keeps QR at 25x25 while morphing when switching WhatsApp <-> Email
+  const activeQrId = `${channel === 'whatsapp' ? 'W' : 'E'}${qrSessionId.slice(0, 3)}`;
+  const shortQrUrl = useMemo(() => buildShortQrUrl(activeQrId), [activeQrId]);
+
   const qrRedirectUrl = useMemo(
     () =>
       buildQrRedirectUrl({
@@ -198,7 +203,7 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({
     if (!isCompany) return;
     const timer = window.setTimeout(() => {
       void syncQrSessionState({
-        id: qrSessionId,
+        id: activeQrId,
         channel,
         name: contactName,
         organization: schoolName,
@@ -212,7 +217,7 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({
     return () => window.clearTimeout(timer);
   }, [
     isCompany,
-    qrSessionId,
+    activeQrId,
     channel,
     contactName,
     schoolName,
@@ -694,7 +699,7 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({
             className="flex lg:col-span-6 items-center justify-center"
           >
             <Reactive3DQr
-              value={qrRedirectUrl}
+              value={shortQrUrl}
               channel={channel}
               syncPulse={syncPulse}
               redirectUrl={fallbackUrl || qrRedirectUrl}
