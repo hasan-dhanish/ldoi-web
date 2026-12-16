@@ -233,63 +233,49 @@ const TiltedStepCard: React.FC<TiltedCardProps> = ({
   return (
     <motion.article
       style={{ rotate, y, scale, opacity }}
-      className={`relative ${sizeClass} shrink-0 rounded-2xl border border-[#E5E8CE]/20 bg-[#243023] overflow-hidden flex flex-col justify-between shadow-[0_26px_60px_rgba(0,0,0,0.42)]`}
+      className={`group relative ${sizeClass} shrink-0 rounded-[26px] border border-[#E5E8CE]/22 bg-[#182017] overflow-hidden flex flex-col justify-between shadow-[0_28px_64px_rgba(0,0,0,0.48)]`}
     >
-      {/* 4 corner rivets */}
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute top-3 left-3 z-20 w-2 h-2 rounded-full border border-[#E5E8CE]/45 bg-[#1E261D]"
+      {/* Full-bleed atmospheric background photo */}
+      <img
+        src={step.imageSrc}
+        alt={step.imageAlt}
+        className="absolute inset-0 w-full h-full object-cover opacity-75 transition-transform duration-700 group-hover:scale-105"
+        loading="lazy"
       />
-      <span
+      <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-3 right-3 z-20 w-2 h-2 rounded-full border border-[#E5E8CE]/45 bg-[#1E261D]"
-      />
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute bottom-3 left-3 z-20 w-2 h-2 rounded-full border border-[#E5E8CE]/45 bg-[#1E261D]"
-      />
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute bottom-3 right-3 z-20 w-2 h-2 rounded-full border border-[#E5E8CE]/45 bg-[#1E261D]"
+        className="absolute inset-0 bg-gradient-to-b from-[#182017]/70 via-[#182017]/35 to-[#141B13]/95"
       />
 
-      {/* Top Visual Image */}
-      <div className="relative h-[42%] w-full overflow-hidden border-b border-[#E5E8CE]/12">
-        <img
-          src={step.imageSrc}
-          alt={step.imageAlt}
-          className="w-full h-full object-cover"
-          loading="lazy"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-t from-[#243023] via-[#1E261D]/45 to-transparent"
-        />
+      {/* Subtle inner editorial frame */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-3 rounded-[18px] border border-[#E5E8CE]/14 z-10"
+      />
 
-        {/* Step Number + Tag overlaid on image bottom */}
-        <div className="absolute bottom-3 left-5 right-5 flex items-end justify-between gap-3">
-          <span className="font-poster-block text-5xl xl:text-6xl leading-none tracking-[-0.02em] text-[#E5E8CE] tabular-nums drop-shadow">
-            {step.num}
-          </span>
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#1E261D]/85 border border-[#789575]/45 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#E5E8CE] backdrop-blur-sm">
-            <Icon className="w-3.5 h-3.5 text-[#789575]" />
-            <span>{step.tag}</span>
-          </span>
-        </div>
+      {/* Top Row: Oversized Poster Step Number + Glass Tag Pill */}
+      <div className="relative z-20 p-6 sm:p-7 flex items-start justify-between gap-3">
+        <span className="font-poster-block text-6xl xl:text-7xl leading-none tracking-[-0.02em] text-[#E5E8CE] tabular-nums drop-shadow-[0_6px_18px_rgba(0,0,0,0.45)]">
+          {step.num}
+        </span>
+        <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#182017]/75 border border-[#789575]/50 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#E5E8CE] backdrop-blur-md shadow-sm">
+          <Icon className="w-3.5 h-3.5 text-[#789575]" />
+          <span>{step.tag}</span>
+        </span>
       </div>
 
-      {/* Card Body */}
-      <div className="flex-1 p-5 sm:p-6 xl:p-7 flex flex-col justify-between gap-4">
-        <div className="space-y-2.5">
-          <h3 className="font-hero-display text-xl xl:text-2xl font-semibold tracking-tight text-[#E5E8CE] leading-snug">
+      {/* Bottom Frosted Content Panel */}
+      <div className="relative z-20 m-3 mt-auto rounded-[18px] border border-[#E5E8CE]/14 bg-[#182017]/82 backdrop-blur-md p-5 sm:p-6 flex flex-col gap-3.5">
+        <div className="space-y-2">
+          <h3 className="font-hero-display text-xl xl:text-[22px] font-semibold tracking-tight text-[#E5E8CE] leading-snug">
             {step.title}
           </h3>
-          <p className="text-sm text-[#E5E8CE]/75 leading-relaxed">
+          <p className="text-xs sm:text-sm text-[#E5E8CE]/78 leading-relaxed">
             {step.description}
           </p>
         </div>
 
-        <div className="pt-3 border-t border-[#E5E8CE]/12 flex items-center gap-2 text-xs font-medium text-[#789575]">
+        <div className="pt-3 border-t border-[#E5E8CE]/12 flex items-center gap-2 text-xs font-medium text-[#8FAE8C]">
           <CheckCircle2 className="w-4 h-4 shrink-0" />
           <span>{step.deliverable}</span>
         </div>

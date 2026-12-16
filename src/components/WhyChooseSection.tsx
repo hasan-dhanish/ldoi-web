@@ -196,15 +196,22 @@ export const WhyChooseSection: React.FC = () => {
       id="why-elldo-tech"
       className="relative w-full overflow-hidden bg-[#E5E8CE] text-[#1E261D] border-t border-[#1E261D]/10 px-5 sm:px-8 py-16 lg:py-0 lg:min-h-[100svh] lg:flex lg:flex-col lg:justify-center lg:pt-20 lg:pb-10"
     >
-      {/* Subtle ambient sage depth with scroll parallax */}
+      {/* Realistic Light Cream & Sage Abstract Background */}
       <motion.div
         aria-hidden="true"
         style={{ y: orbY }}
-        className="pointer-events-none absolute -top-24 right-0 w-[520px] h-[520px] rounded-full bg-[#789575]/14 blur-[115px]"
-      />
+        className="pointer-events-none absolute -inset-y-12 inset-x-0"
+      >
+        <img
+          src="images/why-choose-bg.jpg"
+          alt=""
+          className="w-full h-full object-cover opacity-55"
+          loading="lazy"
+        />
+      </motion.div>
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -bottom-24 -left-24 w-[440px] h-[440px] rounded-full bg-[#1E261D]/[0.05] blur-[110px]"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#E5E8CE]/85 via-[#E5E8CE]/35 to-[#E5E8CE]/90"
       />
 
       <div className="relative z-10 max-w-7xl w-full mx-auto space-y-8 lg:space-y-10">

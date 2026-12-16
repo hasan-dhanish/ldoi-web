@@ -73,21 +73,21 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({
 
   const { scrollYProgress: contactScroll } = useScroll({
     target: companySectionRef,
-    offset: ['start 0.55', 'end end'],
+    offset: ['start 0.85', 'start 0.2'],
   });
   const contactRevealOpacity = useTransform(
     contactScroll,
-    [0.05, 0.35],
+    [0, 0.65],
     prefersReducedMotion ? [1, 1] : [0, 1]
   );
   const contactRevealY = useTransform(
     contactScroll,
-    [0.05, 0.4],
-    prefersReducedMotion ? [0, 0] : [50, 0]
+    [0, 0.75],
+    prefersReducedMotion ? [0, 0] : [48, 0]
   );
   const contactOrbScale = useTransform(
     contactScroll,
-    [0.05, 0.4],
+    [0, 0.75],
     prefersReducedMotion ? [1, 1] : [0.92, 1]
   );
 
@@ -209,7 +209,7 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({
       id="final-cta"
       className={
         isCompany
-          ? 'relative w-full lg:h-[200svh] bg-[#E5E8CE] text-[#1E261D] border-t border-[#1E261D]/10 scroll-mt-0'
+          ? 'relative w-full bg-[#E5E8CE] text-[#1E261D] border-t border-[#1E261D]/10 scroll-mt-0'
           : 'pt-16 sm:pt-24 pb-12 sm:pb-16 px-4 sm:px-8 scroll-mt-20'
       }
       style={
@@ -224,7 +224,7 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({
       <div
         className={
           isCompany
-            ? 'relative lg:sticky lg:top-0 min-h-[100svh] lg:h-[100svh] w-full flex items-center pt-14 pb-8 sm:py-10 px-5 sm:px-8 overflow-hidden'
+            ? 'relative min-h-[calc(100svh-4rem)] w-full flex items-center py-16 sm:py-20 px-5 sm:px-8 overflow-hidden'
             : undefined
         }
       >
