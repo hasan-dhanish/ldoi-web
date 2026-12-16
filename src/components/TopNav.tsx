@@ -29,7 +29,6 @@ interface ProductMenuItem {
   id: string;
   name: string;
   description: string;
-  status: 'Live' | 'Coming Soon';
   icon: React.ReactNode;
   page?: SitePage;
   sectionId?: string;
@@ -40,7 +39,6 @@ const PRODUCT_ITEMS: ProductMenuItem[] = [
     id: 'school-erp',
     name: 'Elldo School ERP',
     description: 'Campus OS for attendance, fee ledger, timetables & portals.',
-    status: 'Live',
     icon: <GraduationCap className="w-4 h-4" />,
     page: 'school-erp',
   },
@@ -48,7 +46,6 @@ const PRODUCT_ITEMS: ProductMenuItem[] = [
     id: 'pos-billing',
     name: 'Elldo POS & Billing',
     description: 'Fast counter billing, inventory & cashless campus payments.',
-    status: 'Coming Soon',
     icon: <CreditCard className="w-4 h-4" />,
     page: 'pos',
   },
@@ -56,7 +53,6 @@ const PRODUCT_ITEMS: ProductMenuItem[] = [
     id: 'hardware',
     name: 'Biometric & RFID System',
     description: 'RFID turnstiles, biometric readers & smart bell controllers.',
-    status: 'Coming Soon',
     icon: <Cpu className="w-4 h-4" />,
     page: 'biometric',
   },

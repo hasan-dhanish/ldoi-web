@@ -16,6 +16,8 @@ import {
   Zap,
 } from 'lucide-react';
 import { ShaderBackground } from './ui/saddu';
+import { WhyChooseSection } from './WhyChooseSection';
+import { HowWeWorkSection } from './HowWeWorkSection';
 import { FinalCtaSection } from './FinalCtaSection';
 
 const MARQUEE_TEXT =
@@ -757,6 +759,12 @@ export const CompanyHomePage: React.FC<CompanyHomePageProps> = ({
           </div>
         </div>
       </section>
+
+      {/* WHY ELLDO TECH SECTION */}
+      <WhyChooseSection />
+
+      {/* HOW WE WORK SECTION */}
+      <HowWeWorkSection />
 
       {/* CONTACT US SECTION */}
       <FinalCtaSection variant="company" />

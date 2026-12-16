@@ -1,6 +1,7 @@
 import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import Lenis from 'lenis';
 import { TopNav, type SitePage } from './components/TopNav';
+import { SiteFooter } from './components/SiteFooter';
 import { CompanyHomePage } from './components/CompanyHomePage';
 import { SiteLoader } from './components/ui/SiteLoader';
 
@@ -148,69 +149,10 @@ export function App() {
         </Suspense>
       </main>
 
-      <footer className="py-10 px-4 sm:px-8 bg-[#09090B] border-t border-white/10 text-white/75 text-sm">
-        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
-          <button
-            type="button"
-            onClick={() => navigateTo('home', 'top')}
-            className="flex items-center gap-2.5 text-left cursor-pointer"
-          >
-            <img
-              src="brand/elldo-lockup-dark.svg"
-              alt="Elldo Tech Logo"
-              className="h-7 w-auto object-contain shrink-0"
-            />
-            <span className="hidden sm:inline text-xs text-white/60">
-              ERP, POS &amp; Connected Hardware Systems
-            </span>
-          </button>
-
-          <div className="flex flex-wrap items-center gap-5 text-xs">
-            <button
-              type="button"
-              onClick={() => navigateTo('home', 'top')}
-              className="hover:text-white transition-colors cursor-pointer"
-            >
-              Home
-            </button>
-            <button
-              type="button"
-              onClick={() => navigateTo('school-erp')}
-              className="hover:text-white transition-colors cursor-pointer"
-            >
-              School ERP
-            </button>
-            <button
-              type="button"
-              onClick={() => navigateTo('home', 'products')}
-              className="hover:text-white transition-colors cursor-pointer"
-            >
-              Products
-            </button>
-            <button
-              type="button"
-              onClick={() => navigateTo('home', 'solutions')}
-              className="hover:text-white transition-colors cursor-pointer"
-            >
-              Solutions
-            </button>
-            <button
-              type="button"
-              onClick={() => navigateTo('home', 'about')}
-              className="hover:text-white transition-colors cursor-pointer"
-            >
-              About Us
-            </button>
-            <button
-              type="button"
-              onClick={() => navigateTo('home', 'final-cta')}
-              className="hover:text-white transition-colors cursor-pointer"
-            >
-              Contact Us
-            </button>
-          </div>
-        </div>
-      </footer>
+      <SiteFooter
+        onNavigate={navigateTo}
+        onOpenDemoModal={scrollToContact}
+      />
     </div>
   );
 }

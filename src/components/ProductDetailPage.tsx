@@ -23,7 +23,7 @@ const PRODUCT_CONFIGS: Record<DedicatedProductKey, ProductDetailConfig> = {
   pos: {
     id: 'pos',
     eyebrow: 'Elldo POS & Billing',
-    status: 'Coming Soon · Early Access',
+    status: 'Retail & Campus Billing',
     title: 'Built for fast tables,',
     italicAccent: 'counters & kitchens.',
     subtitle:
@@ -46,7 +46,7 @@ const PRODUCT_CONFIGS: Record<DedicatedProductKey, ProductDetailConfig> = {
   biometric: {
     id: 'biometric',
     eyebrow: 'Elldo Biometric & RFID',
-    status: 'Coming Soon · Edge Hardware',
+    status: 'Connected Edge Hardware',
     title: 'Zero-friction access &',
     italicAccent: 'live attendance.',
     subtitle:
